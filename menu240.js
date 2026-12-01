@@ -230,8 +230,8 @@
       const [number,name,...rest] = row;
       const student = [number,name].filter(Boolean).join(' · ');
       return meeting
-        ? [student,rest[0],statusCell(rest[1]),statusCell(rest[2]),rest[3] || '—']
-        : [student,statusCell(rest[0]),rest[1] || '—'];
+        ? [{text:student,singleLine:true},rest[0],statusCell(rest[1]),statusCell(rest[2]),rest[3] || '—']
+        : [{text:student,singleLine:true},statusCell(rest[0]),rest[1] || '—'];
     });
     const summary = [data.rows.length+' öğrenci'];
     if (meeting && rows.length) {
@@ -247,7 +247,7 @@
         title:meeting ? 'Görüşme ve takip çizelgesi' : 'Öğrenci takip çizelgesi',
         columns:meeting ? ['No / Öğrenci','Görüşme saati','Takip durumu','Katılım','Öğrenci notu']
           : ['No / Öğrenci','Takip durumu','Öğrenci notu'],
-        widths:meeting ? [.26,.17,.15,.12,.30] : [.31,.19,.50],
+        widths:meeting ? [.32,.16,.14,.11,.27] : [.37,.17,.46],
         rows
       }]
     };
