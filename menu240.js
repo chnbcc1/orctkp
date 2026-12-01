@@ -201,6 +201,141 @@
     return 'Bitiş saati: ' + time(hour*60 + minute + count*minutes) + ' · ' + count + ' görüşme';
   }
 
+
+  function exportData(list) {
+    const current = classroom(list.classId);
+    const students = new Map((current?.students || []).map(student => [String(student.id), student]));
+    const [hour, minute] = list.start.split(':').map(Number);
+    const start = hour*60+minute;
+    const headers = ['No','Öğrenci',...(list.meeting ? ['Görüşme saati'] : []),
+      'Takip durumu',...(list.meeting ? ['Katılım'] : []),'Öğrenci Not'];
+    const rows = list.rows.map((row,i) => {
+      const student = students.get(String(row.studentId)) || row;
+      const from = start+i*list.minutes;
+      return [student.number,student.name,...(list.meeting ? [time(from)+' – '+time(from+list.minutes)] : []),
+        row.status,...(list.meeting ? [row.attendance] : []),row.note];
+    });
+    const className = current?.name || list.className;
+    return {title:list.title,className,filename:list.title+'_'+className,headers,rows};
+  }
+
+  function wrapPdfText(ctx, value, width) {
+    return String(value ?? '').split(/\r?\n/).flatMap(paragraph => {
+      const lines = [];
+      let line = '';
+      for (const word of paragraph.trim().split(/\s+/)) {
+        const next = line ? line+' '+word : word;
+        if (ctx.measureText(next).width <= width) { line = next; continue; }
+        if (line) lines.push(line);
+        line = '';
+        for (const char of word) {
+          if (line && ctx.measureText(line+char).width > width) { lines.push(line); line = ''; }
+          line += char;
+        }
+      }
+      lines.push(line);
+      return lines;
+    });
+  }
+
+  let pdfLibrary;
+  function loadListPdf() {
+    if (window.PDFLib) return Promise.resolve(window.PDFLib);
+    return pdfLibrary ||= new Promise((resolve,reject) => {
+      const script = document.createElement('script');
+      script.src = './assets/teacher-file/pdf-lib.min.js';
+      const failed = () => { pdfLibrary = null; script.remove(); reject(Error('PDF bileşeni yüklenemedi.')); };
+      script.onload = () => window.PDFLib ? resolve(window.PDFLib) : failed();
+      script.onerror = failed;
+      document.head.append(script);
+    });
+  }
+
+  async function exportListPdf(data) {
+    const lib = await loadListPdf();
+    const pdf = await lib.PDFDocument.create();
+    const canvas = document.createElement('canvas');
+    canvas.width = 1240;
+    canvas.height = 1754;
+    const ctx = canvas.getContext('2d');
+    const widths = data.headers.length === 6 ? [78,244,192,164,125,341] : [78,292,210,564];
+    const margin = 48, lineHeight = 30, bottom = 1640;
+    let y, pageNumber = 0;
+    function beginPage() {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle = '#103f36';
+      ctx.font = 'bold 36px Arial';
+      const titleLines = wrapPdfText(ctx,data.title,1144);
+      titleLines.forEach((line,i) => ctx.fillText(line,margin,75+i*42));
+      y = 75 + titleLines.length*42;
+      ctx.font = '24px Arial';
+      ctx.fillText(data.className+' · '+data.rows.length+' öğrenci',margin,y,1144);
+      y += 27;
+      let x = margin;
+      data.headers.forEach((header,i) => {
+        ctx.fillStyle = '#125e52';
+        ctx.fillRect(x,y,widths[i],54);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 22px Arial';
+        ctx.fillText(header,x+10,y+34,widths[i]-20);
+        x += widths[i];
+      });
+      y += 54;
+    }
+    async function finishPage() {
+      ctx.fillStyle = '#4b625b';
+      ctx.font = '22px Arial';
+      ctx.fillText('Sayfa '+(++pageNumber),margin,1700);
+      const image = await pdf.embedJpg(canvas.toDataURL('image/jpeg',.94));
+      const page = pdf.addPage([595.28,841.89]);
+      page.drawImage(image,{x:0,y:0,width:595.28,height:841.89});
+    }
+    beginPage();
+    if (!data.rows.length) {
+      ctx.fillStyle = '#4b625b'; ctx.font = '25px Arial';
+      ctx.fillText('Bu listede öğrenci yok.',margin+10,y+40);
+    }
+    for (const [index,row] of data.rows.entries()) {
+      ctx.font = '24px Arial';
+      const cells = row.map((value,i) => wrapPdfText(ctx,value,widths[i]-20));
+      const lines = Math.max(...cells.map(cell => cell.length));
+      if (y+Math.min(lines,2)*lineHeight+16 > bottom) { await finishPage(); beginPage(); }
+      for (let offset = 0; offset < lines;) {
+        const count = Math.min(lines-offset,Math.floor((bottom-y-16)/lineHeight));
+        const height = count*lineHeight+16;
+        let x = margin;
+        cells.forEach((cell,i) => {
+          ctx.fillStyle = index%2 ? '#edf5f1' : '#f9fbfa';
+          ctx.fillRect(x,y,widths[i],height);
+          ctx.strokeStyle = '#d9e3de';
+          ctx.strokeRect(x,y,widths[i],height);
+          ctx.fillStyle = '#183a33'; ctx.font = '24px Arial';
+          cell.slice(offset,offset+count).forEach((line,k) => ctx.fillText(line,x+10,y+30+k*lineHeight));
+          x += widths[i];
+        });
+        y += height;
+        offset += count;
+        if (offset < lines) { await finishPage(); beginPage(); }
+      }
+    }
+    await finishPage();
+    const name = data.filename.replace(/[\\/:*?"<>|\r\n]/g,'_');
+    await saveOutputBlob(new Blob([await pdf.save()],{type:'application/pdf'}),name+'.pdf','application/pdf');
+  }
+
+  async function exportList(id, format) {
+    const list = allLists().find(item => item.id === id);
+    if (!list) return;
+    const data = exportData(list);
+    if (format === 'pdf') return exportListPdf(data);
+    const excel = window.MualliMateExcel263;
+    if (!excel) throw Error('Excel bileşeni yüklenemedi.');
+    await excel.save({filename:data.filename,sheets:[
+      excel.sheet('Liste',data.title,data.headers,data.rows,data.className)
+    ]});
+  }
+
   function detail(id) {
     const list = allLists().find(item => item.id === id);
     if (!list) return home();
@@ -211,6 +346,8 @@
     const body = screen(list.title, current?.name || list.className, `
       <div class="mm-list-fields340"><button type="button" class="secondary" data-back340>← Listelerim</button>
       <button type="button" class="secondary" data-settings340>Liste ayarları</button></div>
+      <div class="mm-list-fields340"><button type="button" class="secondary" data-export-list340="pdf">PDF indir</button>
+      <button type="button" class="secondary" data-export-list340="xlsx">Excel indir</button></div>
       ${list.rows.length ? list.rows.map((row,i)=>{
         const student = students.get(String(row.studentId)) || row;
         const statuses = [...list.statuses];
@@ -229,6 +366,13 @@
       <button type="button" class="secondary" data-delete340>Listeyi sil</button>`);
     body.querySelector('[data-back340]').onclick = home;
     body.querySelector('[data-settings340]').onclick = () => setup(id);
+    const exportButtons = [...body.querySelectorAll('[data-export-list340]')];
+    for (const button of exportButtons) button.onclick = async () => {
+      exportButtons.forEach(item => { item.disabled = true; });
+      try { await exportList(id,button.dataset.exportList340); }
+      catch (error) { alert('Liste dışa aktarılamadı: '+error.message); }
+      finally { exportButtons.forEach(item => { item.disabled = false; }); }
+    };
     body.querySelector('[data-delete340]').onclick = () => {
       if (confirm('Bu liste ve listedeki notlar silinsin mi?') && persist(allLists().filter(item => item.id !== id))) home();
     };
