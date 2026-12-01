@@ -1,3 +1,5 @@
+v7.8.340: Kopyalanan test ödevlerinde sınıflar tek listeden seçilebilir. Listelerim bölümünde öğrenci takibi ve bireysel veli görüşmesi planlanabilir.
+
 v7.8.339: Optik okumada doluluğu kesinleşmeyen tek işaretler öğretmen kontrolüne gönderilir. Sonuç özetinde işaret ve onay bekleyen soru sayıları görünür.
 
 v7.8.338: Egzersiz seçimi doğrudan görünür. Var seçilince aylık saat kutusu altta açılır.

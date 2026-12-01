@@ -81,3 +81,157 @@
 `;
  document.head.appendChild(css);
 })();
+
+/* Custom classroom lists and individual parent meeting schedules. */
+(() => {
+  'use strict';
+  const drawer = document.querySelector('#mmMobileDrawer .mm-drawer-nav');
+  if (!drawer) return;
+  const defaults = ['Arandı', 'Aranmadı', 'Ulaşılamadı'];
+  const attendance = ['Geldi', 'Gelmedi'];
+  const allLists = () => state.customClassLists340 || [];
+  const classroom = id => state.classes.find(c => String(c.id) === String(id));
+  const options = (values, selected, empty) =>
+    '<option value="">' + empty + '</option>' + values.map(value =>
+      '<option value="' + esc(value) + '"' + (selected === value ? ' selected' : '') + '>' + esc(value) + '</option>'
+    ).join('');
+  const style = document.createElement('style');
+  style.textContent = '.mm-list340{display:grid;gap:12px;min-width:0}.mm-list340 .card{padding:12px;min-width:0}.mm-list340 label{display:grid;gap:4px;min-width:0}.mm-list340 select,.mm-list340 textarea,.mm-list340 input:not([type=checkbox]){box-sizing:border-box;width:100%;max-width:100%;min-width:0}.mm-list340 .mm-list-fields340{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mm-list340 .mm-list-time340{color:#075850;background:#e1f1eb;padding:4px 8px;border-radius:6px;display:inline-block;margin:6px 0}.mm-list340 textarea{resize:vertical}.mm-list340 h3{overflow-wrap:anywhere;margin:0 0 8px}';
+  document.head.append(style);
+
+  function screen(title, subtitle, content) {
+    window._activeHomeworkModalId841 = null;
+    window._activeStudentModalId = null;
+    el('modalTitle').textContent = title;
+    el('modalSubtitle').textContent = subtitle;
+    const body = el('modalBody');
+    body.onclick = null;
+    body.onchange = null;
+    body.innerHTML = '<div class="mm-list340">' + content + '</div>';
+    body.scrollTop = 0;
+    el('modal').classList.add('open');
+    return body;
+  }
+
+  function persist(lists) {
+    const previous = state.customClassLists340;
+    state.customClassLists340 = lists;
+    if (save() !== false) return true;
+    state.customClassLists340 = previous;
+    return false;
+  }
+
+  function home() {
+    const body = screen('Listelerim', '', '<button type="button" data-new-list340>+ Yeni liste</button>' +
+      (allLists().map((list,i) => '<button type="button" class="secondary" data-list340="'+i+'">' +
+        esc(list.title) + ' · ' + esc(classroom(list.classId)?.name || list.className) + '</button>').join('') ||
+        '<p>Henüz liste oluşturulmadı.</p>'));
+    body.querySelector('[data-new-list340]').onclick = () => setup();
+    body.querySelectorAll('[data-list340]').forEach(button => {
+      button.onclick = () => detail(allLists()[Number(button.dataset.list340)]?.id);
+    });
+  }
+
+  function setup(id) {
+    const previous = allLists().find(list => list.id === id);
+    const classId = previous?.classId ?? cls()?.id;
+    if (!previous && !state.classes.length) return alert('Liste oluşturmak için önce bir sınıf ekleyin.');
+    const body = screen(previous ? 'Liste ayarları' : 'Yeni liste', '', `
+      <form id="mmListSetup340" class="mm-list340">
+        <label>Liste adı<input name="title" required maxlength="100" value="${esc(previous?.title||'')}" placeholder="Örn. Veli arama ve görüşme"></label>
+        ${previous ? '' : '<label>Sınıf<select name="classId" required>'+state.classes.map(c=>'<option value="'+esc(c.id)+'"'+(String(c.id)===String(classId)?' selected':'')+'>'+esc(c.name)+'</option>').join('')+'</select></label>'}
+        <label>Takip seçenekleri (her satıra bir seçenek)<textarea name="statuses" rows="4" maxlength="1000">${esc((previous?.statuses || defaults).join('\n'))}</textarea></label>
+        <label><span><input type="checkbox" name="meeting" ${previous?.meeting?'checked':''}> Bireysel görüşme planla</span></label>
+        <div class="mm-list-fields340" data-meeting-fields340>
+          <label>Başlangıç saati<input type="time" name="start" value="${esc(previous?.start||'13:00')}"></label>
+          <label>Veli başına dakika<input type="number" name="minutes" min="1" max="180" step="1" value="${previous?.minutes||5}"></label>
+        </div>
+        <button type="submit">Kaydet</button><button type="button" class="secondary" data-list-back340>Geri</button>
+      </form>`);
+    const form = body.querySelector('form'), meeting = form.elements.meeting;
+    const showFields = () => {
+      form.querySelector('[data-meeting-fields340]').style.display = meeting.checked ? 'grid' : 'none';
+      for (const input of [form.elements.start, form.elements.minutes]) {
+        input.disabled = !meeting.checked;
+        input.required = meeting.checked;
+      }
+    };
+    showFields();
+    meeting.onchange = showFields;
+    body.querySelector('[data-list-back340]').onclick = () => previous ? detail(id) : home();
+    form.onsubmit = event => {
+      event.preventDefault();
+      const title = form.elements.title.value.trim();
+      if (!title) return alert('Liste adını yazın.');
+      const c = classroom(previous?.classId ?? form.elements.classId?.value);
+      if (!c && !previous) return alert('Sınıf bulunamadı.');
+      const rows = previous?.rows || (c.students||[]).map(student=>({
+        studentId:student.id, name:student.name, number:student.number||'', status:'', note:'', attendance:''
+      }));
+      const entry = {
+        id:previous?.id || uid(), title, classId:c?.id ?? previous.classId, className:c?.name ?? previous.className,
+        statuses:[...new Set(form.elements.statuses.value.split('\n').map(value=>value.trim()).filter(Boolean))],
+        meeting:meeting.checked, start:form.elements.start.value || '13:00', minutes:Number(form.elements.minutes.value)||5, rows
+      };
+      if (persist(previous ? allLists().map(list=>list.id===id ? entry : list) : [...allLists(),entry])) detail(entry.id);
+    };
+  }
+
+  function time(minutes) {
+    const clock = minutes % 1440;
+    const hh = String(Math.floor(clock/60)).padStart(2,'0'), mm = String(clock%60).padStart(2,'0');
+    const day = Math.floor(minutes/1440);
+    return hh+':'+mm+(day ? ' (+'+day+' gün)' : '');
+  }
+
+  function detail(id) {
+    const list = allLists().find(item => item.id === id);
+    if (!list) return home();
+    const [hour,minute] = list.start.split(':').map(Number);
+    const start = hour*60+minute;
+    const current = classroom(list.classId);
+    const students = new Map((current?.students||[]).map(student=>[String(student.id),student]));
+    const body = screen(list.title, current?.name || list.className, `
+      <div class="mm-list-fields340"><button type="button" class="secondary" data-back340>← Listelerim</button>
+      <button type="button" class="secondary" data-settings340>Liste ayarları</button></div>
+      ${list.rows.length ? list.rows.map((row,i)=>{
+        const student = students.get(String(row.studentId)) || row;
+        const statuses = [...list.statuses];
+        if (row.status && !statuses.includes(row.status)) statuses.push(row.status);
+        const from = start+i*list.minutes;
+        return `<article class="card mm-list340" data-entry340="${i}">
+          <div><h3>${esc(student.number ? student.number+' · '+student.name : student.name)}</h3>
+          ${list.meeting ? '<span class="mm-list-time340">'+time(from)+' – '+time(from+list.minutes)+'</span>' : ''}</div>
+          <div class="mm-list-fields340">
+            <label>Takip durumu<select data-field340="status">${options(statuses,row.status,'Seçilmedi')}</select></label>
+            ${list.meeting ? '<label>Katılım<select data-field340="attendance">'+options(attendance,row.attendance,'Seçilmedi')+'</select></label>' : ''}
+          </div>
+          <label>Öğrenci notu<textarea data-field340="note" rows="2" placeholder="Örn. Veli müsait olunca okula gelecek">${esc(row.note)}</textarea></label>
+        </article>`;
+      }).join('') : '<p>Bu liste için öğrenci kaydı yok.</p>'}
+      <button type="button" class="secondary" data-delete340>Listeyi sil</button>`);
+    body.querySelector('[data-back340]').onclick = home;
+    body.querySelector('[data-settings340]').onclick = () => setup(id);
+    body.querySelector('[data-delete340]').onclick = () => {
+      if (confirm('Bu liste ve listedeki notlar silinsin mi?') && persist(allLists().filter(item => item.id !== id))) home();
+    };
+    for (const field of body.querySelectorAll('[data-field340]')) {
+      field.onchange = () => {
+        const index = Number(field.closest('[data-entry340]').dataset.entry340);
+        const latest = allLists().find(item => item.id === id);
+        if (!latest?.rows[index]) return;
+        const key = field.dataset.field340;
+        const rows = latest.rows.map((row,i) => i===index ? {...row,[key]:field.value} : row);
+        if (!persist(allLists().map(item => item.id===id ? {...item,rows} : item))) field.value = latest.rows[index][key];
+      };
+    }
+  }
+
+  const nav = drawer.querySelector('[data-menu-item240="Sınıflarım"]')?.parentElement || drawer;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'mm-nav-item240';
+  button.innerHTML = '<span class="mm-nav-icon240" aria-hidden="true">☷</span><span class="mm-nav-label240">Listelerim</span>';
+  button.onclick = () => { closeMobileDrawer(); home(); };
+  nav.append(button);
+})();
