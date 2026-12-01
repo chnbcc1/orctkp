@@ -96,7 +96,7 @@
       '<option value="' + esc(value) + '"' + (selected === value ? ' selected' : '') + '>' + esc(value) + '</option>'
     ).join('');
   const style = document.createElement('style');
-  style.textContent = '.mm-list340{display:grid;gap:12px;min-width:0}.mm-list340 .card{padding:12px;min-width:0}.mm-list340 label{display:grid;gap:4px;min-width:0}.mm-list340 select,.mm-list340 textarea,.mm-list340 input:not([type=checkbox]){box-sizing:border-box;width:100%;max-width:100%;min-width:0}.mm-list340 .mm-list-fields340{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mm-list340 .mm-list-time340{color:#075850;background:#e1f1eb;padding:4px 8px;border-radius:6px;display:inline-block;margin:6px 0}.mm-list340 textarea{resize:vertical}.mm-list340 h3{overflow-wrap:anywhere;margin:0 0 8px}';
+  style.textContent = '.mm-list340{display:grid;gap:12px;min-width:0}.mm-list340 .card{padding:12px;min-width:0}.mm-list340 label{display:grid;gap:4px;min-width:0}.mm-list340 select,.mm-list340 textarea,.mm-list340 input:not([type=checkbox]){box-sizing:border-box;width:100%;max-width:100%;min-width:0}.mm-list340 .mm-list-fields340{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mm-list340 .mm-list-time340{color:#075850;background:#e1f1eb;padding:4px 8px;border-radius:6px;display:inline-block;margin:6px 0}.mm-list340 textarea{resize:vertical} .mm-list340 h3{overflow-wrap:anywhere;margin:0 0 8px}#modalBody [data-meeting-fields340]{align-items:end;gap:12px}#modalBody [data-meeting-fields340] label{min-width:0}#modalBody [data-meeting-fields340] input{display:block;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;min-height:44px}#modalBody [data-meeting-fields340] input[type=time]::-webkit-date-and-time-value{min-width:0;text-align:left}.mm-list340 [data-meeting-end340]{grid-column:1/-1;margin:0;padding:10px 12px;background:#e1f1eb;color:#075850;border-radius:8px;font-weight:700}@media(max-width:480px){#modalBody [data-meeting-fields340]{grid-template-columns:minmax(0,1fr)}}';
   document.head.append(style);
 
   function screen(title, subtitle, content) {
@@ -145,16 +145,25 @@
         <div class="mm-list-fields340" data-meeting-fields340>
           <label>Başlangıç saati<input type="time" name="start" value="${esc(previous?.start||'13:00')}"></label>
           <label>Veli başına dakika<input type="number" name="minutes" min="1" max="180" step="1" value="${previous?.minutes||5}"></label>
+          <output data-meeting-end340 aria-live="polite"></output>
         </div>
         <button type="submit">Kaydet</button><button type="button" class="secondary" data-list-back340>Geri</button>
       </form>`);
     const form = body.querySelector('form'), meeting = form.elements.meeting;
+    const end = form.querySelector('[data-meeting-end340]');
+    const updateEnd = () => {
+      const count = previous?.rows.length ?? (classroom(form.elements.classId?.value)?.students?.length || 0);
+      end.textContent = meetingEnd(form.elements.start.value, Number(form.elements.minutes.value), count);
+    };
+    form.addEventListener('input', updateEnd);
+    form.addEventListener('change', updateEnd);
     const showFields = () => {
       form.querySelector('[data-meeting-fields340]').style.display = meeting.checked ? 'grid' : 'none';
       for (const input of [form.elements.start, form.elements.minutes]) {
         input.disabled = !meeting.checked;
         input.required = meeting.checked;
       }
+      if (meeting.checked) updateEnd();
     };
     showFields();
     meeting.onchange = showFields;
@@ -182,6 +191,14 @@
     const hh = String(Math.floor(clock/60)).padStart(2,'0'), mm = String(clock%60).padStart(2,'0');
     const day = Math.floor(minutes/1440);
     return hh+':'+mm+(day ? ' (+'+day+' gün)' : '');
+  }
+
+  function meetingEnd(start, minutes, count) {
+    if (!count) return 'Görüşme planlanacak öğrenci yok.';
+    if (!/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/.test(start) ||
+        !Number.isInteger(minutes) || minutes < 1 || minutes > 180) return 'Bitiş saati —';
+    const [hour, minute] = start.split(':').map(Number);
+    return 'Bitiş saati: ' + time(hour*60 + minute + count*minutes) + ' · ' + count + ' görüşme';
   }
 
   function detail(id) {
@@ -231,7 +248,7 @@
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'mm-nav-item240';
-  button.innerHTML = '<span class="mm-nav-icon240" aria-hidden="true">☷</span><span class="mm-nav-label240">Listelerim</span>';
+  button.innerHTML = '<span class="mm-nav-icon240" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16H5zM8 8h.1m3 0h5M8 12h.1m3 0h5M8 16h.1m3 0h5"/></svg></span><span class="mm-nav-label240">Listelerim</span>';
   button.onclick = () => { closeMobileDrawer(); home(); };
   nav.append(button);
 })();
