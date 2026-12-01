@@ -1,3 +1,5 @@
+v7.8.343: Listelerim PDF çıktısı uygulamanın ortak rapor tasarımına taşındı.
+
 v7.8.342: Listelerim kayıtları PDF ve Excel olarak dışa aktarılabilir.
 
 v7.8.341: Listelerim simgesi menüyle eşitlendi. Görüşme planında bitiş saati canlı hesaplanır ve mobil giriş alanları ayrı satırlara yerleşir.
