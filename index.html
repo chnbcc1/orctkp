@@ -2178,7 +2178,7 @@ body.class-module-page-open #modal{z-index:9200!important}
  body{background:radial-gradient(circle at 15% 0%,#0a5147 0,#033832 28%,#022824 72%,#011e1b 100%)!important;color:#f8f0df!important}
  header{background:rgba(2,43,38,.97)!important;border-bottom:1px solid rgba(228,184,90,.28)!important;box-shadow:0 8px 26px rgba(0,0,0,.22)!important}
  .premium-brand{color:#fff!important}.premium-brand>img{width:46px!important;height:46px!important;border-radius:13px!important;box-shadow:0 0 0 1px rgba(228,184,90,.42),0 5px 14px rgba(0,0,0,.24)}
- .premium-brand strong{color:#fff!important}.premium-brand .tiny{color:#f3ce78!important;background:rgba(228,184,90,.12)!important;border-color:rgba(228,184,90,.34)!important}
+ .premium-brand strong{color:#fff!important}#mmAppVersion{color:#f3ce78!important;background:rgba(228,184,90,.12)!important;border-color:rgba(228,184,90,.34)!important}
  .profile-chip{background:#073c36!important;border-color:rgba(228,184,90,.26)!important;color:#fff!important}.profile-lines span,.profileScheduleBtn small,.profileDutyBtn small{color:#dfd4be!important}
  main{padding:10px!important;background:transparent!important}
  .mm-mobile-home{display:grid;gap:10px;margin-bottom:12px}
@@ -2571,7 +2571,7 @@ html.mm-first-paint-lock,html.mm-first-paint-lock body{
 
 <header>
 <button id="mmMenuBtn" class="mm-menu-btn" onclick="openMobileDrawer()" aria-label="Menüyü aç" title="Menü">☰</button>
-<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny">v7.8.328</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
+<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.345</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
 <div id="headerControls" class="header-controls">
 <div id="profileChip" class="profile-chip" onclick="openSettings()" title="Profil ve ayarlar">
   <div id="profileAvatarFallback" class="profile-avatar profile-avatar-fallback">Ö</div>
@@ -4842,7 +4842,7 @@ function stateForLocalStorage(){const x=JSON.parse(JSON.stringify(state));(x.cla
 async function persistHomeworkImages(){const jobs=[];(state.classes||[]).forEach(c=>(c.homeworks||[]).forEach(h=>{if(h.imageData){h.imageKey=h.imageKey||homeworkImageKey(c,h);jobs.push(idbPutHomeworkImage(h.imageKey,h.imageData))}}));if(jobs.length)await Promise.all(jobs)}
 async function hydrateHomeworkImages(){let changed=false;for(const c of (state.classes||[]))for(const h of (c.homeworks||[])){if(!h.imageData&&h.imageKey){try{const d=await idbGetHomeworkImage(h.imageKey);if(d){h.imageData=d;changed=true}}catch(e){console.warn("Ödev görseli okunamadı",e)}}}if(changed)render()}
 async function migrateHomeworkImagesToIDB(){try{await persistHomeworkImages();localStorage.setItem(STORAGE_KEY,JSON.stringify(stateForLocalStorage()))}catch(e){console.warn("Ödev görseli depolama geçişi tamamlanamadı",e)}}
-const SAFETY_SNAPSHOTS_KEY="odevTakipSafetySnapshotsV1", SAFETY_VERSION_KEY="odevTakipSafetyAppVersionV1", APP_DATA_VERSION="v7.8.326";
+const SAFETY_SNAPSHOTS_KEY="odevTakipSafetySnapshotsV1", SAFETY_VERSION_KEY="odevTakipSafetyAppVersionV1", APP_DATA_VERSION=document.getElementById("mmAppVersion").textContent.trim();
 function safetyParseState(raw){try{const o=JSON.parse(raw||"");return o&&Array.isArray(o.classes)?o:null}catch(e){return null}}
 function safetyStateStats(o){const cs=Array.isArray(o?.classes)?o.classes:[];let students=0,homeworks=0,checks=0,trials=0,meetings=0;for(const c of cs){students+=(c.students||[]).length;homeworks+=(c.homeworks||[]).length;trials+=(c.trials||[]).length;meetings+=(c.parentMeetings||[]).length;for(const m of Object.values(c.checks||{}))checks+=Object.keys(m||{}).length}return{classes:cs.length,students,homeworks,checks,trials,meetings}}
 function loadSafetySnapshots(){try{const a=JSON.parse(localStorage.getItem(SAFETY_SNAPSHOTS_KEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return []}}
@@ -16269,7 +16269,7 @@ const oldOpenHomework795=window.openHomework;window.openHomework=function(id){co
 </style>
 <script type="application/x-mm300" id="v78117-test-analysis-script">
 (function(){
- const VERSION='v7.8.326';
+ const VERSION=APP_DATA_VERSION;
  function getCtx(hid){const c=cls(),h=c?.homeworks?.find(x=>String(x.id)===String(hid));return c&&h?{c,h}:null}
  function isTest817(h){return !!h&&(h.type==='test'||Number(h.questionCount||0)>0)}
  function codeFromState817(st){if(!st)return'B';if(st.status==='correct')return'C';if(st.status==='wrong'||st.status==='double')return'W';if(st.status==='blank')return'B';if(st.status==='review')return st.decision==='correct'?'C':st.decision==='wrong'?'W':'B';return'B'}
@@ -16638,7 +16638,6 @@ body.mm-duty-modal-lock.mm-duty-keyboard #modal.open .modal-body{
 </style>
 <script type="application/x-mm300" id="v78128-layout-duty-ios-lock-script">
 (function(){
-  const VERSION='v7.8.326';
   const root=document.documentElement, body=document.body;
   let active=false, baseVvH=0, baseBgTop=0, bgShift=0, touchY=0, raf=0;
 
@@ -16760,7 +16759,6 @@ body.mm-duty-modal-lock.mm-duty-keyboard #modal.open .modal-body{
     const m=modal();
     if(m)new MutationObserver(sync).observe(m,{attributes:true,attributeFilter:['class'],subtree:true,childList:true,characterData:true});
     sync();
-    document.querySelectorAll('.premium-brand .tiny').forEach(function(x){if(/^v7\.8\.\d+$/i.test((x.textContent||'').trim()))x.textContent=VERSION});
   }
   const oldOpenDutyDay=window.openDutyDay;
   if(typeof oldOpenDutyDay==='function')window.openDutyDay=function(){const r=oldOpenDutyDay.apply(this,arguments);setTimeout(sync,0);setTimeout(sync,80);return r};
@@ -16996,7 +16994,6 @@ body.mm-duty-modal-lock.mm-duty-keyboard #modal.open .modal-body{
 </style>
 <script type="application/x-mm300" id="v78129-landscape-responsive-final-script">
 (function(){
-  const VERSION='v7.8.326';
   const mq=window.matchMedia('(orientation:landscape) and (max-height:600px) and (hover:none) and (pointer:coarse)');
 
   function validTestResult(h,sid){
@@ -17063,7 +17060,6 @@ body.mm-duty-modal-lock.mm-duty-keyboard #modal.open .modal-body{
   function start(){
     mo.observe(document.body,{attributes:true,attributeFilter:['class']});
     schedule();setTimeout(schedule,120);
-    document.querySelectorAll('.premium-brand .tiny').forEach(function(x){if(/^v7\.8\.\d+$/i.test((x.textContent||'').trim()))x.textContent=VERSION});
     /* İlk çizim v7.8.130 yardımcıları kurulmadan gerçekleşmiş olabilir; test bekleyen sayılarını bir kez yenile. */
     setTimeout(function(){
       try{if(typeof renderSmartAlerts==='function')renderSmartAlerts()}catch(e){}
@@ -17351,22 +17347,15 @@ body.mm-duty-modal-lock.mm-duty-keyboard #modal.open .modal-body{
 </style>
 <script type="application/x-mm300" id="v78130-landscape-class-center-duty-script">
 (function(){
-  const VERSION='v7.8.326';
-  function syncVersion(){
-    document.querySelectorAll('.premium-brand .tiny').forEach(function(x){
-      if(/^v7\.8\.\d+$/i.test((x.textContent||'').trim()))x.textContent=VERSION;
-    });
-  }
   function keepClassCenterAtTop(){
     if(!document.body.classList.contains('mm-class-open') || document.body.classList.contains('class-module-page-open'))return;
     if(!window.matchMedia('(orientation:landscape) and (max-height:600px) and (hover:none) and (pointer:coarse)').matches)return;
     window.scrollTo(0,0);
   }
-  function sync(){syncVersion();keepClassCenterAtTop()}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){sync();setTimeout(sync,80)},{once:true});
-  else{sync();setTimeout(sync,80)}
-  addEventListener('orientationchange',function(){setTimeout(sync,120)},{passive:true});
-  addEventListener('resize',function(){setTimeout(sync,0)},{passive:true});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){keepClassCenterAtTop();setTimeout(keepClassCenterAtTop,80)},{once:true});
+  else{keepClassCenterAtTop();setTimeout(keepClassCenterAtTop,80)}
+  addEventListener('orientationchange',function(){setTimeout(keepClassCenterAtTop,120)},{passive:true});
+  addEventListener('resize',function(){setTimeout(keepClassCenterAtTop,0)},{passive:true});
 })();
 </script>
 
@@ -17845,7 +17834,6 @@ body.mm-duty-modal-lock.mm-duty-keyboard #modal.open .modal-body{
 <script type="application/x-mm300" id="v78147-landscape-review-polish-script">
 (function(){
   'use strict';
-  const VERSION='v7.8.326';
 
   function testSummary147(c,h){
     const total=(c?.students||[]).length,q=Math.max(0,Math.floor(Number(h?.questionCount||0)));
@@ -17941,7 +17929,6 @@ body.mm-duty-modal-lock.mm-duty-keyboard #modal.open .modal-body{
   });
 
   function sync147(){
-    document.querySelectorAll('.premium-brand .tiny').forEach(x=>{if(/^v7\.8\.\d+$/i.test((x.textContent||'').trim()))x.textContent=VERSION});
     const th=document.querySelector('#students thead th:last-child');if(th&&!th.textContent.trim())th.textContent='İşlem';
     try{if(document.getElementById('homeworksBody'))renderHomeworks()}catch(e){}
     fixNativeFields147();
@@ -17975,7 +17962,6 @@ body.mm-duty-modal-lock.mm-duty-keyboard #modal.open .modal-body{
 <script type="application/x-mm300" id="v78150-test-net-report-script">
 (function(){
 'use strict';
-const VERSION150='v7.8.326';
 function clamp150(v,a,b){return Math.max(a,Math.min(b,v))}
 function q150(h){const n=Math.floor(Number(h?.questionCount||0));return Number.isFinite(n)&&n>0?n:0}
 function valid150(h,r){const q=q150(h);if(!q||!r||typeof r!=='object')return false;const d=Number(r.correct),w=Number(r.wrong),b=Number(r.blank);return[d,w,b].every(Number.isFinite)&&d>=0&&w>=0&&b>=0&&d+w+b===q}
@@ -18019,8 +18005,6 @@ function exportTestReport150(c,h){
 }
 const oldExport150=window.exportHomeworkJPEG;
 window.exportHomeworkJPEG=function(hid){const c=typeof cls==='function'?cls():null,h=c?.homeworks?.find(x=>String(x.id)===String(hid));if(!c||!h||q150(h)<=0)return typeof oldExport150==='function'?oldExport150.apply(this,arguments):undefined;return exportTestReport150(c,h)};
-function syncVersion150(){document.querySelectorAll('.premium-brand .tiny').forEach(x=>{if(/^v7\.8\.\d+$/i.test((x.textContent||'').trim()))x.textContent=VERSION150})}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',syncVersion150,{once:true});else syncVersion150();
 })();
 </script>
 
@@ -19452,5 +19436,5 @@ body.mm229-fresh-home #mobileHomeDashboard>.mm-home-card{height:auto!important;m
 <link rel="stylesheet" href="student-ui317.css?v=7.8.326">
 <script type="application/x-mm300" data-src300="./personal-optic320.js?v=7.8.326"></script>
 <link rel="stylesheet" href="grade-averages321.css?v=7.8.326">
-<script type="application/x-mm300" data-src300="ekders327.js?v=7.8.328"></script>
+<script type="application/x-mm300" data-src300="ekders327.js?v=7.8.345"></script>
 <script src="storage300.js?v=7.8.326"></script>

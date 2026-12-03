@@ -312,13 +312,6 @@
     }`;
   document.head.append(style);
 
-  function updateVersionLabel() {
-    const badge = document.querySelector('.mm-home-brand .tiny');
-    if (badge && /^v7[.]8[.][0-9]+$/.test(badge.textContent.trim())) badge.textContent = 'v7.8.344';
-  }
-
-  document.addEventListener('DOMContentLoaded', updateVersionLabel);
-  updateVersionLabel();
   const openSettingsBeforeExtraLessons = window.openSettings;
   if (typeof openSettingsBeforeExtraLessons === 'function') {
     window.openSettings = function (...args) {
