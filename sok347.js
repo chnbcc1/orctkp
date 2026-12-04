@@ -310,8 +310,7 @@ function sokProposalOptions(topic, mode, people = [], usage = new Map(), existin
  if (!actionBank) return [];
  const actions = actionBank.split(/[\n|]/);
  if (!teacher) {
-  const endings = ['önerildi.', 'görüşüldü.', 'değerlendirildi.'];
-  return actions.map((action,i) => action[0].toLocaleUpperCase('tr-TR') + action.slice(1) + ' ' + endings[i % endings.length]);
+  return actions.map((action,i) => sokMinuteExamples[topic]?.[i]?.[0] || sokDiscussionParagraph(topic,action,i));
  }
  const roles = people.filter(person=>person.name && !/^\.+$/.test(person.name)).map(person=>{
   const branch = sokLocalNorm(person.branch);
@@ -328,10 +327,15 @@ function sokProposalOptions(topic, mode, people = [], usage = new Map(), existin
  const pool = ordered.filter(person=>person.score===ordered[0]?.score);
  const suggestions = actions.map((action,i)=>{
   const person = pool[i%pool.length];
-  const followUp = dedicated?'':` Ayrıca ${actions[(i+4)%actions.length]} üzerinde durulmasını istedi.`;
-  return {text:`${person?.label||'Katılımcı öğretmen'}, ${action} yönünde görüş bildirdi.${followUp}`,person};
+  const label = person?.label||'Katılımcı öğretmen';
+  const example = sokMinuteExamples[topic]?.[i]?.[1];
+  const body = example ? example[0].toLocaleLowerCase('tr-TR') + example.slice(1) : '';
+  return {text:example?`${label}, ${body}`:sokSpeakerParagraph(topic,label,action,i),person,action};
  });
- const branchRemarks = ordered.flatMap(person=>person.specialty.map(remark=>({text:person.label+', '+remark,person})));
+ const branchRemarks = ordered.flatMap(person=>person.specialty.map(remark=>({
+  text:`${person.label}, ${remark} ${sokDiscussionDetails[topic][1]}`,
+  person
+ })));
  return [...suggestions,...branchRemarks];
 }
 
