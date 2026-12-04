@@ -329,11 +329,10 @@ function sokProposalOptions(topic, mode, people = [], usage = new Map(), existin
   const person = pool[i%pool.length];
   const label = person?.label||'Katılımcı öğretmen';
   const example = sokMinuteExamples[topic]?.[i]?.[1];
-  const body = example ? example[0].toLocaleLowerCase('tr-TR') + example.slice(1) : '';
-  return {text:example?`${label}, ${body}`:sokSpeakerParagraph(topic,label,action,i),person,action};
+  return {text:example?`${label}, ${example}`:sokSpeakerParagraph(label,action,i),person,action};
  });
  const branchRemarks = ordered.flatMap(person=>person.specialty.map(remark=>({
-  text:`${person.label}, ${remark} ${sokDiscussionDetails[topic][1]}`,
+  text:`${person.label}, ${remark}`,
   person
  })));
  return [...suggestions,...branchRemarks];
