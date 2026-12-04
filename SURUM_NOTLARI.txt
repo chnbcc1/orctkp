@@ -1,3 +1,5 @@
+v7.8.347: ŞÖK gündemleri için öğretmenli ve düz metin önerileri genişletildi. Öneriler gündem konusuna göre seçilir ve cihazda sırayla gösterilir.
+
 v7.8.346: ŞÖK tutanağında branşa özel öğretmen görüşleri, farklı içerik seçenekleri ve madde bazında düzenlenebilir kararlar eklendi.
 
 v7.8.345: Ana ekran ve yedek bilgileri aynı sürüm numarasını kullanır. Sürüm etiketinin eski numaraya dönmesi giderildi.

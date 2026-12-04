@@ -229,30 +229,17 @@ const sokSpecificTopics = [
 ];
 
 function sokTemplateTopic(title, storedId) {
- const specific = sokSpecificTopics.find(([pattern]) => pattern.test(sokLocalNorm(title)));
- if(specific)return specific[1];
- return storedId || sokLocalMatch(title)?.id || '';
-}
-
-function sokTemplateSpeakers(topic, people, variant, usage = new Map(), existing = '') {
- const normalizeName = name => name.toLocaleUpperCase('tr-TR');
- const existingNames = normalizeName(existing);
- const matches = people.map(({name, branch}) => {
-  const rule = sokBranchTemplates.find(([pattern]) => pattern.test(sokLocalNorm(branch)));
-  return {name, branch, key: normalizeName(name), role: rule?.[1], remarks: rule?.[2][topic]};
- }).filter(person => person.remarks && !existingNames.includes(person.key));
- const offset = variant % (matches.length || 1);
- const ranked = matches.slice(offset).concat(matches.slice(0,offset));
- ranked.sort((a,b) => (usage.get(a.key)||0) - (usage.get(b.key)||0));
- const chosen = [];
- for (const person of ranked) {
-  if (chosen.some(other => other.key === person.key || other.role[0] === person.role[0])) continue;
-  chosen.push(person);
-  if (chosen.length === 2) break;
- }
- return chosen.map(({name, branch, key, role, remarks}) => {
-  usage.set(key, (usage.get(key)||0) + 1);
-  const label = /öğretmen|müdür|psikolojik danışman/.test(sokLocalNorm(branch)) ? branch : role[1];
-  return `${label} ${name}, ${remarks[variant % remarks.length]}`;
- });
+ const manual=String(storedId||'').startsWith('manual:')?storedId.slice(7):'';
+ if(manual&&sokProposalActions[manual])return manual;
+ const normalized=sokLocalNorm(title);
+ const folded=sokFoldTitle(title);
+ const specific=sokSpecificTopics.find(([pattern])=>pattern.test(normalized));
+ const alternate=[
+  [/ortak.*(yazili|sinav)|kelebek oturma/,'common_exams'],
+  [/rehberlik (servis|birim)/,'guidance'],
+  [/okul.*guvenli/,'school_safety'],
+  [/is sagligi|is guvenligi/,'safety'],
+  [/devamsizlik|devam durumu/,'attendance']
+ ].find(([pattern])=>pattern.test(folded));
+ return specific?.[1]||alternate?.[1]||sokLocalMatch(title)?.id||'';
 }

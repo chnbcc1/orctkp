@@ -2571,7 +2571,7 @@ html.mm-first-paint-lock,html.mm-first-paint-lock body{
 
 <header>
 <button id="mmMenuBtn" class="mm-menu-btn" onclick="openMobileDrawer()" aria-label="Menüyü aç" title="Menü">☰</button>
-<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.346</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
+<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.347</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
 <div id="headerControls" class="header-controls">
 <div id="profileChip" class="profile-chip" onclick="openSettings()" title="Profil ve ayarlar">
   <div id="profileAvatarFallback" class="profile-avatar profile-avatar-fallback">Ö</div>
@@ -2829,7 +2829,7 @@ function docAgendaTopicId(type,title){
  type=String(type||documentCurrentType()||'');
  if(type==='zumre')return zumreTopicId(title);
  if(type==='veli')return veliTopicId(title);
- if(type==='sok'){const m=sokLocalMatch(title);return m?.id||''}
+ if(type==='sok')return sokTemplateTopic(title);
  return '';
 }
 function docAgendaAddOne(){docAgendaPromptBox('Yeni Gündem Maddesi','',v=>{window._docCustomAgendas.push(v);window._docCustomAgendaTopicIds=window._docCustomAgendaTopicIds||[];window._docCustomAgendaTopicIds.push(docAgendaTopicId(el('docAssistantType')?.value,v))})}
@@ -3157,9 +3157,12 @@ function sokDiscussionText(v,agenda){
  const items=agenda.map((title,i)=>{
   const topic=sokTemplateTopic(title,v.agendaTopicIds?.[i]),content=sokTemplateContent(title,topic);
   const facts=topic==='academic'?documentSmartAcademicSummary(academic,homework,parentMeetings):topic==='parent_contact'?parentMeetings:null;
-  const discussion=content.discussions[0]||'';
-  const remarks=sokTemplateSpeakers(topic,people,i,usage,facts?.discussion);
-  const text=[facts?.discussion,discussion,...remarks].filter(Boolean).join('\n\n');
+  const discussion=sokNextProposal(topic,'discussion',sokProposalOptions(topic,'discussion'))?.value||content.discussions[0]||'';
+  const options=sokProposalOptions(topic,'speaker',people,usage,facts?.discussion);
+  const action=discussion.replace(/ (önerildi|görüşüldü|değerlendirildi)\.$/,'').toLocaleLowerCase('tr-TR');
+  const remark=sokNextProposal(topic,'speaker',options,option=>!option.person||option.text.toLocaleLowerCase('tr-TR').includes(action+' yönünde'))?.value;
+  if(remark)usage.set(remark.person.key,(usage.get(remark.person.key)||0)+1);
+  const text=[facts?.discussion,discussion,remark?.text].filter(Boolean).join('\n\n');
   const decision=[facts?.decision,content.decisions[0]].filter(Boolean).join(' ');
   return {no:i+1,title,text,decision};
  });
@@ -3572,7 +3575,7 @@ const sokLocalTopics=[
  {id:'class_change',keys:['sınıf değişik','şube değişik'],label:'Sınıf değişiklikleri',core:'Sınıf değişikliği taleplerinin öğrencilerin eğitim süreci ve okulun imkânları dikkate alınarak değerlendirilmesi görüşülmüştür.'},
  {id:'maarif',keys:['maarif','öğretim model'],label:'Türkiye Yüzyılı Maarif Modeli',core:'Öğretim programının öngördüğü beceri ve değerlerin derslerdeki etkinliklerle ilişkilendirilmesi ele alınmıştır.'},
  {id:'academic',keys:['başarı','akademik','sınav sonuç'],label:'Akademik başarı',core:'Öğrencilerin öğrenme ihtiyaçlarının ders bazında izlenmesi ve gerekli destek çalışmalarının planlanması görüşülmüştür.'},
- {id:'curriculum',keys:['program','derslerin yürüt'],label:'Öğretim programları',core:'Derslerin öğretim programlarıyla uyumlu yürütülmesi ve öğrenme sürecinin düzenli olarak değerlendirilmesi ele alınmıştır.'},
+ {id:'curriculum',keys:['öğretim program','yıllık plan','derslerin yürüt','öğrenme çıktıları'],label:'Öğretim programları',core:'Derslerin öğretim programlarıyla uyumlu yürütülmesi ve öğrenme sürecinin düzenli olarak değerlendirilmesi ele alınmıştır.'},
  {id:'promotion',keys:['sınıf geç','sınıf tekrar'],label:'Sınıf geçme',core:'Öğrencilerin dönem içindeki gelişimlerinin ilgili mevzuat ve ölçme değerlendirme sonuçları çerçevesinde izlenmesi görüşülmüştür.'},
  {id:'bep_adaptation',keys:['bep bulunan','bep kapsamında','bireyselleştirilmiş eğitim program','derslerde ve ölçme değerlendirme süreçlerinde yapılabilecek uyarlama'],label:'BEP ve ölçme-değerlendirme uyarlamaları',core:'BEP kapsamında eğitim alan öğrenciler için ders içi uygulamalar ile ölçme-değerlendirme süreçlerinin bireysel ihtiyaç ve hedeflere göre uyarlanması değerlendirilmiştir.'},
  {id:'special_education',keys:['özel eğitim','kaynaştır','bütünleştirme','bep'],label:'Özel eğitim ve kaynaştırma',core:'Özel eğitim ihtiyacı bulunan veya kaynaştırma/bütünleştirme yoluyla eğitim alan öğrencilerin akademik ve sosyal gelişimlerinin bireysel ihtiyaçları doğrultusunda desteklenmesi görüşülmüştür.'},
@@ -3635,25 +3638,31 @@ const sokLocalTopics=[
  {id:'privacy',keys:['kişisel veri','mahremiyet','gizlilik'],label:'Mahremiyet ve kişisel veriler',core:'Öğrenci bilgilerinin mahremiyetinin korunması, yalnız gerekli kişilerle ve uygun yöntemlerle paylaşılması konusunda dikkat edilecek hususlar değerlendirilmiştir.'}
 ];
 function sokLocalNorm(t){return String(t||'').toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+function sokFoldTitle(value){
+ return sokLocalNorm(value).normalize('NFD').replace(/\p{M}/gu,'').replace(/ı/g,'i');
+}
 function sokLocalKeyHit(topic,key,q){
- const nk=sokLocalNorm(key); if(!nk)return false;
- // v7.7.51: 'afet' sözcüğü 'kıyafet' içinde geçtiği için yanlış afet eşleşmesini engelle.
- // Afet anlamı yalnız bağımsız 'afet' sözcüğü veya diğer açık acil durum anahtarlarıyla oluşur.
- if(topic?.id==='emergency'&&nk==='afet')return (` ${q} `).includes(' afet ');
- return q.includes(nk);
+ const word=sokFoldTitle(key);
+ return Boolean(word)&&(' '+sokFoldTitle(q)).includes(' '+word);
 }
 function sokLocalMatch(title){
- const q=sokLocalNorm(title);let best=null,bestScore=0;
- for(const t of sokLocalTopics){let hits=0,weight=0;for(const k of t.keys){const nk=sokLocalNorm(k);if(sokLocalKeyHit(t,k,q)){hits++;weight+=nk.length+nk.split(' ').length*8;}}
-  if(!hits)continue;const score=hits*100+weight+(q===sokLocalNorm(t.label)?40:0);if(score>=bestScore){best=t;bestScore=score;}}
- return best;
+ const q=sokFoldTitle(title);
+ const exact=sokLocalTopics.find(topic=>sokFoldTitle(topic.label)===q);
+ if(exact)return exact;
+ const ranked=sokLocalTopics.map(topic=>{
+  const hits=[...new Set(topic.keys.map(sokFoldTitle))].filter(key=>(' '+q).includes(' '+key));
+  const weights=hits.map(key=>key.length+key.split(' ').length*20);
+  return {topic,score:weights.length?Math.max(...weights)+Math.min(4,weights.length-1)*3:0};
+ }).filter(entry=>entry.score).sort((a,b)=>b.score-a.score);
+ if(ranked.length>1&&ranked[0].score===ranked[1].score)return null;
+ return ranked[0]?.topic||null;
 }
 function sokLocalMatches(title){const q=sokLocalNorm(title),out=[];for(const t of sokLocalTopics){let score=0;for(const k of t.keys){const nk=sokLocalNorm(k);if(sokLocalKeyHit(t,k,q))score+=100+nk.length;}if(score)out.push({topic:t,score});}return out.sort((a,b)=>b.score-a.score).slice(0,3).map(x=>x.topic)}
 function sokSemanticTitle(title){const t=sokLocalMatch(title);return t?t.label:String(title||'')}
 // v7.7.37: Gündem başlığı düzenlense veya sıra değişse de konu kimliği korunur.
 function sokLocalTopicById(id){return sokLocalTopics.find(t=>t.id===String(id||''))||null}
 function sokAgendaTopicIdsLoad(){try{const a=JSON.parse(sessionStorage.getItem('sokAgendaTopicIds7737')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
-function sokAgendaTopicIdsSave(){const rows=[...document.querySelectorAll('#sokAgendaEditor .sok-edit-item')];try{sessionStorage.setItem('sokAgendaTopicIds7737',JSON.stringify(rows.map(row=>{const title=row.querySelector('.sok-edit-title').value.trim();return sokTemplateTopic(title,title===row.dataset.originalTitle?row.dataset.topicId:'')})))}catch(e){}}
+function sokAgendaTopicIdsSave(){const rows=[...document.querySelectorAll('#sokAgendaEditor .sok-edit-item')];try{const ids=rows.map(row=>{const manual=row.querySelector('.sok-edit-topic')?.value;return manual?'manual:'+manual:sokEditorTopic(row)});sessionStorage.setItem('sokAgendaTopicIds7737',JSON.stringify(ids));if(window._docAssistantLastValues?.type==='sok')window._docAssistantLastValues.agendaTopicIds=ids}catch(e){}}
 function sokLocalLibrary(){try{const a=JSON.parse(localStorage.getItem('sokLocalLibrary7718')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
 function sokLocalSaveLibrary(){const row=document.querySelector('.sok-edit-item.sok-local-active');if(!row)return;const title=row.querySelector('.sok-edit-title').value.trim(),body=row.querySelector('.sok-edit-text').value.trim();if(!title||!body)return alert('Kaydetmek için başlık ve görüşme metni girin.');const a=sokLocalLibrary();if(a.some(x=>sokLocalNorm(x.title)===sokLocalNorm(title)&&x.text===body))return alert('Bu metin kütüphanede zaten var.');a.push({title,text:body});try{localStorage.setItem('sokLocalLibrary7718',JSON.stringify(a));alert('Metin bu cihazdaki yerel kütüphaneye kaydedildi. Tam yedek almadan tarayıcı verilerini silmeyin.')}catch(e){alert('Yerel kütüphaneye kaydedilemedi.')}}
 function sokLocalSelect(no){const row=[...document.querySelectorAll('#sokAgendaEditor .sok-edit-item')].find(x=>x.dataset.no===String(no));if(!row)return;document.querySelectorAll('.sok-edit-item').forEach(x=>x.classList.remove('sok-local-active'));row.classList.add('sok-local-active');return row}
@@ -3670,37 +3679,49 @@ function sokLocalParticipantsFromText(text){
  }
  return out;
 }
+function sokEditorTopic(row){
+ const title=row.querySelector('.sok-edit-title').value.trim();
+ return row.querySelector('.sok-edit-topic')?.value ||
+  sokTemplateTopic(title,title===row.dataset.originalTitle?row.dataset.topicId:'');
+}
+function sokEditorTitleChanged(input){
+ const row=input.closest('.sok-edit-item');
+ row.querySelector('.sok-edit-topic').value='';
+ sokEditorTopicChanged(row);
+}
+function sokEditorTopicChanged(row){
+ const topic=sokEditorTopic(row),label=row.querySelector('.sok-edit-topic-label');
+ label.textContent=sokLocalTopicById(topic)?.label||({guidance:'Rehberlik servisi ile iş birliği',school_safety:'Okul içi güvenlik'})[topic]||'Konu seçin';
+ row.querySelector('.sok-local-panel').hidden=true;
+ row.dataset.localSuggestion='';
+}
 function sokLocalPropose(no,mode='discussion'){
  const row=sokLocalSelect(no);if(!row)return;
  const title=row.querySelector('.sok-edit-title').value.trim();
- const topic=sokTemplateTopic(title,title===row.dataset.originalTitle?row.dataset.topicId:'');
+ const topic=sokEditorTopic(row);
  const content=sokTemplateContent(title,topic),panel=row.querySelector('.sok-local-panel');
  const field=mode==='decision'?'.sok-edit-decision':'.sok-edit-text';
  const current=row.querySelector(field).value.trim();
  const people=sokLocalParticipantsFromText(el('docAssistantDraft')?.value||'');
- let options=mode==='decision'?content.decisions:content.discussions;
- if(mode==='speaker'){
-  options=Array.from({length:people.length*2},(_,i)=>sokTemplateSpeakers(topic,people,i).filter(remark=>!current.includes(remark)).join('\n\n')).filter(Boolean);
- }else if(mode==='discussion'){
+ let options=mode==='decision'?content.decisions:sokProposalOptions(topic,mode,people);
+ if(mode==='speaker')options=options.map(option=>option.text);
+ if(mode==='discussion'){
   const saved=sokLocalLibrary().filter(entry=>sokLocalNorm(entry.title)===sokLocalNorm(title));
   options=[...options,...saved.map(entry=>entry.text)];
  }
- const candidates=[...new Set(options)].filter(text=>!current.includes(text));
+ const candidates=[...new Set(options)];
+ const proposal=sokNextProposal(topic||'custom',mode,candidates,text=>current.includes(text));
  panel.hidden=false;
- if(!candidates.length){
+ if(!proposal){
   row.dataset.localSuggestion='';
-  panel.textContent=mode==='speaker'?'Bu gündem için seçili katılımcıların branşlarına uygun bir görüş kalmadı.'
-    :'Bu gündemde yeni bir öneri yok. Metni ilgili alana yazabilirsiniz.';
+  panel.textContent=topic?'Bu gündemde eklenmemiş öneri kalmadı. Metni düzenleyebilir veya kendi görüşünüzü yazabilirsiniz.'
+    :'Başlıkla güvenilir bir konu eşleşmedi. Gündem konusu listesinden uygun konuyu seçebilirsiniz.';
   return;
  }
- const key=JSON.stringify([title,mode,current]);
- const next=row.dataset.localKey===key?(Number(row.dataset.localIndex)+1)%candidates.length:0;
- row.dataset.localKey=key;
- row.dataset.localIndex=String(next);
  row.dataset.localMode=mode;
- row.dataset.localSuggestion=candidates[next];
- panel.innerHTML=`<div class="tiny sok-local-caption">Öneri ${next+1}/${candidates.length}</div>
- <div class="sok-local-suggestion" tabindex="0">${esc(candidates[next]).replace(/\n/g,'<br>')}</div>
+ row.dataset.localSuggestion=proposal.value;
+ panel.innerHTML=`<div class="tiny sok-local-caption">Öneri ${proposal.index+1}/${candidates.length}</div>
+ <div class="sok-local-suggestion" tabindex="0">${esc(proposal.value).replace(/\n/g,'<br>')}</div>
  <div class="sok-local-actions">
   <button type="button" onclick="sokLocalAccept('${no}')">Metne Ekle</button>
   ${mode==='speaker'?'':`<button type="button" class="secondary" onclick="sokLocalAccept('${no}',true)">Metni Değiştir</button>`}
@@ -3732,12 +3753,17 @@ function sokEditorOpen(){
  const main=el('docAssistantDraft'),box=el('sokAgendaEditor');if(!main||!box)return;
  const parsed=sokEditorSections(main.value);if(!parsed)return alert('Gündem maddeleri bu taslakta bulunamadı. Metni genel düzenleme alanında değiştirebilirsiniz.');
  const decisions=sokEditorDecisionSections(main.value);
- box.innerHTML=`<div class="tiny" style="margin-bottom:10px">Görüşmeleri ve kararları burada düzenleyin. Öğretmen görüşleri kayıtlı branşlara göre önerilir. Tutanakta gerçekleşen görüşleri ve alınan kararları bırakın.</div>`+parsed.items.map(x=>`<div class="sok-edit-item" data-no="${esc(x.no)}"><div class="sok-edit-head"><b>${esc(x.no)}. Gündem başlığı</b><div class="sok-order-actions"><button type="button" class="secondary sok-move-up" title="Yukarı taşı" aria-label="Yukarı taşı" onclick="sokEditorMove(this.closest('.sok-edit-item').dataset.no,-1)">↑</button><button type="button" class="secondary sok-move-down" title="Aşağı taşı" aria-label="Aşağı taşı" onclick="sokEditorMove(this.closest('.sok-edit-item').dataset.no,1)">↓</button></div></div><label><input class="sok-edit-title" value="${esc(x.title)}"></label><label><b>Görüşme metni</b><textarea class="sok-edit-text" rows="5" spellcheck="true">${esc(x.text)}</textarea></label><div class="modal-actions"><button type="button" class="secondary" onclick="sokLocalPropose(this.closest('.sok-edit-item').dataset.no)">Genel Görüş Öner</button><button type="button" class="secondary" onclick="sokLocalPropose(this.closest('.sok-edit-item').dataset.no,'speaker')">Branşa Göre Görüş Öner</button><button type="button" class="secondary" onclick="sokLocalUndo(this.closest('.sok-edit-item').dataset.no)">↶ Öncekine Dön</button><button type="button" class="secondary" onclick="sokLocalSaveFor(this.closest('.sok-edit-item').dataset.no)">💾 Kütüphaneye Kaydet</button></div><label><b>Alınan karar</b><textarea class="sok-edit-decision" rows="3" spellcheck="true">${esc(decisions.find(d=>d.no===x.no)?.text||'')}</textarea></label><div class="modal-actions"><button type="button" class="secondary" onclick="sokLocalPropose(this.closest('.sok-edit-item').dataset.no,'decision')">Karar Öner</button></div><div class="sok-local-panel" hidden></div></div>`).join('')+`<div class="modal-actions"><button type="button" onclick="sokEditorSync();sokEditorClose()">✓ Düzenlemeyi Tamamla</button><button type="button" class="secondary" onclick="sokEditorClose()">Ana Taslağa Dön</button></div>`;
+ const topics=[...sokLocalTopics,{id:'guidance',label:'Rehberlik servisi ile iş birliği'},{id:'school_safety',label:'Okul içi güvenlik'}]
+  .sort((a,b)=>a.label.localeCompare(b.label,'tr'));
+ const topicOptions=topics.map(topic=>`<option value="${esc(topic.id)}">${esc(topic.label)}</option>`).join('');
+ box.innerHTML=`<div class="tiny" style="margin-bottom:10px">Görüşmeleri ve kararları burada düzenleyin. Öğretmen görüşleri kayıtlı branşlara göre önerilir. Tutanakta gerçekleşen görüşleri ve alınan kararları bırakın.</div>`+parsed.items.map(x=>`<div class="sok-edit-item" data-no="${esc(x.no)}"><div class="sok-edit-head"><b>${esc(x.no)}. Gündem başlığı</b><div class="sok-order-actions"><button type="button" class="secondary sok-move-up" title="Yukarı taşı" aria-label="Yukarı taşı" onclick="sokEditorMove(this.closest('.sok-edit-item').dataset.no,-1)">↑</button><button type="button" class="secondary sok-move-down" title="Aşağı taşı" aria-label="Aşağı taşı" onclick="sokEditorMove(this.closest('.sok-edit-item').dataset.no,1)">↓</button></div></div><label><input class="sok-edit-title" value="${esc(x.title)}" oninput="sokEditorTitleChanged(this)"></label><details><summary>Gündem konusu · <b class="sok-edit-topic-label"></b></summary><label>Öneri konusu<select class="sok-edit-topic" onchange="sokEditorTopicChanged(this.closest('.sok-edit-item'));sokAgendaTopicIdsSave()"><option value="">Başlıktan otomatik tanı</option>${topicOptions}</select></label></details><label><b>Görüşme metni</b><textarea class="sok-edit-text" rows="5" spellcheck="true">${esc(x.text)}</textarea></label><div class="modal-actions"><button type="button" class="secondary" onclick="sokLocalPropose(this.closest('.sok-edit-item').dataset.no)">Genel Görüş Öner</button><button type="button" class="secondary" onclick="sokLocalPropose(this.closest('.sok-edit-item').dataset.no,'speaker')">Branşa Göre Görüş Öner</button><button type="button" class="secondary" onclick="sokLocalUndo(this.closest('.sok-edit-item').dataset.no)">↶ Öncekine Dön</button><button type="button" class="secondary" onclick="sokLocalSaveFor(this.closest('.sok-edit-item').dataset.no)">💾 Kütüphaneye Kaydet</button></div><label><b>Alınan karar</b><textarea class="sok-edit-decision" rows="3" spellcheck="true">${esc(decisions.find(d=>d.no===x.no)?.text||'')}</textarea></label><div class="modal-actions"><button type="button" class="secondary" onclick="sokLocalPropose(this.closest('.sok-edit-item').dataset.no,'decision')">Karar Öner</button></div><div class="sok-local-panel" hidden></div></div>`).join('')+`<div class="modal-actions"><button type="button" onclick="sokEditorSync();sokEditorClose()">✓ Düzenlemeyi Tamamla</button><button type="button" class="secondary" onclick="sokEditorClose()">Ana Taslağa Dön</button></div>`;
  const savedTopicIds=sokAgendaTopicIdsLoad();
  box.querySelectorAll('.sok-edit-item').forEach((row,i)=>{
   const currentTitle=row.querySelector('.sok-edit-title').value;
   row.dataset.originalTitle=currentTitle;
   row.dataset.topicId=sokTemplateTopic(currentTitle,savedTopicIds[i]);
+  if(String(savedTopicIds[i]||'').startsWith('manual:'))row.querySelector('.sok-edit-topic').value=savedTopicIds[i].slice(7);
+  sokEditorTopicChanged(row);
  });
  sokAgendaTopicIdsSave();
  box.addEventListener('input',sokEditorSync);box.hidden=false;main.hidden=true;el('sokEditorToggle').textContent='📝 Gündem Düzenleyicisini Kapat';sokEditorUpdateOrderButtons();box.scrollIntoView({block:'start',behavior:'smooth'});
@@ -18848,5 +18874,6 @@ body.mm229-fresh-home #mobileHomeDashboard>.mm-home-card{height:auto!important;m
 <script type="application/x-mm300" data-src300="./personal-optic320.js?v=7.8.326"></script>
 <link rel="stylesheet" href="grade-averages321.css?v=7.8.326">
 <script type="application/x-mm300" data-src300="ekders327.js?v=7.8.345"></script>
-<script type="application/x-mm300" data-src300="sok346.js?v=7.8.346"></script>
+<script type="application/x-mm300" data-src300="sok346.js?v=7.8.347"></script>
+<script type="application/x-mm300" data-src300="sok347.js?v=7.8.347"></script>
 <script src="storage300.js?v=7.8.326"></script>
