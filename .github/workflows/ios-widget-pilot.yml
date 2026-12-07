@@ -1,0 +1,33 @@
+name: MualliMate iOS widget pilot
+
+on:
+  push:
+    branches: [ios/widgetkit-pilot]
+    paths:
+      - 'ios-widget/**'
+      - 'icons/icon-512.png'
+      - '.github/workflows/ios-widget-pilot.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  personal-ipa:
+    name: WidgetKit IPA build
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Xcode
+        run: |
+          xcodebuild -version
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: Test timetable and build IPA
+        run: bash ios-widget/build-ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MualliMate-Pilot-IPA
+          path: ios-widget/dist/*.ipa
+          if-no-files-found: error
+          retention-days: 14
