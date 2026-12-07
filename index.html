@@ -2571,7 +2571,7 @@ html.mm-first-paint-lock,html.mm-first-paint-lock body{
 
 <header>
 <button id="mmMenuBtn" class="mm-menu-btn" onclick="openMobileDrawer()" aria-label="Menüyü aç" title="Menü">☰</button>
-<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.353</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
+<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.354</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
 <div id="headerControls" class="header-controls">
 <div id="profileChip" class="profile-chip" onclick="openSettings()" title="Profil ve ayarlar">
   <div id="profileAvatarFallback" class="profile-avatar profile-avatar-fallback">Ö</div>
@@ -4778,6 +4778,53 @@ function saveScheduleTime224(no){
  pushUndo();p.start=start;p.end=end;saveSettings();openSchedule();
 }
 
+function widgetProgramExportData(schedule, dutySchedule, exportedAt = new Date()){
+  const days = new Map(SCHEDULE_DAYS.map(day => [day.key, day.js + 1]));
+  const periods = new Map(schedule.periods.map(period => [period.no, period]));
+  const isTime = value => typeof value === "string" && /^(?:[01]?\d|2[0-3]):[0-5]\d$/.test(value);
+  const isDate = value => {
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const date = new Date(value + "T00:00:00Z");
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10) === value;
+  };
+  const lessons = schedule.entries.map(({day,course,className,startPeriod,endPeriod}) => {
+    const weekday = days.get(day);
+    const start = periods.get(startPeriod)?.start;
+    const end = periods.get(endPeriod)?.end;
+    if(!weekday || startPeriod > endPeriod || !isTime(start) || !isTime(end) || timeToMin(start) >= timeToMin(end)){
+      throw new Error("Ders programında eksik veya geçersiz bir ders saati var.");
+    }
+    return {weekday,course,className,start,end};
+  });
+  const duty = normalizeDutySchedule(dutySchedule);
+  const duties = duty.entries.filter(entry => entry.type !== "boarding").map(({date,place,start,end}) => {
+    if(!isDate(date) || !isTime(start) || !isTime(end)){
+      throw new Error("Okul nöbeti kayıtlarında geçersiz tarih veya saat var.");
+    }
+    return {date,place:place || "Okul nöbeti",start,end};
+  });
+  let boarding = null;
+  if(duty.boarding.enabled && duty.boarding.startDate){
+    const {startDate,place,start,end} = duty.boarding;
+    if(!isDate(startDate) || !isTime(start) || !isTime(end)){
+      throw new Error("Pansiyon nöbeti döngüsünde geçersiz tarih veya saat var.");
+    }
+    boarding = {startDate,place,start,end};
+  }
+  return {format:"muallimate-widget-v1",exportedAt:exportedAt.toISOString(),lessons,duties,boarding};
+}
+
+async function exportWidgetProgram(){
+  try{
+    const program = widgetProgramExportData(settings.schedule, settings.dutySchedule);
+    const type = "application/json";
+    const blob = new Blob([JSON.stringify(program,null,2)], {type});
+    await saveOutputBlob(blob, "MualliMate-Widget-Programi.json", type);
+  }catch(error){
+    alert(error.message || "Widget programı hazırlanamadı.");
+  }
+}
+
 function openSchedule(){
  clearScheduleBackdrop225();
  const sc=settings.schedule=normalizeSchedule(settings.schedule);
@@ -4785,7 +4832,7 @@ function openSchedule(){
  el('modalTitle').textContent='Ders Programı';
  el('modalSubtitle').textContent='';
  const preview=window._schedulePdfCandidate?renderScheduleImportPreview(window._schedulePdfCandidate):'';
- el('modalBody').innerHTML=`<div class="mm224-schedule">${scheduleWeekTable224(sc)}<div class="schedule-actions mm224-actions"><button class="secondary" onclick="openScheduleSettings()">Program Bilgileri</button><button class="secondary" onclick="document.getElementById('schedulePdfInput').click()">PDF'den Al</button><input id="schedulePdfInput" type="file" accept="application/pdf" style="display:none" onchange="importSchedulePDF(this.files[0])"></div>${preview}</div>`;
+ el('modalBody').innerHTML=`<div class="mm224-schedule">${scheduleWeekTable224(sc)}<div class="schedule-actions mm224-actions"><button class="secondary" onclick="openScheduleSettings()">Program Bilgileri</button><button class="secondary" onclick="document.getElementById('schedulePdfInput').click()">PDF'den Al</button><button type="button" class="secondary" style="grid-column:1/-1" onclick="exportWidgetProgram()">Widget Programını İndir</button><input id="schedulePdfInput" type="file" accept="application/pdf" style="display:none" onchange="importSchedulePDF(this.files[0])"></div>${preview}</div>`;
  el('modal').classList.add('open');
 }
 
