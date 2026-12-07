@@ -23,7 +23,7 @@ private struct ProgramView: View {
             List {
                 Section("MualliMate web") {
                     Link("Web sürümünü aç", destination: website)
-                    Text("Programınızı webde güncelleyin. Webdeki cihaz aktarım yedeğini Dosyalar’a kaydedip buradan seçin.")
+                    Text("MualliMate webde Sistem Sağlığı bölümünden Widget Programını İndir’i seçin. Dosyalar’a kaydettiğiniz JSON’u buradan açın.")
                         .foregroundStyle(.secondary)
                 }
                 Section("Ders ve nöbet verisi") {
@@ -32,7 +32,7 @@ private struct ProgramView: View {
                     if let feedback { Text(feedback).foregroundStyle(.secondary) }
                     if let snapshot {
                         LabeledContent("Yedek tarihi") {
-                            Text(snapshot.exportedAt.formatted(.dateTime.day().month().year().hour().minute()))
+                            Text(ProgramText.date(snapshot.exportedAt, withTime: true))
                         }
                         LabeledContent("Ders kaydı", value: String(snapshot.lessons.count))
                         LabeledContent("Okul nöbeti kaydı", value: String(snapshot.duties.count))
@@ -52,7 +52,6 @@ private struct ProgramView: View {
                 if let snapshot {
                     TimelineView(.everyMinute) { context in
                         ProgramSections(day: SchoolClock.view(snapshot, at: context.date))
-                            .environment(\.timeZone, SchoolClock.calendar.timeZone)
                     }
                 }
             }
@@ -61,16 +60,17 @@ private struct ProgramView: View {
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
             switch result {
             case .success(let url): load(url)
-            case .failure(let error): feedback = error.localizedDescription
+            case .failure: feedback = "Program dosyası açılamadı. Dosyalar’dan tekrar seçin."
             }
         }
         .task { refresh() }
         .onChange(of: phase) { _, value in if value == .active { refresh() } }
+        .environment(\.locale, ProgramText.locale)
     }
 
     private func refresh() {
         do { snapshot = try store.read(sharedOnly: false) }
-        catch { feedback = error.localizedDescription }
+        catch { feedback = "Kaydedilen program okunamadı. Program dosyasını yeniden aktarın." }
     }
 
     private func load(_ url: URL) {
@@ -92,10 +92,11 @@ private struct ProgramView: View {
                 snapshot = incoming
                 feedback = changed ? "Program güncellendi." : "Bu program zaten güncel."
                 if changed, store.sharedDirectory != nil {
-                    WidgetCenter.shared.reloadTimelines(ofKind: SnapshotStore.widgetKind)
+                    WidgetCenter.shared.reloadAllTimelines()
                 }
             } catch {
-                feedback = error.localizedDescription
+                feedback = (error as? ScheduleSnapshot.ImportError)?.errorDescription
+                    ?? "Program dosyası okunamadı veya kaydedilemedi."
             }
         }
     }
@@ -107,7 +108,7 @@ private struct ProgramSections: View {
         Section("Sıradaki ders") {
             if let next = day.next {
                 LabeledContent(next.title, value: [next.detail, next.hours].filter { !$0.isEmpty }.joined(separator: " · "))
-                Text(next.start, format: .dateTime.weekday(.wide).locale(Locale(identifier: "tr_TR")))
+                Text(ProgramText.weekday(next.start))
                     .foregroundStyle(.secondary)
             } else { Text("Ders bulunamadı") }
         }

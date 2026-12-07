@@ -32,6 +32,13 @@ func time(_ date: String, _ hour: Int, _ minute: Int = 0) -> Date {
 }
 
 equal(SchoolClock.view(snapshot, at: time("2026-12-07", 7)).next?.detail, "9/D", "Before first lesson")
+equal(ProgramText.weekday(time("2026-12-09", 8)), "Çarşamba", "Turkish weekday")
+equal(ProgramText.weekday(time("2026-12-09", 8), abbreviated: true), "Çar", "Compact Turkish weekday")
+equal(ProgramText.date(time("2026-12-07", 19, 55), withTime: true), "7 Aralık 2026 · 19:55", "Turkish backup date")
+equal(ProgramText.time(time("2026-12-09", 8)), "08:00", "24-hour clock")
+let futureLesson = SchoolClock.view(snapshot, at: time("2026-12-07", 20)).next!
+equal(ProgramText.lessonHours(futureLesson, relativeTo: time("2026-12-07", 20)), "Cum 08:00–08:40", "Upcoming weekday")
+equal(ProgramText.lessonHours(futureLesson, relativeTo: time("2026-12-11", 7)), "08:00–08:40", "Same-day lesson time")
 equal(SchoolClock.view(snapshot, at: time("2026-12-07", 8, 50)).current?.hours, "08:00–09:30", "Merged periods")
 equal(SchoolClock.view(snapshot, at: time("2026-12-07", 9, 30)).next?.detail, "10/A", "After last lesson")
 equal(SchoolClock.view(snapshot, at: time("2026-12-07", 14)).duty?.title, "Okul", "School duty")

@@ -47,110 +47,52 @@ struct ProgramProvider: TimelineProvider {
     }
 }
 
-struct ProgramWidgetView: View {
-    @Environment(\.widgetFamily) var family
-    let entry: ProgramEntry
-
-    var body: some View {
-        Group {
-            if let program = entry.program {
-                schedule(program).privacySensitive()
-            } else {
-                unavailable
-            }
-        }
-        .environment(\.timeZone, SchoolClock.calendar.timeZone)
-        .widgetURL(URL(string: "muallimate-widget://program"))
-        .containerBackground(for: .widget) {
-            Color(red: 0.07, green: 0.23, blue: 0.19)
-        }
+private func scheduleConfiguration(
+    _ kind: String, design: ProgramDesign, name: String, description: String, families: [WidgetFamily]
+) -> some WidgetConfiguration {
+    StaticConfiguration(kind: kind, provider: ProgramProvider()) {
+        ProgramWidgetView(entry: $0, design: design)
     }
+    .configurationDisplayName(name)
+    .description(description)
+    .supportedFamilies(families)
+}
 
-    @ViewBuilder private func schedule(_ program: SchoolClock.DayView) -> some View {
-        let lesson = program.next ?? program.current
-        switch family {
-        case .accessoryInline:
-            Label(lesson.map { "\($0.detail) \($0.hours)" } ?? "Ders yok", systemImage: "book")
-        case .accessoryCircular:
-            VStack(spacing: 2) {
-                Image(systemName: "book.closed")
-                Text(lesson.flatMap { $0.detail.isEmpty ? nil : $0.detail } ?? "Ders").font(.caption2.bold())
-            }
-            .lineLimit(1)
-        case .accessoryRectangular:
-            VStack(alignment: .leading, spacing: 2) {
-                Text(lessonTitle(lesson)).font(.headline).lineLimit(1)
-                Text(lesson?.hours ?? "Program boş").font(.caption)
-                if let duty = program.duty { Text(duty.title).font(.caption2).lineLimit(1) }
-            }.frame(maxWidth: .infinity, alignment: .leading)
-        default:
-            VStack(alignment: .leading, spacing: family == .systemLarge ? 8 : 4) {
-                Label("MualliMate+", systemImage: "book.closed").font(.caption.bold()).foregroundStyle(.yellow)
-                Text(program.next != nil || program.current == nil ? "Sıradaki ders" : "Devam eden ders")
-                    .font(.caption).foregroundStyle(.white.opacity(0.78))
-                Text(lessonTitle(lesson)).font(.headline).lineLimit(1)
-                if let lesson {
-                    HStack(spacing: 4) {
-                        if !SchoolClock.calendar.isDate(lesson.start, inSameDayAs: entry.date) {
-                            Text(lesson.start, format: .dateTime.weekday(.abbreviated).locale(Locale(identifier: "tr_TR")))
-                        }
-                        Text(lesson.hours).monospacedDigit()
-                    }.font(.caption)
-                }
-                if family == .systemLarge {
-                    Divider().overlay(.white.opacity(0.3))
-                    Text("Günlük program").font(.caption.bold())
-                    if program.lessons.isEmpty { Text("Bugün ders yok").font(.caption2) }
-                    ForEach(Array(program.lessons.prefix(8).enumerated()), id: \.offset) { row in
-                        HStack {
-                            Text(lessonTitle(row.element)).lineLimit(1)
-                            Spacer(minLength: 3)
-                            Text(row.element.hours).monospacedDigit()
-                        }.font(.caption2)
-                    }
-                    if program.lessons.count > 8 {
-                        Text("+\(program.lessons.count - 8) ders").font(.caption2)
-                    }
-                }
-                if family != .systemSmall || program.duty != nil {
-                    Spacer(minLength: 0)
-                    Label(program.duty.map { "\($0.title) · \($0.hours)" } ?? "Bugün nöbet yok", systemImage: "calendar.badge.clock")
-                        .font(.caption2).lineLimit(2).foregroundStyle(.yellow)
-                }
-            }.foregroundStyle(.white).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        }
+struct MualliMateWidget: Widget {
+    var body: some WidgetConfiguration {
+        scheduleConfiguration(
+            SnapshotStore.widgetKind, design: .classic, name: "Ders ve nöbet",
+            description: "Sıradaki dersi, günlük programı ve nöbeti gösterir.",
+            families: [.systemSmall, .systemMedium, .systemLarge, .accessoryInline, .accessoryCircular, .accessoryRectangular]
+        )
     }
+}
 
-    @ViewBuilder private var unavailable: some View {
-        let title = entry.groupAvailable ? "Program aktarın" : "Veri bağlantısı kapalı"
-        switch family {
-        case .accessoryInline: Label(title, systemImage: "book")
-        case .accessoryCircular: Image(systemName: "book.closed").accessibilityLabel(title)
-        case .accessoryRectangular: Label(title, systemImage: "book").font(.caption)
-        default:
-            VStack(alignment: .leading, spacing: 6) {
-                Label("MualliMate+", systemImage: "book.closed").font(.caption.bold()).foregroundStyle(.yellow)
-                Text(title).font(.headline)
-                Text(entry.groupAvailable ? "Uygulamadan ders ve nöbet yedeğini seçin." : "Bu imzayla widget programı okuyamaz.")
-                    .font(.caption)
-            }.foregroundStyle(.white).frame(maxWidth: .infinity, alignment: .leading)
-        }
+struct DailyAgendaWidget: Widget {
+    var body: some WidgetConfiguration {
+        scheduleConfiguration(
+            "MualliMateDailyAgenda", design: .agenda, name: "Günlük program",
+            description: "Bugünkü dersleri saat sırasıyla gösterir.",
+            families: [.systemMedium, .systemLarge]
+        )
     }
+}
 
-    private func lessonTitle(_ lesson: SchoolClock.Slot?) -> String {
-        guard let lesson else { return "Ders yok" }
-        return [lesson.detail, lesson.title].filter { !$0.isEmpty }.joined(separator: " · ")
+struct DutyWidget: Widget {
+    var body: some WidgetConfiguration {
+        scheduleConfiguration(
+            "MualliMateDuty", design: .duty, name: "Nöbet kartı",
+            description: "Okul veya pansiyon nöbetinin yerini ve saatlerini gösterir.",
+            families: [.systemSmall, .systemMedium, .accessoryInline, .accessoryCircular, .accessoryRectangular]
+        )
     }
 }
 
 @main
-struct MualliMateWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: SnapshotStore.widgetKind, provider: ProgramProvider()) {
-            ProgramWidgetView(entry: $0)
-        }
-        .configurationDisplayName("Ders ve nöbet")
-        .description("Sıradaki dersi, günlük programı ve nöbeti gösterir.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryInline, .accessoryCircular, .accessoryRectangular])
+struct MualliMateWidgets: WidgetBundle {
+    var body: some Widget {
+        MualliMateWidget()
+        DailyAgendaWidget()
+        DutyWidget()
     }
 }

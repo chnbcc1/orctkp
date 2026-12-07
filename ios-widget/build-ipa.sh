@@ -10,7 +10,7 @@ cat > App/Assets.xcassets/AppIcon.appiconset/Contents.json <<'JSON'
 {"images":[{"filename":"Icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
 JSON
 
-xcrun swiftc Shared/Schedule.swift Tests/main.swift -o "$work/schedule-tests"
+xcrun swiftc Shared/Schedule.swift Shared/ProgramText.swift Tests/main.swift -o "$work/schedule-tests"
 "$work/schedule-tests"
 xcodegen generate
 xcodebuild -project MualliMatePilot.xcodeproj -scheme MualliMatePilot -configuration Release \
@@ -22,6 +22,9 @@ widget="$app/PlugIns/MualliMateWidget.appex"
 test -f "$app/MualliMatePilot"
 test -f "$widget/MualliMateWidget"
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$widget/Info.plist")" = 'com.apple.widgetkit-extension'
+for bundle in "$app" "$widget"; do
+  test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDevelopmentRegion' "$bundle/Info.plist")" = 'tr'
+done
 app_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")"
 widget_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$widget/Info.plist")"
 [[ "$widget_id" == "$app_id".* ]]
