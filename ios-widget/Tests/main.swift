@@ -18,6 +18,11 @@ let raw = """
  }}
 """
 let snapshot = try ScheduleSnapshot.decode(Data(raw.utf8))
+let currentBackup = raw.replacingOccurrences(
+    of: "\"version\":6",
+    with: "\"version\":7,\"additionalData\":{\"stores\":[\"sentinel-private-should-not-copy\"]}"
+)
+equal(try ScheduleSnapshot.decode(Data(currentBackup.utf8)), snapshot, "Current web backup")
 let encoded = try snapshot.encoded()
 equal(try ScheduleSnapshot.decode(encoded), snapshot, "Snapshot roundtrip")
 equal(String(decoding: encoded, as: UTF8.self).contains("sentinel-private"), false, "Private fields removed")
@@ -48,6 +53,10 @@ do {
 do {
     _ = try ScheduleSnapshot.decode(Data("{}".utf8))
     fatalError("Accepted invalid content")
+} catch ScheduleSnapshot.ImportError.invalidBackup {}
+do {
+    _ = try ScheduleSnapshot.decode(Data(raw.replacingOccurrences(of: "\"version\":6", with: "\"version\":8").utf8))
+    fatalError("Accepted unknown backup version")
 } catch ScheduleSnapshot.ImportError.invalidBackup {}
 
 print("MualliMate timetable and backup tests passed")

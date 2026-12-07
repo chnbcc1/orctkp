@@ -110,7 +110,7 @@ struct ScheduleSnapshot: Codable, Equatable, Sendable {
             return try snapshot.validated()
         }
         guard let raw = try? decoder.decode(WebBackup.self, from: data),
-              raw.backupType == "ogrenci-takip-tam-yedek", raw.version == 6 else {
+              raw.backupType == "ogrenci-takip-tam-yedek", (6...7).contains(raw.version) else {
             throw ImportError.invalidBackup
         }
         var periods: [Int: WebBackup.Period] = [:]
