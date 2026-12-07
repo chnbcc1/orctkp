@@ -48,44 +48,30 @@ struct ProgramProvider: TimelineProvider {
 }
 
 @MainActor
-private func scheduleConfiguration(
-    _ kind: String, design: ProgramDesign, name: String, description: String, families: [WidgetFamily]
-) -> some WidgetConfiguration {
+private func scheduleConfiguration(_ kind: String, palette: ProgramPalette, name: String) -> some WidgetConfiguration {
     StaticConfiguration(kind: kind, provider: ProgramProvider()) {
-        ProgramWidgetView(entry: $0, design: design)
+        ProgramWidgetView(entry: $0, palette: palette)
     }
     .configurationDisplayName(name)
-    .description(description)
-    .supportedFamilies(families)
+    .description("Sıradaki dersi, günlük programı ve nöbeti gösterir.")
+    .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryInline, .accessoryCircular, .accessoryRectangular])
 }
 
 struct MualliMateWidget: Widget {
     var body: some WidgetConfiguration {
-        scheduleConfiguration(
-            SnapshotStore.widgetKind, design: .classic, name: "Ders ve nöbet",
-            description: "Sıradaki dersi, günlük programı ve nöbeti gösterir.",
-            families: [.systemSmall, .systemMedium, .systemLarge, .accessoryInline, .accessoryCircular, .accessoryRectangular]
-        )
+        scheduleConfiguration(SnapshotStore.widgetKind, palette: .green, name: "Ders ve nöbet · Yeşil")
     }
 }
 
-struct DailyAgendaWidget: Widget {
+struct CreamProgramWidget: Widget {
     var body: some WidgetConfiguration {
-        scheduleConfiguration(
-            "MualliMateDailyAgenda", design: .agenda, name: "Günlük program",
-            description: "Bugünkü dersleri saat sırasıyla gösterir.",
-            families: [.systemSmall, .systemMedium, .systemLarge]
-        )
+        scheduleConfiguration("MualliMateDailyAgenda", palette: .cream, name: "Ders ve nöbet · Krem")
     }
 }
 
-struct DutyWidget: Widget {
+struct NavyProgramWidget: Widget {
     var body: some WidgetConfiguration {
-        scheduleConfiguration(
-            "MualliMateDuty", design: .duty, name: "Nöbet kartı",
-            description: "Okul veya pansiyon nöbetinin yerini ve saatlerini gösterir.",
-            families: [.systemSmall, .systemMedium, .systemLarge, .accessoryInline, .accessoryCircular, .accessoryRectangular]
-        )
+        scheduleConfiguration("MualliMateDuty", palette: .navy, name: "Ders ve nöbet · Lacivert")
     }
 }
 
@@ -93,7 +79,7 @@ struct DutyWidget: Widget {
 struct MualliMateWidgets: WidgetBundle {
     var body: some Widget {
         MualliMateWidget()
-        DailyAgendaWidget()
-        DutyWidget()
+        CreamProgramWidget()
+        NavyProgramWidget()
     }
 }
