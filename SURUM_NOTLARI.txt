@@ -1,3 +1,4 @@
+v7.8.352: Kulüp Öğrenci Dağılım Listesi dar ekranlara sığacak şekilde düzenlendi. Form, filtreler ve öğrenci tablosu yatay kaydırma gerektirmez.
 v7.8.351: Rehberlik Dosyası’ndaki Dağılımı Düzenle düğmesinin kulüp ekranını açmaması giderildi.
 
 v7.8.350: Rehberlik Dosyası’nda kulüpler, danışman öğretmenler ve öğrenci dağılımı düzenlenebilir. Liste temalı çıktıya ve rehberlik dosyası PDF’sine eklenir.

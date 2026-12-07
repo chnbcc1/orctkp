@@ -77,7 +77,7 @@
         </form>
       </details>
       <h3>Öğrenci dağılımı</h3>
-      <div class="mm-club-tools">
+      <div class="mm-club-tools mm-club-filters">
         <label>Öğrenci ara<input name="search" type="search" placeholder="Ad veya okul numarası"></label>
         <label class="mm-club-filter"><input name="unassigned" type="checkbox"> Seçim yapılmayanlar</label>
       </div>
@@ -183,13 +183,16 @@
     root.querySelector('[data-action=back]').onclick = () => openGuidanceFileCenter();
     preview.onclick = () => window.MualliMateTeacherTheme239.preview(report(c,profile));
     paintCatalog(); paintTable();
-    root.scrollTop = 0;
     el('modal').classList.add('open');
+    root.scrollTop = 0;
+    root.scrollLeft = 0;
   }
 
   const style = document.createElement('style');
   style.textContent = `
-    .mm-clubs,.mm-club-form,.mm-clubs label{display:grid;gap:.55rem;min-width:0}
+    #modalBody:has(.mm-clubs){overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+    .mm-clubs,.mm-club-form,.mm-clubs label{display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem;min-width:0}
+    .mm-clubs{overflow-wrap:anywhere}
     .mm-clubs h3,.mm-club-count{margin:.35rem 0}
     .mm-clubs details{padding:.75rem;border:1px solid var(--line,#d6c58f);border-radius:.7rem}
     .mm-clubs summary{font-weight:700;cursor:pointer}
@@ -198,11 +201,19 @@
     .mm-club-card{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding:.45rem 0;border-block-end:1px solid var(--line,#d6c58f);overflow-wrap:anywhere}
     .mm-clubs small{display:block;font-weight:400}
     .mm-clubs .mm-club-filter{display:flex;align-items:center}
-    .mm-club-table table{width:100%;table-layout:fixed}
+    .mm-club-filters>label:first-child{flex:1 1 14rem}
+    .mm-club-filter input{flex:none}
+    #modalBody .mm-club-table table{width:100%;min-width:0;table-layout:fixed}
     .mm-club-table th,.mm-club-table td{padding:.35rem;text-align:left;overflow-wrap:anywhere}
-    .mm-club-table select,.mm-clubs input:not([type=checkbox]),.mm-clubs textarea{width:100%;min-width:0;box-sizing:border-box}
-    .mm-club-table thead th:first-child{width:46%}
+    .mm-clubs :is(select,input:not([type=checkbox]),textarea){display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+    .mm-club-table select{text-overflow:ellipsis}
+    .mm-club-table thead th:first-child{width:50%}
+    .mm-club-tools button{white-space:normal}
     .mm-clubs button[hidden]{display:none!important}
+    @media(max-width:540px){
+      .mm-club-filters>label{flex-basis:100%}
+      .mm-clubs :is(select,input:not([type=checkbox]),textarea){font-size:16px}
+    }
   `;
   document.head.appendChild(style);
   window.MualliMateGuidanceClubs = {open,status,report};
