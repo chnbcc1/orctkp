@@ -2571,7 +2571,7 @@ html.mm-first-paint-lock,html.mm-first-paint-lock body{
 
 <header>
 <button id="mmMenuBtn" class="mm-menu-btn" onclick="openMobileDrawer()" aria-label="Menüyü aç" title="Menü">☰</button>
-<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.354</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
+<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.355</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
 <div id="headerControls" class="header-controls">
 <div id="profileChip" class="profile-chip" onclick="openSettings()" title="Profil ve ayarlar">
   <div id="profileAvatarFallback" class="profile-avatar profile-avatar-fallback">Ö</div>
@@ -4816,7 +4816,8 @@ function widgetProgramExportData(schedule, dutySchedule, exportedAt = new Date()
 
 async function exportWidgetProgram(){
   try{
-    const program = widgetProgramExportData(settings.schedule, settings.dutySchedule);
+    const schedule = normalizeSchedule({...settings.schedule});
+    const program = widgetProgramExportData(schedule, settings.dutySchedule);
     const type = "application/json";
     const blob = new Blob([JSON.stringify(program,null,2)], {type});
     await saveOutputBlob(blob, "MualliMate-Widget-Programi.json", type);
@@ -4832,7 +4833,7 @@ function openSchedule(){
  el('modalTitle').textContent='Ders Programı';
  el('modalSubtitle').textContent='';
  const preview=window._schedulePdfCandidate?renderScheduleImportPreview(window._schedulePdfCandidate):'';
- el('modalBody').innerHTML=`<div class="mm224-schedule">${scheduleWeekTable224(sc)}<div class="schedule-actions mm224-actions"><button class="secondary" onclick="openScheduleSettings()">Program Bilgileri</button><button class="secondary" onclick="document.getElementById('schedulePdfInput').click()">PDF'den Al</button><button type="button" class="secondary" style="grid-column:1/-1" onclick="exportWidgetProgram()">Widget Programını İndir</button><input id="schedulePdfInput" type="file" accept="application/pdf" style="display:none" onchange="importSchedulePDF(this.files[0])"></div>${preview}</div>`;
+ el('modalBody').innerHTML=`<div class="mm224-schedule">${scheduleWeekTable224(sc)}<div class="schedule-actions mm224-actions"><button class="secondary" onclick="openScheduleSettings()">Program Bilgileri</button><button class="secondary" onclick="document.getElementById('schedulePdfInput').click()">PDF'den Al</button><input id="schedulePdfInput" type="file" accept="application/pdf" style="display:none" onchange="importSchedulePDF(this.files[0])"></div>${preview}</div>`;
  el('modal').classList.add('open');
 }
 
@@ -9387,6 +9388,7 @@ const oldDaily=window.openDailyTeacherPanel;if(typeof oldDaily==='function')wind
       </div>
       <div class="card" style="padding:12px"><b>Yedekleme ve Doğrulama</b><div class="tiny" style="margin:5px 0 10px;line-height:1.5">Yedek dosyasını geri yüklemeden kontrol edebilirsiniz. Kontrol işlemi hiçbir veriyi içe aktarmaz.</div>
         <button style="width:100%;margin-bottom:8px" onclick="exportVerifiedBackup884()">💾 Doğrulanmış Tam Yedek Al</button>
+        <button type="button" class="secondary" style="width:100%;margin-bottom:8px" onclick="exportWidgetProgram()">Widget Programını İndir</button>
         <label class="btn secondary" style="display:block;width:100%;box-sizing:border-box;text-align:center;cursor:pointer">🔍 Yedek Dosyasını Kontrol Et<input type="file" accept=".json,application/json" hidden onchange="validateBackupFile884(event)"></label>
         <div id="mmBackupCheck884" class="mm-backup-check884">Henüz bir yedek dosyası kontrol edilmedi.</div></div>
       <div class="card" style="padding:12px;margin-top:10px"><b>PWA Önbellek Bakımı</b>
