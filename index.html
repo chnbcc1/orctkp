@@ -2571,7 +2571,7 @@ html.mm-first-paint-lock,html.mm-first-paint-lock body{
 
 <header>
 <button id="mmMenuBtn" class="mm-menu-btn" onclick="openMobileDrawer()" aria-label="Menüyü aç" title="Menü">☰</button>
-<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.355</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
+<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.356</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
 <div id="headerControls" class="header-controls">
 <div id="profileChip" class="profile-chip" onclick="openSettings()" title="Profil ve ayarlar">
   <div id="profileAvatarFallback" class="profile-avatar profile-avatar-fallback">Ö</div>
@@ -4820,7 +4820,7 @@ async function exportWidgetProgram(){
     const program = widgetProgramExportData(schedule, settings.dutySchedule);
     const type = "application/json";
     const blob = new Blob([JSON.stringify(program,null,2)], {type});
-    await saveOutputBlob(blob, "MualliMate-Widget-Programi.json", type);
+    await saveOutputBlob(blob, "MualliMate-Widget-Programi.json", type, {includeShareTitle:false});
   }catch(error){
     alert(error.message || "Widget programı hazırlanamadı.");
   }
@@ -7757,7 +7757,7 @@ function downloadCanvas(cv,name){
 function closeOutputPicker(){const o=document.getElementById('outputPickerOverlay');if(o)o.remove();_pendingOutput=null}
 async function finishCanvasOutput(kind){const p=_pendingOutput;if(!p)return;try{if(kind==='pdf')await downloadCanvasPDF(p.cv,p.name.replace(/\.jpe?g$/i,'.pdf'));else await downloadCanvasJPEG(p.cv,p.name);closeOutputPicker()}catch(e){console.error(e);alert('Çıktı oluşturulamadı: '+(e?.message||e))}}
 async function downloadCanvasJPEG(cv,name){const blob=await new Promise((resolve,reject)=>cv.toBlob(b=>b?resolve(b):reject(new Error('JPEG oluşturulamadı.')),'image/jpeg',.94));await saveOutputBlob(blob,name,'image/jpeg')}
-async function saveOutputBlob(blob,name,type){const file=new File([blob],name,{type}),isiOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(isiOS&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
+async function saveOutputBlob(blob,name,type,{includeShareTitle=true}={}){const file=new File([blob],name,{type}),isiOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);if(isiOS&&navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){try{const shareData={files:[file]};if(includeShareTitle)shareData.title=name;await navigator.share(shareData);return}catch(e){if(e&&e.name==='AbortError')return}}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000)}
 function bytesFromDataURL(u){const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 function asciiBytes(s){return new TextEncoder().encode(s)}
 function concatBytes(parts){let n=parts.reduce((a,b)=>a+b.length,0),o=new Uint8Array(n),p=0;for(const b of parts){o.set(b,p);p+=b.length}return o}

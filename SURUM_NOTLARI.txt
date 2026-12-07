@@ -1,3 +1,4 @@
+v7.8.356: iPhone paylaşım ekranına widget programı yalnızca JSON dosyası olarak gönderilir.
 v7.8.355: Widget Programını İndir düğmesi, Sistem Sağlığı ekranındaki Doğrulanmış Tam Yedek Al düğmesinin altına taşındı.
 v7.8.354: Ders Programı ekranına Widget Programını İndir düğmesi eklendi. iPhone pilotu için yalnızca ders ve nöbet bilgilerini içeren JSON oluşturulur.
 v7.8.353: Kulübe göre öğrenci filtresi eklendi. Kulüp dağılımı çıktısında kulüpler ve danışmanları ayrı satırlara, öğrencilerin tamamı ikinci sayfaya yerleştirildi.
