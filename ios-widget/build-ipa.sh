@@ -25,8 +25,8 @@ test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifie
 app_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")"
 widget_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$widget/Info.plist")"
 [[ "$widget_id" == "$app_id".* ]]
-xcrun lipo -verify_arch arm64 "$app/MualliMatePilot"
-xcrun lipo -verify_arch arm64 "$widget/MualliMateWidget"
+xcrun lipo "$app/MualliMatePilot" -verify_arch arm64
+xcrun lipo "$widget/MualliMateWidget" -verify_arch arm64
 
 mkdir -p "$work/Payload"
 ditto "$app" "$work/Payload/MualliMatePilot.app"
