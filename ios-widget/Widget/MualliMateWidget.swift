@@ -74,7 +74,7 @@ struct DailyAgendaWidget: Widget {
         scheduleConfiguration(
             "MualliMateDailyAgenda", design: .agenda, name: "Günlük program",
             description: "Bugünkü dersleri saat sırasıyla gösterir.",
-            families: [.systemMedium, .systemLarge]
+            families: [.systemSmall, .systemMedium, .systemLarge]
         )
     }
 }
@@ -84,7 +84,7 @@ struct DutyWidget: Widget {
         scheduleConfiguration(
             "MualliMateDuty", design: .duty, name: "Nöbet kartı",
             description: "Okul veya pansiyon nöbetinin yerini ve saatlerini gösterir.",
-            families: [.systemSmall, .systemMedium, .accessoryInline, .accessoryCircular, .accessoryRectangular]
+            families: [.systemSmall, .systemMedium, .systemLarge, .accessoryInline, .accessoryCircular, .accessoryRectangular]
         )
     }
 }

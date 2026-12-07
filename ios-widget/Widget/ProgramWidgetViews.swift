@@ -118,7 +118,8 @@ struct ProgramWidgetView: View {
     }
 
     @ViewBuilder private func agenda(_ program: SchoolClock.DayView) -> some View {
-        Text("\(ProgramText.weekday(entry.date)), \(ProgramText.date(entry.date))")
+        let weekday = ProgramText.weekday(entry.date, abbreviated: family == .systemSmall)
+        Text("\(weekday), \(ProgramText.date(entry.date))")
             .font(.caption).foregroundStyle(ink.opacity(0.8)).lineLimit(1)
         Divider()
         agendaRows(program.lessons, limit: family == .systemLarge ? 8 : 3)
@@ -135,7 +136,8 @@ struct ProgramWidgetView: View {
             HStack(spacing: 8) {
                 Text(slotTitle(row.element)).lineLimit(1)
                 Spacer(minLength: 0)
-                Text(row.element.hours).monospacedDigit().lineLimit(1).layoutPriority(1)
+                Text(family == .systemSmall ? ProgramText.time(row.element.start) : row.element.hours)
+                    .monospacedDigit().lineLimit(1).layoutPriority(1)
             }.font(.caption2)
         }
         if lessons.count > limit {
@@ -144,13 +146,44 @@ struct ProgramWidgetView: View {
     }
 
     @ViewBuilder private func duty(_ slot: SchoolClock.Slot?) -> some View {
-        Text(ProgramText.weekday(entry.date)).font(.caption).foregroundStyle(ink.opacity(0.8))
+        if family == .systemLarge {
+            largeDuty(slot)
+        } else {
+            Text(ProgramText.weekday(entry.date)).font(.caption).foregroundStyle(ink.opacity(0.8))
+            Spacer(minLength: 0)
+            Text(slot?.title ?? "Bugün nöbet yok").font(.title3.bold()).lineLimit(2).minimumScaleFactor(0.75)
+            if let slot {
+                Text(slot.hours).font(.subheadline.monospacedDigit()).foregroundStyle(accent).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+        }
+    }
+
+    @ViewBuilder private func largeDuty(_ slot: SchoolClock.Slot?) -> some View {
+        Text("\(ProgramText.weekday(entry.date)), \(ProgramText.date(entry.date))")
+            .font(.subheadline).foregroundStyle(ink.opacity(0.8))
         Spacer(minLength: 0)
-        Text(slot?.title ?? "Bugün nöbet yok").font(.title3.bold()).lineLimit(2).minimumScaleFactor(0.75)
+        Text(slot?.title ?? "Bugün nöbet yok").font(.title2.bold()).lineLimit(3).minimumScaleFactor(0.75)
         if let slot {
-            Text(slot.hours).font(.subheadline.monospacedDigit()).foregroundStyle(accent).lineLimit(1)
+            Divider().padding(.vertical, 5)
+            HStack(alignment: .top, spacing: 12) {
+                dutyTime("Başlangıç", at: slot.start)
+                dutyTime("Bitiş", at: slot.end)
+            }
         }
         Spacer(minLength: 0)
+    }
+
+    private func dutyTime(_ label: String, at date: Date) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(.caption).foregroundStyle(ink.opacity(0.8))
+            Text(ProgramText.time(date)).font(.title2.monospacedDigit().bold())
+                .foregroundStyle(accent).widgetAccentable()
+            if !SchoolClock.calendar.isDate(date, inSameDayAs: entry.date) {
+                Text(ProgramText.weekday(date)).font(.caption).lineLimit(1)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
