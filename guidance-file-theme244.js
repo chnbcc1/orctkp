@@ -23,7 +23,7 @@
   return pdfPromise;
  }
  function ordered(ids,data){const valid=new Set(data.items.map(x=>x.id)),result=[...new Set(ids)].sort((a,b)=>a-b);if(!result.length||result.some(id=>!valid.has(id)))throw new Error('En az bir belge seçin.');return result}
- function pagesFor(ids,includeForms,data){return ordered(ids,data).flatMap(id=>[{id,type:'section'},...(includeForms&&FORMS[id]?FORMS[id].images.map((path,i)=>({id,type:'form',path,index:i})):[])])}
+ function pagesFor(ids,includeForms,data,clubCount=0){return ordered(ids,data).flatMap(id=> id===10&&clubCount ? Array.from({length:clubCount},(_,index)=>({id,type:'clubs',index})) : [{id,type:'section'},...(includeForms&&FORMS[id]?FORMS[id].images.map((path,i)=>({id,type:'form',path,index:i})):[])])}
  function centered(ctx,text,y,size,width=970){
   while(size>16){ctx.font=size+'px "Times New Roman",serif';if(theme().splitLines(ctx,text,width).length*size*1.2<=120)break;size--}
   const lines=theme().splitLines(ctx,text,width);ctx.fillStyle='#064e3b';ctx.textAlign='center';lines.forEach((line,i)=>ctx.fillText(line,W/2,y+i*size*1.2));return y+lines.length*size*1.2;
@@ -53,7 +53,8 @@
   }
   return cv;
  }
- async function renderPage(page,data){
+ async function renderPage(page,data,clubPages){
+  if(page.type==='clubs')return clubPages[page.index];
   if(page.type==='section')return renderSection(page.id,data);
   const im=await image('templates/exact/'+page.path),cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;cv.getContext('2d').drawImage(im,0,0);return cv;
  }
@@ -61,7 +62,12 @@
   ids=ordered(ids,data);const lib=await pdfLibrary(),doc=await lib.PDFDocument.create();
   for(const id of ids){
    if(id===2){doc.addPage(await theme().portraitPdfPage(doc));continue}
-   const cv=await renderSection(id,data),im=await doc.embedJpg(cv.toDataURL('image/jpeg',.97)),page=doc.addPage([595.28,841.89]);page.drawImage(im,{x:0,y:0,width:595.28,height:841.89});cv.width=cv.height=1;
+   const canvases=id===10&&data.clubReport
+    ? (await theme().render(data.clubReport)).canvases : [await renderSection(id,data)];
+   for(const cv of canvases){
+    const im=await doc.embedJpg(cv.toDataURL('image/jpeg',.97)),page=doc.addPage([595.28,841.89]);
+    page.drawImage(im,{x:0,y:0,width:595.28,height:841.89});cv.width=cv.height=1;
+   }
    if(includeForms&&FORMS[id]){const response=await fetch(new URL('templates/'+FORMS[id].pdf,ROOT));if(!response.ok)throw new Error('Hazır form yüklenemedi: '+data.items.find(x=>x.id===id).title);const original=await lib.PDFDocument.load(await response.arrayBuffer());for(const p of await doc.copyPages(original,original.getPageIndices()))doc.addPage(p)}
   }
   doc.setTitle(data.className+' Sınıf Rehberlik Dosyası');doc.setAuthor(data.profile.teacher);
@@ -69,12 +75,15 @@
  }
  function closePreview(){generation++;document.getElementById('guidanceThemePreview238')?.remove()}
  async function preview(ids,includeForms=false,data=source()){
-  const pages=pagesFor(ids,includeForms,data);closePreview();const token=generation;
+  closePreview();const token=generation;
+  const clubPages=ids.includes(10)&&data.clubReport ? (await theme().render(data.clubReport)).canvases : [];
+  if(token!==generation)return;
+  const pages=pagesFor(ids,includeForms,data,clubPages.length);
   const root=document.createElement('div');root.id='guidanceThemePreview238';root.className='guidance-preview-sheet mm-teacher-theme-preview';root.style.zIndex='2147483503';
   root.innerHTML='<div class="guidance-preview-toolbar"><button class="secondary" data-guidance-back>← Geri</button><button data-guidance-pdf disabled>PDF Dışa Aktar</button><button class="secondary" data-guidance-prev disabled>‹</button><span class="mm-teacher-page-count" aria-live="polite"></span><button class="secondary" data-guidance-next disabled>›</button><span class="mm-guidance-preview-title"></span></div><div class="mm-teacher-theme-stage" aria-live="polite">Ön izleme hazırlanıyor…</div>';
   document.body.appendChild(root);root.querySelector('[data-guidance-back]').onclick=closePreview;let index=0,paintToken=0;
   async function paint(){const serial=++paintToken,entry=pages[index],stage=root.querySelector('.mm-teacher-theme-stage');stage.textContent='Ön izleme hazırlanıyor…';root.querySelector('.mm-teacher-page-count').textContent=(index+1)+' / '+pages.length;root.querySelector('.mm-guidance-preview-title').textContent=data.items.find(x=>x.id===entry.id).title+(entry.type==='form'?' · Hazır boş form':'');root.querySelector('[data-guidance-prev]').disabled=index===0;root.querySelector('[data-guidance-next]').disabled=index===pages.length-1;
-   const cv=await renderPage(entry,data);if(token!==generation||serial!==paintToken||!root.isConnected){cv.width=cv.height=1;return}cv.setAttribute('aria-label',data.items.find(x=>x.id===entry.id).title);stage.replaceChildren(cv);root.querySelector('[data-guidance-pdf]').disabled=false;
+   const cv=await renderPage(entry,data,clubPages);if(token!==generation||serial!==paintToken||!root.isConnected){if(entry.type!=='clubs')cv.width=cv.height=1;return}cv.setAttribute('aria-label',data.items.find(x=>x.id===entry.id).title);stage.replaceChildren(cv);root.querySelector('[data-guidance-pdf]').disabled=false;
   }
   const error=e=>{if(root.isConnected)root.querySelector('.mm-teacher-theme-stage').textContent=e.message};
   root.querySelector('[data-guidance-prev]').onclick=()=>{if(index>0){index--;paint().catch(error)}};root.querySelector('[data-guidance-next]').onclick=()=>{if(index<pages.length-1){index++;paint().catch(error)}};
@@ -85,9 +94,9 @@
   let data;try{data=source()}catch(e){alert(e.message);return}
   const root=theme().openCard('Rehberlik Dosyası Oluştur','<p class="mm-teacher-card-intro">Bölümleri seçin; ön izlemeden tek PDF olarak dışa aktarın.</p><div class="mm-teacher-selection-actions"><button class="secondary" data-guidance-all>Tümünü Seç</button><button class="ghost" data-guidance-none>Seçimi Temizle</button></div><label class="mm-guidance-include-forms"><input type="checkbox" data-guidance-forms checked><span>Hazır boş formları da ekle<small>Formlar ilgili bölüm kapağının arkasına, mevcut sayfa düzenleriyle eklenir.</small></span></label><div class="mm-teacher-selection-list">'+data.items.map(item=>'<label><input type="checkbox" data-guidance-id="'+item.id+'"><span>'+item.id+'. '+esc(item.title)+(FORMS[item.id]?'<small class="mm-guidance-form-note">Hazır form: '+FORMS[item.id].images.length+' sayfa</small>':'')+'</span></label>').join('')+'</div><div class="mm-teacher-selection-footer"><span data-guidance-count aria-live="polite">0 bölüm seçildi</span><button data-guidance-preview disabled>Ön İzleme</button></div>',data.className+' · '+data.profile.year);
   const checks=[...root.querySelectorAll('[data-guidance-id]')],forms=root.querySelector('[data-guidance-forms]');const chosen=()=>checks.filter(x=>x.checked).map(x=>Number(x.dataset.guidanceId));
-  const update=()=>{const ids=chosen(),count=ids.length?pagesFor(ids,forms.checked,data).length:0;root.querySelector('[data-guidance-count]').textContent=ids.length+' bölüm · '+count+' sayfa';root.querySelector('[data-guidance-preview]').disabled=!ids.length};
+  const update=()=>{const ids=chosen(),count=ids.length?pagesFor(ids,forms.checked,data).length:0;root.querySelector('[data-guidance-count]').textContent=ids.includes(10)&&data.clubReport ? ids.length+' bölüm seçildi' : ids.length+' bölüm · '+count+' sayfa';root.querySelector('[data-guidance-preview]').disabled=!ids.length};
   checks.forEach(x=>x.onchange=update);forms.onchange=update;
-  root.querySelector('[data-guidance-all]').onclick=()=>{checks.forEach(x=>x.checked=true);update()};root.querySelector('[data-guidance-none]').onclick=()=>{checks.forEach(x=>x.checked=false);update()};root.querySelector('[data-guidance-preview]').onclick=()=>preview(chosen(),forms.checked,data);update();
+  root.querySelector('[data-guidance-all]').onclick=()=>{checks.forEach(x=>x.checked=true);update()};root.querySelector('[data-guidance-none]').onclick=()=>{checks.forEach(x=>x.checked=false);update()};root.querySelector('[data-guidance-preview]').onclick=()=>preview(chosen(),forms.checked,data).catch(e=>alert(e.message));update();
  }
  const originalCenter=window.openGuidanceFileCenter;
  window.openGuidanceFileCenter=function(){const result=originalCenter.apply(this,arguments);if(!window.guidanceDossierData238?.()||!document.querySelector('#modalBody .guidance-list'))return result;

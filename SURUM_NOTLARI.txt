@@ -1,3 +1,5 @@
+v7.8.350: Rehberlik Dosyası’nda kulüpler, danışman öğretmenler ve öğrenci dağılımı düzenlenebilir. Liste temalı çıktıya ve rehberlik dosyası PDF’sine eklenir.
+
 v7.8.349: ŞÖK görüşme metinleri sadeleştirildi. Sık kullanılan gündemlerde genel tutanak metinleri ve öğretmen görüşleri ayrı ayrı yeniden yazıldı.
 
 v7.8.348: ŞÖK görüşme önerileri konuya bağlı gerekçe, uygulama ve izleme ayrıntılarıyla tutanak paragrafı olarak geliştirildi.
