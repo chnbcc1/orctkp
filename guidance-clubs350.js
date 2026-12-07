@@ -13,8 +13,7 @@
       ? record : {clubs:[], assignments:{}};
   }
 
-  function saveRecord(c, year, next) {
-    const guidance = gEnsure(c);
+  function saveRecord(guidance, year, next) {
     const previous = guidance.clubDistribution;
     guidance.clubDistribution = {...previous, [year]:next};
     if (save()) return true;
@@ -59,12 +58,8 @@
     };
   }
 
-  function open() {
-    const c = cls();
-    if (!c) return alert('Önce bir sınıf seçin.');
-    const profile = gProfile();
+  function open(c, profile, ensureGuidance) {
     const year = profile.year;
-    modalPushCurrent();
     el('modalTitle').textContent = title;
     el('modalSubtitle').textContent = `${c.name} · ${year}`;
     const root = el('modalBody');
@@ -150,7 +145,7 @@
       if (record.clubs.some(club => club.id!==editing && normalizeName(club.name)===normalizeName(name))) return alert('Bu adla bir kulüp zaten var.');
       const club = {id:editing || uid(),name,teachers};
       const clubs = editing ? record.clubs.map(previous=>previous.id===editing?club:previous) : [...record.clubs,club];
-      if (saveRecord(c,year,{...record,clubs})) { edit(null); paintCatalog(); paintTable(); }
+      if (saveRecord(ensureGuidance(c),year,{...record,clubs})) { edit(null); paintCatalog(); paintTable(); }
     };
     cancel.onclick = () => edit(null);
     catalog.onclick = event => {
@@ -163,7 +158,7 @@
       const assigned = Object.values(record.assignments).filter(id=>id===club.id).length;
       if (!confirm(assigned ? `“${club.name}” silinsin mi? ${assigned} öğrencinin kulüp seçimi kaldırılacak.` : `“${club.name}” silinsin mi?`)) return;
       const assignments = Object.fromEntries(Object.entries(record.assignments).filter(([,id])=>id!==club.id));
-      if (saveRecord(c,year,{clubs:record.clubs.filter(item=>item.id!==club.id),assignments})) {
+      if (saveRecord(ensureGuidance(c),year,{clubs:record.clubs.filter(item=>item.id!==club.id),assignments})) {
         if (editing===club.id) edit(null);
         paintCatalog(); paintTable();
       }
@@ -175,7 +170,7 @@
       const sid = input.dataset.student;
       const assignments = {...record.assignments,[sid]:input.value};
       if (!record.clubs.some(club=>club.id===input.value)) delete assignments[sid];
-      if (!saveRecord(c,year,{...record,assignments})) { paintTable(); return; }
+      if (!saveRecord(ensureGuidance(c),year,{...record,assignments})) { paintTable(); return; }
       paintCatalog();
       if (unassigned.checked) paintTable();
       else {
@@ -188,6 +183,7 @@
     root.querySelector('[data-action=back]').onclick = () => openGuidanceFileCenter();
     preview.onclick = () => window.MualliMateTeacherTheme239.preview(report(c,profile));
     paintCatalog(); paintTable();
+    root.scrollTop = 0;
     el('modal').classList.add('open');
   }
 
