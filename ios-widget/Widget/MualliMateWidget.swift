@@ -47,6 +47,7 @@ struct ProgramProvider: TimelineProvider {
     }
 }
 
+@MainActor
 private func scheduleConfiguration(
     _ kind: String, design: ProgramDesign, name: String, description: String, families: [WidgetFamily]
 ) -> some WidgetConfiguration {
