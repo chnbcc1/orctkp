@@ -96,10 +96,55 @@
     }
     return pages;
   }
+  const CLUB_TOP = 842, CLUB_BOTTOM = 1534, CLUB_LEFT = 88, CLUB_WIDTH = W - CLUB_LEFT * 2;
+  function renderClubPages(paper, heading, report) {
+    const sections = [
+      {columns:[['Kulüp adı', 'Danışman öğretmenler'], ...report.clubs], details:report.details, split:.46},
+      {columns:[['Öğrenci', 'Kulüp'], ...(report.students.length ? report.students : [['Bu sınıfta öğrenci yok.', '']])], details:[], split:.51}
+    ];
+    return sections.map(({columns, details, split}, pageIndex) => {
+      const cv = canvas(paper), ctx = cv.getContext('2d');
+      drawHeading(ctx, heading);
+      const leftWidth = Math.round(CLUB_WIDTH * split);
+      const widths = [leftWidth, CLUB_WIDTH - leftWidth];
+      const rows = [...details, ...columns];
+      const height = Math.min(pageIndex ? 39 : 45, (CLUB_BOTTOM - CLUB_TOP) / rows.length);
+      ctx.textBaseline = 'middle';
+      const cells = rows.map((row, index) => {
+        const header = index === details.length;
+        const y = CLUB_TOP + index * height;
+        return row.map((value, column) => {
+          const width = widths[column], x = CLUB_LEFT + (column ? leftWidth : 0);
+          const fill = header ? '#e6efe8' : column ? '#fffefa' : '#f5f5ec';
+          ctx.fillStyle = fill;
+          ctx.fillRect(x, y, width, height);
+          ctx.strokeStyle = '#b9c8bc';
+          ctx.strokeRect(x, y, width, height);
+          const text = String(value ?? '').replace(/\s+/g, ' ').trim();
+          const available = width - 28;
+          let size = Math.min(25, height * .77);
+          const font = () => (header ? 'bold ' : '') + size + 'px "Times New Roman", serif';
+          ctx.font = font();
+          size = Math.min(size, Math.max(12, size * available / (ctx.measureText(text).width || 1)));
+          ctx.font = font();
+          ctx.fillStyle = header || !column ? GREEN : '#243a31';
+          ctx.fillText(text, x + 14, y + height / 2, available);
+          return {text, size, fill, header, scale:Math.min(1, available / (ctx.measureText(text).width || 1))};
+        });
+      });
+      ctx.fillStyle = '#67786c'; ctx.textAlign = 'center'; ctx.font = '18px "Times New Roman", serif';
+      ctx.fillText((pageIndex + 1) + ' / ' + sections.length, W / 2, 1595);
+      return {cv, cells, widths, height};
+    });
+  }
   async function render(cur) {
     const [paper, cover] = await backgrounds();
     const measuring = canvas(paper), ctx = measuring.getContext('2d');
     const heading = headingLayout(ctx, cur);
+    if (cur.clubDistribution) {
+      const clubPages = renderClubPages(paper, heading, cur.clubDistribution);
+      return {canvases:clubPages.map(page => page.cv), clubPages, heading};
+    }
     if (cur.cover) {
       const cv = canvas(cover), x = cv.getContext('2d'); drawHeading(x, heading);
       x.fillStyle = GREEN;
@@ -203,7 +248,18 @@
       const [x, y, width] = opts.frame;
       pr += '<w:framePr w:w="' + Math.round(width * 1440 / 25.4) + '" w:x="' + Math.round(x * 1440 / 25.4) + '" w:y="' + Math.round(y * 1440 / 25.4) + '" w:hAnchor="page" w:vAnchor="page" w:wrap="none"/>';
     }
-    return '<w:p><w:pPr>' + pr + '</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:color w:val="064E3B"/><w:sz w:val="' + size + '"/></w:rPr><w:t xml:space="preserve">' + xml(text) + '</w:t></w:r></w:p>';
+    return '<w:p><w:pPr>' + pr + '</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>' + (opts.bold ? '<w:b/>' : '') + '<w:color w:val="064E3B"/>' + (opts.scale && opts.scale < 100 ? '<w:w w:val="' + opts.scale + '"/>' : '') + '<w:sz w:val="' + size + '"/></w:rPr><w:t xml:space="preserve">' + xml(text) + '</w:t></w:r></w:p>';
+  }
+  const PAGE_BREAK = '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr><w:r><w:br w:type="page"/></w:r></w:p>';
+  const toTwips = pixels => Math.round(pixels * 11906 / W);
+  const TABLE_BORDERS = '<w:tblBorders>' + ['top','left','bottom','right','insideH','insideV'].map(edge => '<w:' + edge + ' w:val="single" w:sz="4" w:color="B9C8BC"/>').join('') + '</w:tblBorders>';
+  function clubWordTable({cells, widths, height}) {
+    const cellWidths = widths.map(toTwips);
+    const table = '<w:tbl><w:tblPr><w:tblW w:w="' + toTwips(CLUB_WIDTH) + '" w:type="dxa"/>' + TABLE_BORDERS + '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="120" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="120" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + cellWidths.map(width => '<w:gridCol w:w="' + width + '"/>').join('') + '</w:tblGrid>';
+    const rows = cells.map(row => '<w:tr><w:trPr><w:cantSplit/><w:trHeight w:val="' + Math.floor(height * 11906 / W) + '" w:hRule="exact"/></w:trPr>' +
+      row.map(({text,size,fill,header,scale}, column) => '<w:tc><w:tcPr><w:tcW w:w="' + cellWidths[column] + '" w:type="dxa"/><w:shd w:fill="' + fill.slice(1).toUpperCase() + '"/><w:noWrap/><w:vAlign w:val="center"/></w:tcPr>' +
+        paragraph(text, {size:Math.max(2, Math.floor(toTwips(size) / 10)), bold:header, scale:Math.max(1, Math.floor(scale * 100))}) + '</w:tc>').join('') + '</w:tr>').join('');
+    return table + rows + '</w:tbl>';
   }
   const ROOT_NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
   function imageAnchor() {
@@ -242,6 +298,8 @@
       ];
       for (const [text, y, size] of fields) body += paragraph(text, { center: true, size, frame: [20, y, 170] });
       body += paragraph('');
+    } else if (result.clubPages) {
+      body = result.clubPages.map(clubWordTable).join(PAGE_BREAK) + paragraph('', {size:2});
     } else {
       result.chunks.forEach((rows, i) => {
         if (i) body += '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="1" w:lineRule="exact"/></w:pPr><w:r><w:br w:type="page"/></w:r></w:p>';
@@ -251,7 +309,8 @@
       });
       body += paragraph('');
     }
-    word.file('document.xml', prefix + '<w:document ' + ROOT_NS + '><w:body>' + body + '<w:sectPr><w:headerReference w:type="default" r:id="rIdHeader"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="' + Math.round((cur.summary ? 930 : 842) * 297 / H * 1440 / 25.4) + '" w:right="1500" w:bottom="1800" w:left="850" w:header="0" w:footer="0"/></w:sectPr></w:body></w:document>');
+    const sideMargin = result.clubPages ? toTwips(CLUB_LEFT) : 850;
+    word.file('document.xml', prefix + '<w:document ' + ROOT_NS + '><w:body>' + body + '<w:sectPr><w:headerReference w:type="default" r:id="rIdHeader"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="' + Math.round((cur.summary ? 930 : 842) * 297 / H * 1440 / 25.4) + '" w:right="' + (result.clubPages ? sideMargin : 1500) + '" w:bottom="1800" w:left="' + sideMargin + '" w:header="0" w:footer="0"/></w:sectPr></w:body></w:document>');
     const blob = await z.generateAsync({type:'blob', mimeType:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
     return save(blob, filename(cur.cover ? 'Ogretmen_Dosyasi_Kapak' : cur.title) + '.docx', blob.type);
   }

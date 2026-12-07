@@ -46,15 +46,14 @@
     return {
       title:`${c.name} Kulüp Öğrenci Dağılım Listesi`,
       cover:false,
-      rows:[
-        ['Okul',profile.school], ['Eğitim öğretim yılı',profile.year], ['Sınıf rehber öğretmeni',profile.teacher],
-        ['Kulüp ve danışmanlar',record.clubs.map(club => club.name + (club.teachers.length ? ' · '+club.teachers.join(', ') : '')).join(' / ')],
-        ['Öğrenci', 'Kulüp ve danışman öğretmenler'],
-        ...rows.map(({student,club}) => [
+      clubDistribution:{
+        details:[['Okul',profile.school], ['Eğitim öğretim yılı',profile.year], ['Sınıf rehber öğretmeni',profile.teacher]],
+        clubs:record.clubs.map(club => [club.name, club.teachers.join(', ') || 'Danışman belirtilmedi']),
+        students:rows.map(({student,club}) => [
           [key(student.number),student.name].filter(Boolean).join(' · '),
-          club ? [club.name, club.teachers.join(', ')].filter(Boolean).join(' · ') : 'Kulüp seçilmedi'
+          club?.name || 'Kulüp seçilmedi'
         ])
-      ]
+      }
     };
   }
 
@@ -79,7 +78,7 @@
       <h3>Öğrenci dağılımı</h3>
       <div class="mm-club-tools mm-club-filters">
         <label>Öğrenci ara<input name="search" type="search" placeholder="Ad veya okul numarası"></label>
-        <label class="mm-club-filter"><input name="unassigned" type="checkbox"> Seçim yapılmayanlar</label>
+        <label>Kulübe göre filtrele<select name="clubFilter"></select></label>
       </div>
       <p class="tiny mm-club-count" aria-live="polite"></p>
       <div class="mm-club-table"></div>
@@ -89,7 +88,7 @@
     const catalog = root.querySelector('.mm-club-catalog');
     const table = root.querySelector('.mm-club-table');
     const search = root.querySelector('[name=search]');
-    const unassigned = root.querySelector('[name=unassigned]');
+    const clubFilter = root.querySelector('[name=clubFilter]');
     const cancel = form.querySelector('[data-action=cancel]');
     const preview = root.querySelector('[data-action=preview]');
     let editing = '';
@@ -113,17 +112,24 @@
           <button type="button" class="ghost" data-remove="${esc(club.id)}">Sil</button>
         </div>
       </div>`).join('') : '<p class="tiny">Öğrencileri dağıtmak için önce bir kulüp ekleyin.</p>';
+      const selected = clubFilter.value;
+      clubFilter.innerHTML = '<option value="">Tüm kulüpler</option><option value="unassigned">Seçim yapılmayanlar</option>' +
+        record.clubs.map(club => `<option value="club:${esc(club.id)}">${esc(club.name)}</option>`).join('');
+      clubFilter.value = selected === 'unassigned' || record.clubs.some(club => selected === 'club:' + club.id) ? selected : '';
       preview.disabled = !record.clubs.length;
     }
 
-    function paintTable() {
+    function paintTable({keepRows = false} = {}) {
       const record = read(c,year);
       const rows = roster(c,record);
       const assigned = rows.filter(row => row.club).length;
-      root.querySelector('.mm-club-count').textContent = `${assigned}/${rows.length} öğrenciye kulüp seçildi`;
       const query = normalizeName(search.value);
-      const visible = rows.filter(({student,club}) => (!unassigned.checked || !club) &&
+      const filter = clubFilter.value;
+      const visible = rows.filter(({student,club}) => (!filter || (club ? 'club:' + club.id : 'unassigned') === filter) &&
         (!query || normalizeName(key(student.name)).includes(query) || key(student.number).includes(query)));
+      const count = `${assigned}/${rows.length} öğrenciye kulüp seçildi`;
+      root.querySelector('.mm-club-count').textContent = query || filter ? `${count} · ${visible.length} öğrenci gösteriliyor` : count;
+      if (keepRows) return;
       if (!visible.length) {
         table.innerHTML = `<p class="tiny">${rows.length?'Gösterilecek öğrenci bulunamadı.':'Bu sınıfa henüz öğrenci eklenmemiş.'}</p>`;
         return;
@@ -172,14 +178,10 @@
       if (!record.clubs.some(club=>club.id===input.value)) delete assignments[sid];
       if (!saveRecord(ensureGuidance(c),year,{...record,assignments})) { paintTable(); return; }
       paintCatalog();
-      if (unassigned.checked) paintTable();
-      else {
-        const rows = roster(c,read(c,year));
-        root.querySelector('.mm-club-count').textContent = `${rows.filter(row=>row.club).length}/${rows.length} öğrenciye kulüp seçildi`;
-      }
+      paintTable({keepRows:!clubFilter.value});
     };
     search.oninput = paintTable;
-    unassigned.onchange = paintTable;
+    clubFilter.onchange = paintTable;
     root.querySelector('[data-action=back]').onclick = () => openGuidanceFileCenter();
     preview.onclick = () => window.MualliMateTeacherTheme239.preview(report(c,profile));
     paintCatalog(); paintTable();
@@ -200,9 +202,7 @@
     .mm-club-catalog{margin:.65rem 0}
     .mm-club-card{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;padding:.45rem 0;border-block-end:1px solid var(--line,#d6c58f);overflow-wrap:anywhere}
     .mm-clubs small{display:block;font-weight:400}
-    .mm-clubs .mm-club-filter{display:flex;align-items:center}
-    .mm-club-filters>label:first-child{flex:1 1 14rem}
-    .mm-club-filter input{flex:none}
+    .mm-club-filters>label{flex:1 1 14rem}
     #modalBody .mm-club-table table{width:100%;min-width:0;table-layout:fixed}
     .mm-club-table th,.mm-club-table td{padding:.35rem;text-align:left;overflow-wrap:anywhere}
     .mm-clubs :is(select,input:not([type=checkbox]),textarea){display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
