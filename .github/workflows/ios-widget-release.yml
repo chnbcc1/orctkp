@@ -1,0 +1,30 @@
+name: MualliMate TestFlight release
+on:
+  push:
+    branches: [ios/widgetkit-pilot]
+    paths: ['.github/workflows/ios-widget-release.yml', '.github/scripts/muallimate-release.sh', '.github/ios-release-request.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: muallimate-testflight
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/ios/widgetkit-pilot' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[signed-build]'))
+    runs-on: macos-26
+    environment: apple-release
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare supported Xcode
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version | grep -E '^2[6-9]\.'
+          HOMEBREW_NO_AUTO_UPDATE=1 brew list xcodegen >/dev/null 2>&1 || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+      - name: Test, sign, verify and upload to Apple
+        env:
+          APPLE_SIGNING_JSON: ${{ secrets.MUALLIMATE_APPLE_SIGNING }}
+        run: bash .github/scripts/muallimate-release.sh
