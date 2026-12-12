@@ -2571,7 +2571,7 @@ html.mm-first-paint-lock,html.mm-first-paint-lock body{
 
 <header>
 <button id="mmMenuBtn" class="mm-menu-btn" onclick="openMobileDrawer()" aria-label="Menüyü aç" title="Menü">☰</button>
-<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.357</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
+<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.358</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
 <div id="headerControls" class="header-controls">
 <div id="profileChip" class="profile-chip" onclick="openSettings()" title="Profil ve ayarlar">
   <div id="profileAvatarFallback" class="profile-avatar profile-avatar-fallback">Ö</div>
@@ -13137,11 +13137,146 @@ function omrRecoverProtectedGrid357(img,w,h,H,L){
   if(corrections.length!==zones.length)return null;
   return {score:corrections.reduce((a,b)=>a+b.score,0)/corrections.length,corrections};
 }
+/* v7.8.358: The original ring average misses thin printed outlines on
+   dark or slightly warped photographs. Verify local radial contrast in
+   independent quadrants instead. No answer keys or marked centres are used. */
+const OMR_CIRCLE_ANGLES358=Array.from({length:16},(_,i)=>{const a=(i+.5)*Math.PI/8;return [Math.cos(a),Math.sin(a)]});
+function omrCircleEvidence358(img,w,h,H,b,dx,dy){
+ const X=b.x+dx,Y=b.y+dy,p=mapP795(H,{x:X,y:Y}),
+       xp=mapP795(H,{x:X+b.r,y:Y}),yp=mapP795(H,{x:X,y:Y+b.r}),
+       ax=xp.x-p.x,ay=xp.y-p.y,bx=yp.x-p.x,by=yp.y-p.y;
+ if(p.x<2||p.y<2||p.x>=w-2||p.y>=h-2)return 0;
+ const d=img.gray;
+ const gray=(x,y)=>{
+   if(x<0||y<0||x>=w-1||y>=h-1)return 255;
+   const i=Math.floor(x),j=Math.floor(y),tx=x-i,ty=y-j,
+     k=j*w+i,a=d[k],b=d[k+1],c=d[k+w],e=d[k+w+1];
+   return (a*(1-tx)+b*tx)*(1-ty)+(c*(1-tx)+e*tx)*ty;
+ };
+ const quadrants=[0,0,0,0],counts=[0,0,0,0];let support=0,sum=0;
+ for(let i=0;i<16;i++){
+   const [ca,sa]=OMR_CIRCLE_ANGLES358[i],u=ca*ax+sa*bx,v=ca*ay+sa*by;
+   const at=r=>gray(p.x+u*r,p.y+v*r);
+   const ring=Math.min(at(.84),at(.94),at(1.04),at(1.13)),
+         outside=(at(1.31)+at(1.45))/2,delta=outside-ring,
+         z=Math.max(0,Math.min(1,delta/Math.max(24,outside*.30)));
+   if(delta>=Math.max(6,outside*.045)){support++;counts[Math.floor(i/4)]++}
+   quadrants[Math.floor(i/4)]+=z;sum+=z;
+ }
+ /* A text stroke or zebra boundary cannot provide continuous circular
+    support in at least three quadrants. Require opposed arc evidence. */
+ if(support<9||counts.filter(n=>n>=2).length<3||Math.min(counts[0]+counts[2],counts[1]+counts[3])<3)return 0;
+ const sorted=quadrants.map(x=>x/4).sort((a,b)=>a-b);
+ return (sum/16)*.55+sorted[1]*.45;
+}
+function omrRecoverProtectedGrid358(img,w,h,H,L,diag={}){
+  const gray=new Uint8Array(w*h),pixels=img.data;
+  for(let i=0,k=0;i<gray.length;i++,k+=4)gray[i]=Math.round(pixels[k]*.299+pixels[k+1]*.587+pixels[k+2]*.114);
+  const localImg={gray};
+  const zones=[{name:'number',rows:Array.from({length:L.number[0]?.length||0},(_,i)=>L.number.map(c=>c[i]).filter(Boolean))},
+    ...L.subjects.map((s,i)=>({name:'subject '+(i+1),rows:s.rows.map(r=>r.bubbles)})),
+    {name:'booklet',rows:[L.booklet||[]]}];
+  const corrections=[],scoreAt=(b,dx,dy)=>omrCircleEvidence358(localImg,w,h,H,b,dx,dy);
+  for(const zone of zones){
+    diag.zone=zone.name;diag.stage='bölge örnekleme';
+    const rows=zone.rows.filter(r=>r.length);
+    if(!rows.length)continue;
+    const first=rows[0],pitchX=Math.abs((first[1]?.x??first[0].x+first[0].r*3)-first[0].x),
+          pitchY=rows.length>1?Math.abs(rows[1][0].y-first[0].y):first[0].r*2.5,
+          maxX=Math.min(22,pitchX*.40),maxY=Math.min(21,pitchY*.48);
+    const bands=rows.length>=9?3:rows.length>=4?2:1,anchors=[];
+    for(let band=0;band<bands;band++){
+      const br=rows.slice(Math.floor(band*rows.length/bands),Math.floor((band+1)*rows.length/bands)),
+            points=br.flat(),train=points.filter((_,i)=>i%2===0),hold=points.filter((_,i)=>i%2===1);
+      if(!train.length||!hold.length)return null;
+      const mean=(pts,dx,dy)=>pts.reduce((a,b)=>a+scoreAt(b,dx,dy),0)/pts.length;
+      let best={dx:0,dy:0,rank:mean(train,0,0)};
+      const visit=(dx,dy)=>{
+        if(Math.abs(dx)>maxX||Math.abs(dy)>maxY)return;
+        const rank=mean(train,dx,dy)-.003*Math.hypot(dx/maxX,dy/maxY);
+        if(rank>best.rank)best={dx,dy,rank};
+      };
+      for(let dx=-Math.floor(maxX);dx<=maxX;dx+=3)for(let dy=-Math.floor(maxY);dy<=maxY;dy+=3)visit(dx,dy);
+      const seed={...best};
+      for(let dx=seed.dx-3;dx<=seed.dx+3;dx++)for(let dy=seed.dy-3;dy<=seed.dy+3;dy++)visit(dx,dy);
+      const a=mean(train,best.dx,best.dy),v=mean(hold,best.dx,best.dy),
+            support=hold.filter(b=>scoreAt(b,best.dx,best.dy)>=.045).length/hold.length;
+      if(a<.075||v<.075||support<.50){diag.stage='çember kanıtı';diag.score=v;return null;}
+      anchors.push({y:br[Math.floor((br.length-1)/2)][0].y,dx:best.dx,dy:best.dy});
+    }
+    for(let i=1;i<anchors.length;i++){
+      const a=anchors[i-1],b=anchors[i],span=b.y-a.y;
+      if(Math.abs(a.dx-b.dx)>Math.min(pitchX*.28,span*.065)||Math.abs(a.dy-b.dy)>Math.min(pitchY*.48,span*.075)){diag.stage='satır kayması';return null;}
+    }
+    const vertical=y=>{
+      if(anchors.length===1)return anchors[0];
+      let i=0;while(i<anchors.length-2&&y>anchors[i+1].y)i++;
+      const a=anchors[i],b=anchors[i+1],t=(y-a.y)/(b.y-a.y);
+      return {dx:Math.max(-maxX,Math.min(maxX,a.dx+(b.dx-a.dx)*t)),dy:Math.max(-maxY,Math.min(maxY,a.dy+(b.dy-a.dy)*t))};
+    };
+    // Correct bounded horizontal stretch/shear in addition to vertical drift.
+    // This is important for the leftmost/rightmost number digit columns.
+    const xmin=Math.min(...rows.flat().map(b=>b.x)),xmax=Math.max(...rows.flat().map(b=>b.x)),
+          spanX=Math.max(1,xmax-xmin),midX=(xmin+xmax)/2,
+          slopeCap=Math.min(14,spanX*.05),flat=rows.flat(),sample=flat.filter((_,i)=>i%2===0);
+    const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
+    let shear={sx:0,sy:0};
+    const offset=(y,x=midX)=>{
+      const z=vertical(y),f=(x-midX)/spanX;
+      return {dx:clamp(z.dx+shear.sx*f,maxX),dy:clamp(z.dy+shear.sy*f,maxY)};
+    };
+    const fitSlope=(sx,sy)=>{
+      shear={sx,sy};
+      return sample.reduce((sum,b)=>{const q=offset(b.y,b.x);return sum+scoreAt(b,q.dx,q.dy)},0)/sample.length-.002*Math.hypot(sx,sy);
+    };
+    let bestSlope={sx:0,sy:0,score:fitSlope(0,0)};
+    for(let sx=-Math.floor(slopeCap);sx<=slopeCap;sx+=3)for(let sy=-Math.floor(slopeCap);sy<=slopeCap;sy+=3){
+      const score=fitSlope(sx,sy);if(score>bestSlope.score)bestSlope={sx,sy,score};
+    }
+    const seedSlope={...bestSlope};
+    for(let sx=seedSlope.sx-2;sx<=seedSlope.sx+2;sx++)for(let sy=seedSlope.sy-2;sy<=seedSlope.sy+2;sy++){
+      if(Math.abs(sx)>slopeCap||Math.abs(sy)>slopeCap)continue;
+      const score=fitSlope(sx,sy);if(score>bestSlope.score)bestSlope={sx,sy,score};
+    }
+    shear={sx:bestSlope.sx,sy:bestSlope.sy};
+    // Refit band centres once with the horizontal shear fixed; otherwise
+    // column drift can be mistaken for vertical-band translation.
+    for(let k=0;k<anchors.length;k++){
+      const ar=anchors[k],band=rows.slice(Math.floor(k*rows.length/bands),Math.floor((k+1)*rows.length/bands)).flat(),
+            fit=(dx,dy)=>band.reduce((sum,b)=>{
+              const f=(b.x-midX)/spanX;
+              return sum+scoreAt(b,clamp(dx+shear.sx*f,maxX),clamp(dy+shear.sy*f,maxY))
+            },0)/band.length-.0015*Math.hypot(dx,dy);
+      let best={dx:ar.dx,dy:ar.dy,score:fit(ar.dx,ar.dy)};
+      for(let dx=Math.max(-Math.floor(maxX),ar.dx-7);dx<=Math.min(maxX,ar.dx+7);dx+=1)
+        for(let dy=Math.max(-Math.floor(maxY),ar.dy-5);dy<=Math.min(maxY,ar.dy+5);dy+=1){
+          const score=fit(dx,dy);if(score>best.score)best={dx,dy,score}
+        }
+      ar.dx=best.dx;ar.dy=best.dy;
+    }
+    for(let k=1;k<anchors.length;k++){
+      const a=anchors[k-1],b=anchors[k],span=b.y-a.y;
+      if(Math.abs(a.dx-b.dx)>Math.min(pitchX*.28,span*.065)||Math.abs(a.dy-b.dy)>Math.min(pitchY*.48,span*.075)){diag.stage='satır kayması';return null;}
+    }
+    // Require physical evidence at both ends and throughout the grid: a
+    // whole-row slip otherwise looks good in the middle of a periodic grid.
+    const rowScores=rows.map(row=>row.map(b=>{const p=offset(b.y,b.x);return scoreAt(b,p.dx,p.dy)}));
+    const rowValid=a=>a.reduce((x,y)=>x+y,0)/a.length>=.075&&a.filter(x=>x>=.045).length/a.length>=.50;
+    if(!rowValid(rowScores[0])||!rowValid(rowScores[rowScores.length-1])||
+       rowScores.filter(rowValid).length/rowScores.length<.85){diag.stage='satır uçları';diag.score=rowScores.filter(rowValid).length/rowScores.length;return null;}
+    const final=rowScores.flat();
+    if(final.reduce((a,b)=>a+b,0)/final.length<.075||final.filter(x=>x>=.045).length/final.length<.55){diag.stage='genel çember kanıtı';return null;}
+    corrections.push({name:zone.name,rows,offset,score:final.reduce((a,b)=>a+b,0)/final.length,anchors,shear});
+  }
+  if(corrections.length!==zones.length)return null;
+  return {method:'local circular contrast',score:corrections.reduce((a,b)=>a+b.score,0)/corrections.length,corrections};
+}
+
 function omrApplyRecoveredGrid357(L,recovery){
   if(!recovery)return;
   L.gridRecovered357=true;
   for(const zone of recovery.corrections)for(const row of zone.rows)for(const b of row){
-    const p=zone.offset(b.y);b.x+=p.dx;b.y+=p.dy;
+    const p=zone.offset(b.y,b.x);b.x+=p.dx;b.y+=p.dy;
   }
 }
 
@@ -13184,15 +13319,16 @@ function bestFormTransformSafe188(img,w,h,L,raw){
   if(markerFit<.72){
     throw new Error('V4 dört referans karesi aynı boyutta doğrulanamadı; sonuç üretilmedi.');
   }
+  const diag358={};
   if(best.alignScore<.15&&hardHeader&&orientationDominant&&markerFit>=.78){
-    const recovered=omrRecoverProtectedGrid357(img,w,h,best.H,L);
+    const recovered=omrRecoverProtectedGrid357(img,w,h,best.H,L)||omrRecoverProtectedGrid358(img,w,h,best.H,L,diag358);
     if(recovered&&recovered.score>=best.alignScore+.025){
       best.layoutRecovery=recovered;
       best.alignScore=recovered.score;
-      best.cornerStrategy='V4: dört kare + yerel çember hizalama';
+      best.cornerStrategy=recovered.method?'V4: dört kare + yerel dairesel kontrast':'V4: dört kare + yerel çember hizalama';
     }
   }
-  if(best.alignScore<.052)throw new Error('V4 balon ızgarası doğrulanamadı (hizalama '+best.alignScore.toFixed(3)+'). Form düzenini ve fotoğrafı kontrol edin; sonuç aktarılmadı.');
+  if(best.alignScore<.052){const zone=diag358.zone==='number'?'öğrenci numarası':diag358.zone==='booklet'?'kitapçık':diag358.zone?.replace('subject ','ders ')||'başlık/köşe';throw new Error('V4.12 hizalama doğrulanamadı (puan '+best.alignScore.toFixed(3)+', '+zone+' / '+(diag358.stage||'yön doğrulaması')+'). Sonuç aktarılmadı.');}
   if(hardHeader&&orientationDominant){
     best.headerMethod='verified-header';
   }else if(softHeader&&clearGrid&&markerFit>=.78){
@@ -15277,8 +15413,18 @@ async function scanOneV4182(file,cfg,c){
     rawMarks=protectedV4?markerPointsSafe188(norm,cv.width,cv.height):markerPoints795(norm,cv.width,cv.height);
     markerImg=norm
   }
-  const reg=protectedV4?bestFormTransformSafe188(markerImg,cv.width,cv.height,L,rawMarks):bestFormTransform171(markerImg,cv.width,cv.height,L,rawMarks),
-        marks=reg.marks,
+  let reg;
+  try{reg=protectedV4?bestFormTransformSafe188(markerImg,cv.width,cv.height,L,rawMarks):bestFormTransform171(markerImg,cv.width,cv.height,L,rawMarks)}
+  catch(error){
+    if(!protectedV4||markerImg!==rawImg||!String(error?.message||error).includes('V4.12 hizalama'))throw error;
+    // Registration can retry with locally normalized contrast, but the
+    // eventual answer classifier always uses the original photo pixels.
+    const norm=normalizeOpticalLighting795(cv,lighting);
+    x.putImageData(rawImg,0,0);
+    try{reg=bestFormTransformSafe188(norm,cv.width,cv.height,L,rawMarks);markerImg=norm}
+    catch(second){throw second}
+  }
+  const marks=reg.marks,
         warp=v4182WarpGray(rawImg,cv.width,cv.height,L,marks,.60),
         bin=v4182AdaptiveBinary(warp.gray,warp.w,warp.h),
         cleaned=v4182RemoveLongLines(bin,warp.w,warp.h,26),
