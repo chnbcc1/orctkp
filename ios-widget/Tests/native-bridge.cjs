@@ -6,9 +6,13 @@ function boot(host='chnbcc1.github.io') {
   const received = [];
   const loc = {protocol:'https:',hostname:host,pathname:'/orctkp/'};
   const status={pending:0,dirty:0,failed:false};
+  let button = null, observer = null, showHealth = false;
+  const anchor = {insertAdjacentElement: (_, b) => { button=b; }};
+  const modal = {querySelector: selector => selector.includes("exportWidgetProgram") ? (showHealth?anchor:null) : button};
   const sandbox = {location:loc, Date, JSON,
     webkit:{messageHandlers:{mualliMate:{postMessage: m=>received.push(m)}}},
-    addEventListener(){},document:{addEventListener(){}},setInterval(){},
+    addEventListener(){},document:{addEventListener(){},getElementById:()=>modal,createElement:()=>({style:{},addEventListener:(_, fn)=>{sandbox.clickTools=fn;}})},setInterval(){},
+    MutationObserver: class {constructor(fn){observer=fn;} observe(){}},
     MualliMateStorage300:{ready:true,inspect:()=>status},
     settings:{schedule:{entries:[{course:'MAT'}]},dutySchedule:{}},
     normalizeSchedule:x=>x,
@@ -16,7 +20,7 @@ function boot(host='chnbcc1.github.io') {
   };
   sandbox.window=sandbox;
   vm.createContext(sandbox);vm.runInContext(code,sandbox);
-  return {sandbox,received,status};
+  return {sandbox,received,status,showHealth:()=>{showHealth=true;observer();},getButton:()=>button};
 }
 const other=boot('example.com');assert.equal(other.sandbox.mualliMateNativeSync,undefined);
 const t=boot();
@@ -26,4 +30,5 @@ assert.equal(JSON.parse(t.received[0].payload).lessons[0].course,'MAT');
 t.sandbox.mualliMateNativeSync();assert.equal(t.received.length,1);
 t.sandbox.settings.schedule.entries=[{course:'FEN'}];t.sandbox.mualliMateNativeSync();assert.equal(t.received.length,2);
 t.sandbox.print();assert.equal(t.received[2].type,'print');
-console.log('Native bridge tests passed: origin guard, persistence gate, deduplication, changes, print');
+assert.equal(t.getButton(),null);t.showHealth();const button=t.getButton();assert.equal(button.id,'mmNativeWidgetTools');t.showHealth();assert.equal(t.getButton(),button);t.sandbox.clickTools();assert.equal(t.received[3].type,'tools');
+console.log('Native bridge tests passed: origin guard, persistence gate, deduplication, changes, print, System Health tools button');

@@ -23,6 +23,25 @@
     } catch (_) { /* Invalid or incomplete records may not overwrite the last good snapshot. */ }
     finally { busy = false; }
   }
+  // Only expose widget management inside the existing System Health screen.
+  const modalBody = document.getElementById("modalBody");
+  function installToolsButton() {
+    if (!modalBody) return;
+    const anchor = modalBody.querySelector('button[onclick="exportWidgetProgram()"]');
+    if (!anchor || modalBody.querySelector("#mmNativeWidgetTools")) return;
+    const button = document.createElement("button");
+    button.id = "mmNativeWidgetTools";
+    button.type = "button";
+    button.className = "secondary";
+    button.style.cssText = "width:100%;margin-bottom:8px";
+    button.textContent = "iOS Widget Durumu / Aktarım";
+    button.addEventListener("click", () => send("tools"));
+    anchor.insertAdjacentElement("afterend", button);
+  }
+  if (modalBody) {
+    new MutationObserver(installToolsButton).observe(modalBody, {childList:true,subtree:true});
+    installToolsButton();
+  }
   addEventListener("focus", sync);
   document.addEventListener("visibilitychange", sync);
   addEventListener("pageshow", sync);

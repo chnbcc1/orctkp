@@ -1,4 +1,4 @@
-# MualliMate+ iOS 1.3.0 — birleşik uygulama
+# MualliMate+ iOS 1.3.1 — birleşik uygulama
 
 - Aynı uygulama kaydı ve widget uzantısı. Başlangıç ekranı artık canlı MualliMate+ web arayüzünü Safari'ye çıkmadan kalıcı WKWebView veri deposunda açar.
 - Web programı ve tüm mevcut modüller aynı koddan gelir. İzin verilen alan yalnızca chnbcc1.github.io/orctkp. Diğer bağlantılar (kullanıcı isteğiyle) dış tarayıcıya açılır.
@@ -7,3 +7,5 @@
 - Widget köprüsü sadece ders/nöbet alanlarını, kayıt işlemleri tamamlanınca yerel App Group'a aktarır. Öğrenci kayıtları köprüye gönderilmez. Eski pilot programı boş ilk açılışla silinmez.
 - Dosya indirme, paylaşım, yazdırma ve JavaScript onay pencereleri için iOS bağlantıları. Kamera, optik, dosya, yazdırma ve tüm modüller iPhone üzerinde ayrıca doğrulanmalıdır.
 - TestFlight derlemesi .github/workflows/ios-widget-release.yml ile yapılır; iOS ve widget kimlikleri önceki sürümle aynıdır.
+
+- Ana ekranda sabit widget durum şeridi yoktur. Widget durumu ve isteğe bağlı aktarım, Sistem Sağlığı içindeki iOS Widget Durumu / Aktarım düğmesindedir.

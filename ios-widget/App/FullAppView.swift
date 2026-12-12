@@ -8,7 +8,6 @@ private let appURL = URL(string: "https://chnbcc1.github.io/orctkp/")!
 struct FullAppView: View {
     @StateObject private var session = WebSession()
     @Environment(\.scenePhase) private var phase
-    @State private var showTools = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -20,7 +19,7 @@ struct FullAppView: View {
                         Text("MualliMate+ açılamadı").font(.headline)
                         Text(error).font(.subheadline).multilineTextAlignment(.center)
                         Button("Yeniden Dene") { session.reload() }.buttonStyle(.borderedProminent)
-                        Button("Ders ve nöbeti göster") { showTools = true }
+                        Button("Ders ve nöbeti göster") { session.showTools = true }
                     }
                     .padding(24)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -30,28 +29,20 @@ struct FullAppView: View {
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
                 }
             }
-            Divider()
-            HStack(spacing: 10) {
-                Image(systemName: "checklist").foregroundStyle(.secondary)
-                Text(session.syncStatus).font(.caption).lineLimit(2)
-                Spacer()
-                Button("Widget / Aktarım") { showTools = true }.font(.caption.weight(.semibold))
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 7)
-            .background(Color(uiColor: .systemBackground))
         }
-        .sheet(isPresented: $showTools) {
+        .sheet(isPresented: $session.showTools) {
             VStack(spacing: 0) {
                 HStack {
                     Text("MualliMate+ · iOS").font(.headline)
                     Spacer()
-                    Button("Kapat") { showTools = false }
+                    Button("Kapat") { session.showTools = false }
                 }.padding()
+                Label(session.syncStatus, systemImage: "checklist")
+                    .font(.subheadline).padding(.horizontal).padding(.bottom, 8)
                 Text("İlk geçişte eski web uygulamasından Cihaz Aktarımı Tam Yedeği alın. Yeni uygulamada aynı yedeği içe aktarın. Web kayıtları ve iOS kayıtları ayrı tutulur; eski uygulamanızı silmeyin. Ders ve nöbet değişiklikleri iOS widget'ına otomatik aktarılır.")
                     .font(.footnote).padding(.horizontal)
                 ProgramView()
-                Button("MualliMate ekranını yenile") { showTools = false; session.reload() }.padding()
+                Button("MualliMate ekranını yenile") { session.showTools = false; session.reload() }.padding()
             }
         }
         .onChange(of: phase) { _, value in
@@ -79,6 +70,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     @Published var loading = true
     @Published var loadError: String?
     @Published var syncStatus = "Ders programı bekleniyor"
+    @Published var showTools = false
     private let snapshotStore = SnapshotStore()
     private let authoritativeKey = "MualliMateNativeScheduleAuthorityV1"
     private var downloads: [ObjectIdentifier: URL] = [:]
@@ -173,6 +165,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, Self.isAppURL(message.frameInfo.request.url),
               let object = message.body as? [String: Any], let type = object["type"] as? String else { return }
+        if type == "tools" { showTools = true; sync(); return }
         if type == "print" {
             let controller = UIPrintInteractionController.shared
             let info = UIPrintInfo(dictionary: nil)
