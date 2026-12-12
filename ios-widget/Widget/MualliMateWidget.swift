@@ -12,12 +12,12 @@ struct ProgramEntry: TimelineEntry {
             .init(weekday: weekday, course: "Matematik", className: "9/D", start: "08:50", end: "09:30"),
             .init(weekday: weekday, course: "Matematik", className: "10/A", start: "10:30", end: "11:10")
         ] },
-        duties: [.init(date: "2026-12-07", place: "Okul nöbeti", start: "08:00", end: "15:20")],
-        boarding: nil
+        duties: [.init(date: "2026-12-07", place: "2. Kat", start: "08:00", end: "15:20"), .init(date: "2026-12-08", place: "Zemin Kat", start: "08:00", end: "15:20")],
+        boarding: .init(startDate: "2026-12-07", place: "Pansiyon", start: "17:00", end: "08:00")
     )
 
     static func preview() -> Self {
-        let date = SchoolClock.day("2026-12-07") ?? Date()
+        let date = (SchoolClock.day("2026-12-07") ?? Date()).addingTimeInterval(9 * 3600)
         return .init(date: date, program: SchoolClock.view(example, at: date), groupAvailable: true)
     }
 }
@@ -34,11 +34,11 @@ struct ProgramProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ProgramEntry>) -> Void) {
         let now = Date()
-        let tomorrow = SchoolClock.addDays(1, to: SchoolClock.calendar.startOfDay(for: now))
+        let reload = SchoolClock.addDays(2, to: SchoolClock.calendar.startOfDay(for: now))
         let snapshot = try? store.read(sharedOnly: true)
-        let dates = [now] + (snapshot.map { SchoolClock.transitions($0, after: now) } ?? []) + [tomorrow]
+        let dates = SchoolClock.timelineDates(snapshot, after: now)
         completion(Timeline(entries: dates.map { entry(at: $0, snapshot: snapshot) },
-                            policy: .after(tomorrow)))
+                            policy: .after(reload)))
     }
 
     private func entry(at date: Date, snapshot: ScheduleSnapshot?) -> ProgramEntry {
@@ -53,7 +53,7 @@ private func scheduleConfiguration(_ kind: String, palette: ProgramPalette, name
         ProgramWidgetView(entry: $0, palette: palette)
     }
     .configurationDisplayName(name)
-    .description("Sıradaki dersi, günlük programı ve nöbeti gösterir.")
+    .description("Şu anki ve sıradaki dersi, okul ve pansiyon nöbetlerini, sonraki günün programını gösterir.")
     .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryInline, .accessoryCircular, .accessoryRectangular])
 }
 

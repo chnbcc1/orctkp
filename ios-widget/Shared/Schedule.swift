@@ -204,11 +204,36 @@ enum SchoolClock {
         var id: String { "\(start.timeIntervalSince1970)-\(title)-\(detail)" }
     }
 
+    enum DutyKind: String, Codable { case school, boarding }
+
+    struct DutyInfo: Identifiable {
+        let slot: Slot
+        let kind: DutyKind
+        var id: String { kind.rawValue + "-" + slot.id }
+        func active(at date: Date) -> Bool { slot.start <= date && slot.end > date }
+    }
+
     struct DayView {
         let lessons: [Slot]
         let current: Slot?
         let next: Slot?
-        let duty: Slot?
+        let agenda: [Slot]
+        let agendaDate: Date
+        let todayDuties: [DutyInfo]
+        let tomorrowDuties: [DutyInfo]
+        let date: Date
+        var schoolDuties: [DutyInfo] { todayDuties.filter { $0.kind == .school } }
+        var boardingDuties: [DutyInfo] { todayDuties.filter { $0.kind == .boarding } }
+        var tomorrowSchoolDuties: [DutyInfo] { tomorrowDuties.filter { $0.kind == .school } }
+        var tomorrowBoardingDuties: [DutyInfo] { tomorrowDuties.filter { $0.kind == .boarding } }
+        var isFutureAgenda: Bool { !SchoolClock.calendar.isDate(agendaDate, inSameDayAs: date) }
+        var lessonsFinished: Bool { current == nil && !lessons.contains { $0.start > date } && !lessons.isEmpty }
+        // Preserve the original single-duty accessor for compatible clients.
+        var duty: Slot? {
+            todayDuties.first { $0.active(at: date) }?.slot
+                ?? todayDuties.first { $0.slot.start > date }?.slot
+                ?? todayDuties.last?.slot
+        }
     }
 
     private static func slot(day: Date, title: String, detail: String = "", start: String, end: String) -> Slot? {
@@ -226,45 +251,76 @@ enum SchoolClock {
         }.sorted { $0.start < $1.start }
     }
 
-    private static func duties(in snapshot: ScheduleSnapshot, around day: Date) -> [Slot] {
+    private static func duties(in snapshot: ScheduleSnapshot, around day: Date) -> [DutyInfo] {
         let previous = addDays(-1, to: day)
-        var slots = snapshot.duties.compactMap { duty -> Slot? in
-            guard let date = self.day(duty.date), date == day || date == previous else { return nil }
-            return slot(day: date, title: duty.place, start: duty.start, end: duty.end)
+        var slots = snapshot.duties.compactMap { duty -> DutyInfo? in
+            guard let date = self.day(duty.date), date == day || date == previous,
+                  let value = slot(day: date, title: duty.place, start: duty.start, end: duty.end) else { return nil }
+            return DutyInfo(slot: value, kind: .school)
         }
         if let rule = snapshot.boarding, let anchor = self.day(rule.startDate) {
             for date in [previous, day] {
                 let distance = calendar.dateComponents([.day], from: anchor, to: date).day ?? 0
-                // The web version uses eight-day steps before the anchor, six-day steps afterward.
+                // Keep the confirmed web rotation: eight-day steps before the anchor,
+                // six-day steps after it. Weekend shifts last until 08:00 next day.
                 guard distance % (distance < 0 ? 8 : 6) == 0 else { continue }
                 let weekend = [1, 7].contains(calendar.component(.weekday, from: date))
                 if let duty = slot(day: date, title: rule.place,
                                    start: weekend ? "08:00" : rule.start, end: weekend ? "08:00" : rule.end) {
-                    slots.append(duty)
+                    slots.append(DutyInfo(slot: duty, kind: .boarding))
                 }
             }
         }
-        return slots.sorted { $0.start < $1.start }
+        return slots.sorted { a, b in
+            a.slot.start == b.slot.start ? a.id < b.id : a.slot.start < b.slot.start
+        }
     }
 
     static func view(_ snapshot: ScheduleSnapshot, at date: Date) -> DayView {
         let today = calendar.startOfDay(for: date)
+        let tomorrow = addDays(1, to: today)
         let daily = lessons(in: snapshot, on: today)
-        let dutySlots = duties(in: snapshot, around: today)
-        let next = daily.first { $0.start > date }
-            ?? (1...7).lazy.compactMap { lessons(in: snapshot, on: addDays($0, to: today)).first }.first
-        let duty = dutySlots.first { $0.start <= date && $0.end > date }
-            ?? dutySlots.first { $0.start > date }
-            ?? dutySlots.last { $0.start >= today }
-        return DayView(lessons: daily, current: daily.first { $0.start <= date && $0.end > date },
-                       next: next, duty: duty)
+        let current = daily.first { $0.start <= date && $0.end > date }
+        let remaining = daily.filter { $0.end > date }
+        let nextToday = daily.first { $0.start > date }
+        let futureDay = (1...7).lazy.map { addDays($0, to: today) }.first { !lessons(in: snapshot, on: $0).isEmpty }
+        let agendaDate = remaining.isEmpty ? (futureDay ?? today) : today
+        let agenda = remaining.isEmpty ? lessons(in: snapshot, on: agendaDate) : remaining
+        let next = nextToday ?? futureDay.flatMap { lessons(in: snapshot, on: $0).first }
+        // Today's completed duties remain labelled as completed, but a previous-day
+        // shift disappears immediately when its overnight period ends.
+        let todayDuties = duties(in: snapshot, around: today).filter {
+            $0.slot.start >= today || $0.slot.end > date
+        }
+        let tomorrowDuties = duties(in: snapshot, around: tomorrow).filter { $0.slot.start >= tomorrow }
+        return DayView(lessons: daily, current: current, next: next, agenda: agenda,
+                       agendaDate: agendaDate, todayDuties: todayDuties,
+                       tomorrowDuties: tomorrowDuties, date: date)
     }
 
     static func transitions(_ snapshot: ScheduleSnapshot, after date: Date) -> [Date] {
         let start = calendar.startOfDay(for: date)
         let tomorrow = addDays(1, to: start)
-        let times = (lessons(in: snapshot, on: start) + duties(in: snapshot, around: start))
-            .flatMap { [$0.start, $0.end] }
+        let times = lessons(in: snapshot, on: start).flatMap { [$0.start, $0.end] }
+            + duties(in: snapshot, around: start).flatMap { [$0.slot.start, $0.slot.end] }
         return Set(times.filter { $0 > date && $0 < tomorrow }).sorted()
+    }
+
+    // Precompute entries across midnight as well as all known school boundaries.
+    // WidgetKit can keep displaying the timeline even if the containing app is closed.
+    static func timelineDates(_ snapshot: ScheduleSnapshot?, after date: Date, days: Int = 3) -> [Date] {
+        let today = calendar.startOfDay(for: date)
+        var dates = Set([date])
+        for offset in 0..<max(1, days) {
+            let day = addDays(offset, to: today)
+            if day > date { dates.insert(day) }
+            if let snapshot {
+                let startsAndEnds = lessons(in: snapshot, on: day).flatMap { [$0.start, $0.end] }
+                    + duties(in: snapshot, around: day).flatMap { [$0.slot.start, $0.slot.end] }
+                let nextDay = addDays(1, to: day)
+                for value in startsAndEnds where value > date && value < nextDay { dates.insert(value) }
+            }
+        }
+        return dates.sorted()
     }
 }

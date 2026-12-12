@@ -23,6 +23,20 @@ enum ProgramText {
         return "\(weekday(lesson.start, abbreviated: true)) \(lesson.hours)"
     }
 
+    static func dutyStatus(_ duty: SchoolClock.DutyInfo, relativeTo now: Date) -> String {
+        if duty.active(at: now) { return "Şimdi" }
+        if duty.slot.end <= now { return "Bitti" }
+        return time(duty.slot.start)
+    }
+
+    static func agendaLabel(_ day: SchoolClock.DayView) -> String {
+        if !day.isFutureAgenda { return "Kalan dersler" }
+        let tomorrow = SchoolClock.addDays(1, to: SchoolClock.calendar.startOfDay(for: day.date))
+        return SchoolClock.calendar.isDate(day.agendaDate, inSameDayAs: tomorrow)
+            ? "Yarın · " + weekday(day.agendaDate, abbreviated: true)
+            : weekday(day.agendaDate)
+    }
+
     private static func formatted(_ date: Date, as format: String) -> String {
         let formatter = DateFormatter()
         formatter.locale = locale

@@ -105,22 +105,35 @@ private struct ProgramView: View {
 private struct ProgramSections: View {
     let day: SchoolClock.DayView
     var body: some View {
+        Section("Şu anki ders") {
+            if let current = day.current {
+                LabeledContent(current.title, value: [current.detail, current.hours].filter { !$0.isEmpty }.joined(separator: " · "))
+            } else { Text(day.lessonsFinished ? "Bugünkü dersler bitti" : "Şu an ders yok") }
+        }
         Section("Sıradaki ders") {
             if let next = day.next {
                 LabeledContent(next.title, value: [next.detail, next.hours].filter { !$0.isEmpty }.joined(separator: " · "))
-                Text(ProgramText.weekday(next.start))
-                    .foregroundStyle(.secondary)
+                Text(ProgramText.weekday(next.start)).foregroundStyle(.secondary)
             } else { Text("Ders bulunamadı") }
         }
-        Section("Bugünkü program") {
-            if day.lessons.isEmpty { Text("Bugün ders yok") }
-            ForEach(Array(day.lessons.enumerated()), id: \.offset) { row in
+        Section(ProgramText.agendaLabel(day)) {
+            if day.agenda.isEmpty { Text("Ders yok") }
+            ForEach(Array(day.agenda.enumerated()), id: \.offset) { row in
                 LabeledContent(row.element.title, value: [row.element.detail, row.element.hours].filter { !$0.isEmpty }.joined(separator: " · "))
             }
         }
-        Section("Nöbet") {
-            if let duty = day.duty { LabeledContent(duty.title, value: duty.hours) }
-            else { Text("Bugün nöbet yok") }
+        Section("Bugünkü nöbetler") {
+            if day.todayDuties.isEmpty { Text("Bugün nöbet yok") }
+            ForEach(day.todayDuties) { duty in
+                LabeledContent(duty.kind == .boarding ? "Pansiyon" : "Okul nöbeti", value: duty.slot.title + " · " + duty.slot.hours)
+                Text(ProgramText.dutyStatus(duty, relativeTo: day.date)).foregroundStyle(.secondary)
+            }
+        }
+        Section("Yarınki nöbetler") {
+            if day.tomorrowDuties.isEmpty { Text("Yarın nöbet yok") }
+            ForEach(day.tomorrowDuties) { duty in
+                LabeledContent(duty.kind == .boarding ? "Pansiyon" : "Okul nöbeti", value: duty.slot.title + " · " + duty.slot.hours)
+            }
         }
     }
 }

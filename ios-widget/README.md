@@ -28,3 +28,12 @@ Mac üzerinde aynı paketleri üretmek için Xcode ve XcodeGen kuruluyken `bash 
 5. Aynı Apple hesabı ve uygulama kimliğiyle yeniden imzalama, ayrıca süresi dolmuş IPA yanında mevcut web uygulamasının açılması cihazda ayrı ayrı kontrol edilmelidir.
 
 GitHub’daki arm64 paket doğrulaması fiziksel cihazda kurulum, imza ve paylaşılan kapsayıcı erişimini doğrulamaz.
+
+## 1.2.0 – Dinamik ders/nöbet
+
+- Şu anki ve sıradaki ders aynı anda; ders bitince sonraki programlı günün ilk dersi, büyük widgetta kalan veya sonraki günün dersleri.
+- Okul/kat ve pansiyon nöbetleri ayrı; bugün, yarın ve gece yarısını aşan pansiyon nöbeti ayrı zaman alanlarıyla hesaplanır.
+- Üç tema aynı küçük/orta/büyük ve kilit ekranı ailelerini paylaşır. Kilit ekranında alan sınırlıdır ve sistem renk uygulayabilir.
+- WidgetKit için üç takvim günü boyunca ders, nöbet başlangıç/bitiş ve gece yarısı timeline girişleri; sistem güncellemeyi geciktirebilir.
+- Web/PWA mevcut ayrı yerel veri alanını korur. JSON program aktarımı ve App Groups uygulama-widget paylaşımı aynen devam eder. Webden otomatik canlı aktarım henüz yoktur.
+- Sürüm 1.2.0, build 5. Apple Developer ücretli hesap için mevcut explicit ID'ler: `tr.muallimate.pilot`, `tr.muallimate.pilot.widget`; App Group: `group.tr.muallimate.pilot`. Xcode targets entitlements ile yapılandırıldı. İmzalı TestFlight sürümü için hesapta bu kimliklerin kullanılabilirliği, sertifika/provisioning ve App Store Connect uygulama kaydı doğrulanmalıdır. GitHub build çıktısı henüz Apple dağıtım imzalı değildir.

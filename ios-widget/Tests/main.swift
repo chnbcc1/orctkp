@@ -66,4 +66,48 @@ do {
     fatalError("Accepted unknown backup version")
 } catch ScheduleSnapshot.ImportError.invalidBackup {}
 
-print("MualliMate timetable and backup tests passed")
+// Current/next, independent duty types, actual tomorrow, and overnight boundaries.
+let dynamic = ScheduleSnapshot(exportedAt: time("2026-12-07", 0),
+    lessons: [
+        .init(weekday: 2, course: "Matematik", className: "9/A", start: "08:00", end: "08:40"),
+        .init(weekday: 2, course: "Geometri", className: "10/A", start: "09:00", end: "09:40"),
+        .init(weekday: 3, course: "Matematik", className: "11/B", start: "08:30", end: "09:10"),
+        .init(weekday: 3, course: "Geometri", className: "12/C", start: "10:30", end: "11:10")
+    ],
+    duties: [
+        .init(date: "2026-12-07", place: "2. Kat", start: "08:00", end: "15:20"),
+        .init(date: "2026-12-08", place: "Zemin Kat", start: "08:00", end: "15:20")
+    ],
+    boarding: .init(startDate: "2026-12-08", place: "Erkek Pansiyon", start: "17:00", end: "08:00"))
+let before = SchoolClock.view(dynamic, at: time("2026-12-07", 7))
+equal(before.current == nil, true, "Before school no current lesson")
+equal(before.next?.detail, "9/A", "Before school next")
+let during = SchoolClock.view(dynamic, at: time("2026-12-07", 8, 20))
+equal(during.current?.detail, "9/A", "Current lesson")
+equal(during.next?.detail, "10/A", "Independent next lesson")
+let breakTime = SchoolClock.view(dynamic, at: time("2026-12-07", 8, 40))
+equal(breakTime.current == nil, true, "Break ends current at boundary")
+equal(breakTime.next?.detail, "10/A", "Break next")
+let afterSchool = SchoolClock.view(dynamic, at: time("2026-12-07", 9, 40))
+equal(afterSchool.lessonsFinished, true, "End of lessons")
+equal(afterSchool.next?.detail, "11/B", "Tomorrow first lesson")
+equal(afterSchool.agenda.map(\.detail), ["11/B", "12/C"], "Tomorrow complete agenda")
+equal(ProgramText.agendaLabel(afterSchool), "Yarın · Sal", "Tomorrow heading")
+equal(afterSchool.schoolDuties.map { $0.slot.title }, ["2. Kat"], "Today's floor duty")
+equal(afterSchool.tomorrowSchoolDuties.map { $0.slot.title }, ["Zemin Kat"], "Tomorrow school duty")
+equal(afterSchool.tomorrowBoardingDuties.map { $0.slot.title }, ["Erkek Pansiyon"], "Tomorrow boarding duty")
+let both = SchoolClock.view(dynamic, at: time("2026-12-08", 9))
+equal(both.schoolDuties.count, 1, "School retained")
+equal(both.boardingDuties.count, 1, "Boarding retained separately")
+equal(both.schoolDuties.first?.active(at: both.date), true, "School in progress")
+equal(both.boardingDuties.first?.active(at: both.date), false, "Boarding scheduled later")
+let overnight = SchoolClock.view(dynamic, at: time("2026-12-09", 7))
+equal(overnight.boardingDuties.first?.active(at: overnight.date), true, "Boarding remains active next morning")
+equal(SchoolClock.view(dynamic, at: time("2026-12-09", 8)).boardingDuties.count, 0, "Boarding removes at end time")
+let timeline = SchoolClock.timelineDates(dynamic, after: time("2026-12-07", 19))
+equal(timeline.contains(time("2026-12-08", 0)), true, "Midnight timeline")
+equal(timeline.contains(time("2026-12-08", 8, 30)), true, "Tomorrow lesson boundary")
+equal(timeline.contains(time("2026-12-08", 17)), true, "Boarding begins")
+equal(timeline.contains(time("2026-12-09", 8)), true, "Overnight ends in timeline")
+equal(timeline, Array(Set(timeline)).sorted(), "Timeline ordered unique")
+print("MualliMate timetable, backup, current/next, separate duties and timeline tests passed")
