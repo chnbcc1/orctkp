@@ -5,25 +5,23 @@ import WidgetKit
 @main
 struct MualliMateApp: App {
     var body: some Scene {
-        WindowGroup { ProgramView() }
+        WindowGroup { FullAppView() }
     }
 }
 
-private struct ProgramView: View {
+struct ProgramView: View {
     @Environment(\.scenePhase) private var phase
     @State private var snapshot: ScheduleSnapshot?
     @State private var importing = false
     @State private var busy = false
     @State private var feedback: String?
     private let store = SnapshotStore()
-    private let website = URL(string: "https://chnbcc1.github.io/orctkp/")!
 
     var body: some View {
         NavigationStack {
             List {
-                Section("MualliMate web") {
-                    Link("Web sürümünü aç", destination: website)
-                    Text("MualliMate webde Sistem Sağlığı bölümünden Widget Programını İndir’i seçin. Dosyalar’a kaydettiğiniz JSON’u buradan açın.")
+                Section("Manuel widget aktarımı (isteğe bağlı)") {
+                    Text("Normalde widget programı uygulamadan otomatik güncellenir. Eski bir widget programı veya tam yedeği yalnızca ders/nöbet önizlemesi için burada seçebilirsiniz; öğrenciler ve diğer kayıtlar için tam yedeği ana MualliMate ekranındaki içe aktarma bölümünden açın.")
                         .foregroundStyle(.secondary)
                 }
                 Section("Ders ve nöbet verisi") {

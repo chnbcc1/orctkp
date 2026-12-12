@@ -1,1 +1,1 @@
-MualliMate+ 1.2.0 TestFlight signed release request
+MualliMate+ 1.3.0 unified iOS app and widget TestFlight release

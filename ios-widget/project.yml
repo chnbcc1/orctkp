@@ -5,14 +5,19 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.2.0"
-    CURRENT_PROJECT_VERSION: "5"
+    MARKETING_VERSION: "1.3.0"
+    CURRENT_PROJECT_VERSION: "6"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   MualliMatePilot:
     type: application
     platform: iOS
-    sources: [App, Shared]
+    sources:
+      - path: App
+        excludes: [NativeBridge.js]
+      - path: Shared
+      - path: App/NativeBridge.js
+        buildPhase: resources
     info:
       path: Generated/App-Info.plist
       properties:
@@ -23,6 +28,10 @@ targets:
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen: {}
+        WKAppBoundDomains: [chnbcc1.github.io]
+        NSCameraUsageDescription: "Optik form, öğrenci belgesi ve ders programı görüntüsü çekmek için kamera kullanılır."
+        NSPhotoLibraryUsageDescription: "Optik form ve belge görselleri seçmek için fotoğraf arşivi kullanılır."
+        ITSAppUsesNonExemptEncryption: false
         CFBundleURLTypes:
           - CFBundleURLName: tr.muallimate.pilot
             CFBundleURLSchemes: [muallimate-widget]

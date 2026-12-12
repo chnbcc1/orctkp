@@ -94,6 +94,7 @@ sips -g hasAlpha App/Assets.xcassets/AppIcon.appiconset/Icon.png | grep -q "hasA
 cat > App/Assets.xcassets/AppIcon.appiconset/Contents.json <<'JSON'
 {"images":[{"filename":"Icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
 JSON
+node Tests/native-bridge.cjs
 xcrun swiftc Shared/Schedule.swift Shared/ProgramText.swift Tests/main.swift -o "$work/schedule-tests"
 "$work/schedule-tests"
 ruby -ryaml - <<'RUBY'
