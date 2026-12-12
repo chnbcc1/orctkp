@@ -2571,7 +2571,7 @@ html.mm-first-paint-lock,html.mm-first-paint-lock body{
 
 <header>
 <button id="mmMenuBtn" class="mm-menu-btn" onclick="openMobileDrawer()" aria-label="Menüyü aç" title="Menü">☰</button>
-<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.360</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
+<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.361</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
 <div id="headerControls" class="header-controls">
 <div id="profileChip" class="profile-chip" onclick="openSettings()" title="Profil ve ayarlar">
   <div id="profileAvatarFallback" class="profile-avatar profile-avatar-fallback">Ö</div>
@@ -12766,8 +12766,8 @@ window.openOpticalBuilder795=function(kind,id){const ctx=kindObj795(kind,id);if(
  const existing=!!ctx.obj.opticalConfig;
  const groups=omrGroups199(cfg);
  const mode=existing&&!groups.length?'single':'multi';
- window.omrBuilderDraft199={mode,groups:groups.length?groups:['A','B'],active:groups[0]||'A',subjects:Array.from({length:6},(_,i)=>({key:subs[i]?.key||'',keys:{...(subs[i]?.keys||{})},...(subs[i]?.mapping316?{mapping316:JSON.parse(JSON.stringify(subs[i].mapping316))}:{})}))};
- if(!existing)window.omrBuilderDraft199.subjects.forEach(s=>{s.keys.A=s.key||''});el('modalTitle').textContent='Optik Form Oluşturucu';el('modalSubtitle').textContent=`${ctx.c.name} · ${kind==='trial'?ctx.obj.name:'Test Ödevi · '+ctx.obj.name}`;el('modalBody').innerHTML=`<div class="mm-optic-builder795"><div class="mm-optic-short200">A4 dikey <span>·</span> 5 haneli öğrenci no <span>·</span> A–D kitapçık</div><div class="mm-optic-grid795 mm-optic-formsettings200"><label>Ders Sayısı<select id="omrCourseCount795" onchange="omrBuilderCountChange795()">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n===count?'selected':''}>${n}</option>`).join('')}</select></label><label>Şık Sayısı<select id="omrChoiceCount795"><option value="5" ${Number(cfg.choices||5)===5?'selected':''}>5 Şık (A-E)</option><option value="4" ${Number(cfg.choices||5)===4?'selected':''}>4 Şık (A-D)</option></select></label><label class="full">Form düzeni<select id="omrPrintLayout324"><option value="8" ${!existing||Number(cfg.layoutVersion)>=8?'selected':''}>V6 · Sık seçenekli form (1–4 ders)</option><option value="7" ${existing&&Number(cfg.layoutVersion)===7?'selected':''}>V5 · Önceki tek ders sık form</option><option value="6" ${existing&&Number(cfg.layoutVersion)<7?'selected':''}>V4 · Önceki geniş form</option></select><small>Basılmış formlarınız için okuyucuda aynı düzeni seçin.</small></label><div class="full"><details class="mm-optic-help200"><summary>Form bilgileri</summary><div>Öğrenci numarası ${digits} hanelidir; kısa numaralarda soldaki haneler boş bırakılır. Kitapçık türü A/B/C/D olarak işaretlenir. Her ders için 1–${OMR_MAX_Q795} soru kullanılabilir. Referans kareleri ve baskı düzeni korunur. Önceki basılı formlar için okuyucudan uygun eski düzen seçilebilir.</div></details></div></div><div class="mm-optic-info795" style="margin-top:12px"><label>Kitapçık anahtarları<select id="omrBookletMode199" onchange="omrBuilderMode199(this.value)"><option value="multi" ${mode==='multi'?'selected':''}>A/B/C/D gruplarına ayrı anahtar</option><option value="single" ${mode==='single'?'selected':''}>Tek cevap anahtarı (eski testler)</option></select></label><div class="mm-optic-keyhint200">Her kitapçığın anahtarı ayrıdır; belirsiz grup okuma sonunda seçilir.</div><div id="omrGroupBar199" style="margin-top:10px"><div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:9px">${OMR_BOOKLET_GROUPS199.map(g=>`<label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="omrGroupCheck199_${g}" ${window.omrBuilderDraft199.groups.includes(g)?'checked':''} onchange="omrBuilderGroupCheck199('${g}',this.checked)"> ${g} Grubu</label>`).join('')}</div><div id="omrGroupTabs199" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px">${OMR_BOOKLET_GROUPS199.map(g=>`<button type="button" class="secondary" data-group="${g}" onclick="omrBuilderTab199('${g}')">${g} Kitapçığı</button>`).join('')}</div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="mm-optic-activehint200" id="omrActiveBooklet199"></span><button type="button" class="secondary" id="omrCopyA199" onclick="omrCopyA199()">A'dan bu gruba kopyala</button></div></div></div><div id="omrSubjects795" class="mm-optic-subjects795">${builderRows795(subs,count)}</div><div class="modal-actions mm-optic-actions200"><button onclick="previewOpticalDraft200('${kind}','${id}')">👁 Formu Önizle</button><button class="secondary" onclick="saveOpticalConfig795('${kind}','${id}',false)">Cevap Anahtarlarını Kaydet</button></div><div class="mm-optic-preview-note200">Önizleme kayıt yapmaz; cevap anahtarı olmadan da açılır.</div></div>`;el('modal').classList.add('open');omrBuilderCountChange795();omrBuilderRefresh199();if(typeof modalUpdateBackButton==='function')modalUpdateBackButton()};
+ window.omrBuilderDraft199={legacyLayout361:Number(cfg.layoutVersion)===9?(cfg.legacyLayout361||8):Number(cfg.layoutVersion)||8,mode,groups:groups.length?groups:['A','B'],active:groups[0]||'A',subjects:Array.from({length:6},(_,i)=>({key:subs[i]?.key||'',keys:{...(subs[i]?.keys||{})},...(subs[i]?.mapping316?{mapping316:JSON.parse(JSON.stringify(subs[i].mapping316))}:{})}))};
+ if(!existing)window.omrBuilderDraft199.subjects.forEach(s=>{s.keys.A=s.key||''});el('modalTitle').textContent='Optik Form Oluşturucu';el('modalSubtitle').textContent=`${ctx.c.name} · ${kind==='trial'?ctx.obj.name:'Test Ödevi · '+ctx.obj.name}`;el('modalBody').innerHTML=`<div class="mm-optic-builder795"><div class="mm-optic-short200">A4 dikey <span>·</span> 5 haneli öğrenci no <span>·</span> A–D kitapçık</div><div class="mm-optic-grid795 mm-optic-formsettings200"><label>Ders Sayısı<select id="omrCourseCount795" onchange="omrBuilderCountChange795()">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${n===count?'selected':''}>${n}</option>`).join('')}</select></label><label>Şık Sayısı<select id="omrChoiceCount795"><option value="5" ${Number(cfg.choices||5)===5?'selected':''}>5 Şık (A-E)</option><option value="4" ${Number(cfg.choices||5)===4?'selected':''}>4 Şık (A-D)</option></select></label><label class="full">Form düzeni<select id="omrPrintLayout324"><option value="9" ${!existing||Number(cfg.layoutVersion)===9?'selected':''}>V7 · Büyük balon + bölgesel kareler</option><option value="8" ${existing&&Number(cfg.layoutVersion)===8?'selected':''}>V6 · Sık seçenekli form (1–4 ders)</option><option value="7" ${existing&&Number(cfg.layoutVersion)===7?'selected':''}>V5 · Önceki tek ders sık form</option><option value="6" ${existing&&Number(cfg.layoutVersion)<7?'selected':''}>V4 · Önceki geniş form</option></select><small>Basılmış formlarınız için okuyucuda aynı düzeni seçin.</small></label><div class="full"><details class="mm-optic-help200"><summary>Form bilgileri</summary><div>Öğrenci numarası ${digits} hanelidir; kısa numaralarda soldaki haneler boş bırakılır. Kitapçık türü A/B/C/D olarak işaretlenir. Her ders için 1–${OMR_MAX_Q795} soru kullanılabilir. Referans kareleri ve baskı düzeni korunur. Önceki basılı formlar için okuyucudan uygun eski düzen seçilebilir.</div></details></div></div><div class="mm-optic-info795" style="margin-top:12px"><label>Kitapçık anahtarları<select id="omrBookletMode199" onchange="omrBuilderMode199(this.value)"><option value="multi" ${mode==='multi'?'selected':''}>A/B/C/D gruplarına ayrı anahtar</option><option value="single" ${mode==='single'?'selected':''}>Tek cevap anahtarı (eski testler)</option></select></label><div class="mm-optic-keyhint200">Her kitapçığın anahtarı ayrıdır; belirsiz grup okuma sonunda seçilir.</div><div id="omrGroupBar199" style="margin-top:10px"><div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:9px">${OMR_BOOKLET_GROUPS199.map(g=>`<label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="omrGroupCheck199_${g}" ${window.omrBuilderDraft199.groups.includes(g)?'checked':''} onchange="omrBuilderGroupCheck199('${g}',this.checked)"> ${g} Grubu</label>`).join('')}</div><div id="omrGroupTabs199" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:7px">${OMR_BOOKLET_GROUPS199.map(g=>`<button type="button" class="secondary" data-group="${g}" onclick="omrBuilderTab199('${g}')">${g} Kitapçığı</button>`).join('')}</div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="mm-optic-activehint200" id="omrActiveBooklet199"></span><button type="button" class="secondary" id="omrCopyA199" onclick="omrCopyA199()">A'dan bu gruba kopyala</button></div></div></div><div id="omrSubjects795" class="mm-optic-subjects795">${builderRows795(subs,count)}</div><div class="modal-actions mm-optic-actions200"><button onclick="previewOpticalDraft200('${kind}','${id}')">👁 Formu Önizle</button><button class="secondary" onclick="saveOpticalConfig795('${kind}','${id}',false)">Cevap Anahtarlarını Kaydet</button></div><div class="mm-optic-preview-note200">Önizleme kayıt yapmaz; cevap anahtarı olmadan da açılır.</div></div>`;el('modal').classList.add('open');omrBuilderCountChange795();omrBuilderRefresh199();if(typeof modalUpdateBackButton==='function')modalUpdateBackButton()};
 /* v7.8.202 — Form görünümü için cevap anahtarı şart değil; kaydetmek için şarttır. */
 function collectOpticalBuilder200(requireKeys){
  omrBuilderSync199();
@@ -12796,8 +12796,9 @@ function collectOpticalBuilder200(requireKeys){
    subjects.push({name,questions,key});
   }
  }
- const printLayout324=Number(el('omrPrintLayout324')?.value||8);
- const cfg={version:10,layoutVersion:printLayout324===6?6:printLayout324===7?7:8,formStyle:printLayout324===6?'classic-v4-safe':printLayout324===7?'compact-v5-safe':'compact-v6-safe',orientation:'portrait',choices,numberDigits:OMR_NUMBER_DIGITS795,bookletChoices:['A','B','C','D'],...(d?.mode==='multi'?{bookletGroups:groups}:{}),subjects,updatedAt:new Date().toISOString()};
+ const printLayout324=Number(el('omrPrintLayout324')?.value||9);
+ const cfg={version:10,layoutVersion:printLayout324===9?9:printLayout324===6?6:printLayout324===7?7:8,legacyLayout361:d?.legacyLayout361||8,formStyle:printLayout324===9?'regional-v7':printLayout324===6?'classic-v4-safe':printLayout324===7?'compact-v5-safe':'compact-v6-safe',orientation:'portrait',choices,numberDigits:OMR_NUMBER_DIGITS795,bookletChoices:['A','B','C','D'],...(d?.mode==='multi'?{bookletGroups:groups}:{}),subjects,updatedAt:new Date().toISOString()};
+ if(cfg.layoutVersion===9){try{layoutOptical795(cfg)}catch(e){alert(e.message);return null}}
  if(!opticalConfigValid795(cfg,requireKeys)){alert(requireKeys?'Kitapçık cevap anahtarları eksik.':'Formun ders ve soru bilgilerini kontrol edin.');return null}
  return cfg;
 }
@@ -12862,8 +12863,63 @@ function validateOpticalSafe187(L){
  return true;
 }
 /* mm-compact325 */
+/* V7 regional fiducials. Existing layouts 3–8 stay byte-for-byte unchanged. */
+function omrV7Layout361(cfg){
+ const L=layoutOptical795({...cfg,layoutVersion:8}), n=cfg.subjects.length,choices=cfg.choices||5;
+ L.layoutVersion=9;L.localZones361=[];L.signature361=[{x:1460,y:446,size:24},{x:1530,y:446,size:24},{x:1460,y:516,size:24}];
+ function zone(name,rows,x0,x1,y0,y1,bands=1){
+  const pairs=Array.from({length:bands+1},(_,i)=>[{x:x0,y:y0+(y1-y0)*i/bands,size:24},{x:x1,y:y0+(y1-y0)*i/bands,size:24}]);
+  L.localZones361.push({name,rows,pairs});
+ }
+ L.numberMeta={...L.numberMeta,h:480,rowGap:38,r:15.5};
+ L.number.forEach(col=>col.forEach((b,i)=>{b.y=324+i*38;b.r=15.5}));
+ zone('number',Array.from({length:10},(_,i)=>L.number.map(c=>c[i])),78,640,240,668,2);
+ L.booklet.forEach(b=>b.r=18);
+ zone('booklet',[L.booklet],674,1336,415,518);
+ const outer=105,gap=104,top=755,bottom=2215,bandGap=30,head=86;
+ let best=null;
+ for(const maxRows of [50,35,30,25,20,15]){
+  const parts=cfg.subjects.flatMap((s,si)=>Array.from({length:Math.ceil(s.questions/maxRows)},(_,i)=>({s,si,from:i*maxRows,questions:Math.min(maxRows,s.questions-i*maxRows)})));
+  for(let cols=1;cols<=Math.min(6,parts.length);cols++){
+   const pw=Math.min(choices*56+100,(L.w-outer*2-(cols-1)*gap)/cols);
+   const bands=[];for(let i=0;i<parts.length;i+=cols)bands.push(parts.slice(i,i+cols));
+   const qsum=bands.reduce((a,b)=>a+Math.max(...b.map(s=>s.questions)),0);
+   const pitch=Math.min(50,(bottom-top-bands.length*(head+12)-(bands.length-1)*bandGap)/qsum);
+   const start=choices===5?62:64,step=(pw-start-12)/choices;
+   const r=Math.min(17,pitch*.34,step*.28);
+   if(r<7.5||pitch<22||pw<120)continue;
+   const score=r+pitch*.018+step*.006-parts.length*.025;
+   if(!best||score>best.score)best={cols,pw,bands,pitch,start,step,r,score};
+  }
+ }
+ if(!best)throw Error('V7: Bu soru yoğunluğu tek A4 sayfaya güvenli biçimde sığmıyor. V6 düzenini seçin.');
+ const {pw,bands,pitch,start,step,r}=best;L.subjects=cfg.subjects.map(s=>({...s,rows:[],regional361:true}));L.printSubjects361=[];let y=top;
+ for(const band of bands){
+  const left=(L.w-(band.length*pw+(band.length-1)*gap))/2;
+  band.forEach((part,i)=>{
+   const {s,si,from,questions}=part,x=left+i*(pw+gap),rows=Array.from({length:questions},(_,q)=>{
+    const cy=y+head+pitch*(q+.5);
+    return {q:from+q+1,y:cy,qNumX:x+start-14,bubbles:Array.from({length:choices},(_,j)=>({x:x+start+step*(j+.5),y:cy,r,choice:OMR_CHOICES795[j]}))};
+   });
+   const panelBottom=y+head+pitch*questions+12, panel={name:s.name+(from?' (devam)':''),questions,key:s.key,x,w:pw,headY:y,rowH:pitch,groupX:x,groupW:pw,qNumX:x+start-14,choiceY:y+63,panelBottom,rows,regional361:true};
+   L.printSubjects361.push(panel);L.subjects[si].rows.push(...rows);
+   if(!from)Object.assign(L.subjects[si],{x,w:pw,headY:y,rowH:pitch,groupX:x,groupW:pw,qNumX:x+start-14,choiceY:y+63,panelBottom});
+   zone('subject '+(si+1),rows.map(row=>row.bubbles),x-26,x+pw+26,y+18,panelBottom-14,Math.max(1,Math.ceil(questions/15)));
+  });
+  y+=head+pitch*Math.max(...band.map(p=>p.questions))+12+bandGap;
+ }
+ return L;
+}
+function omrV7Draw361(x,L){
+ for(const m of [...L.signature361,...L.localZones361.flatMap(z=>z.pairs.flat())]){
+   x.fillStyle='#fff';x.fillRect(m.x-18,m.y-18,36,36);
+   x.fillStyle='#000';x.fillRect(m.x-m.size/2,m.y-m.size/2,m.size,m.size);
+ }
+}
+
 function layoutOptical795(cfg){
  const sourceVersion=Number(cfg?.layoutVersion||3);
+ if(sourceVersion===9)return omrV7Layout361(cfg);
  if(sourceVersion<=3)return layoutOpticalLegacy795({...cfg,layoutVersion:3});
  /* V2 artık kullanılmıyor. Eski V2 ayarları uygulama içinde V3 geometrisine yükseltilir. */
  const safe=sourceVersion>=6,compact324=sourceVersion>=7&&(cfg.subjects.length===1||(sourceVersion>=8&&cfg.subjects.length<=4));
@@ -12924,12 +12980,14 @@ function makeOpticalCanvas795(cfg,title,className,commonTrial=false,student=null
    /* V1 eski basılı form görünümü korunur. */
    x.textAlign='left';x.fillStyle='#111';x.font='bold 20px Arial';x.fillText('ÖĞRENCİ NO',128,188);x.font='15px Arial';x.fillStyle='#555';x.fillText('5 hane · kısa numarada soldaki haneleri boş bırakın.',128,214);const numberDigits=L.number.length||OMR_NUMBER_DIGITS795,numberBoxW=Math.max(330,numberDigits*66+90),numRowGap=L.number?.[0]?.[1]?Math.abs(L.number[0][1].y-L.number[0][0].y):18.5;if(L.number?.[0])for(let d=0;d<10;d++){const cy=L.number[0][d].y;x.fillStyle=d%2===0?'#e5eee7':'#fff6e3';x.fillRect(114,cy-numRowGap/2,numberBoxW-4,numRowGap)}L.number.forEach(col=>{x.strokeStyle='#777';x.lineWidth=1.6;x.strokeRect(col[0].x-19,230,38,24);col.forEach(b=>drawBubble795(x,b.x,b.y,b.r,''))});for(let d=0;d<10;d++){x.fillStyle='#333';x.font='bold 13px Arial';x.textAlign='right';x.textBaseline='middle';x.fillText(String(d),132,L.number[0][d].y)}x.textBaseline='alphabetic';x.textAlign='left';x.strokeStyle='#bbb';x.lineWidth=2;x.strokeRect(112,160,numberBoxW,300);const infoX=Math.max(560,numberDigits*66+250);x.fillStyle='#111';x.font='bold 20px Arial';x.fillText('AD SOYAD:',infoX,194);x.strokeStyle='#777';x.beginPath();x.moveTo(infoX+145,200);x.lineTo(L.w-145,200);x.stroke();x.font='bold 18px Arial';x.fillText('SINIF:',infoX,244);x.beginPath();x.moveTo(infoX+85,250);x.lineTo(Math.min(L.w-145,infoX+520),250);x.stroke();
  }
- L.subjects.forEach(s=>{const panelBottom=s.panelBottom??(L.layoutVersion>=6?L.h-245:L.h-100),panelH=panelBottom-s.headY;x.fillStyle='#fffaf0';x.strokeStyle='#8ba99f';x.lineWidth=2;x.fillRect(s.x,s.headY,s.w,panelH);x.strokeRect(s.x,s.headY,s.w,panelH);x.fillStyle='#064e3b';x.fillRect(s.x,s.headY,s.w,58);x.fillStyle='#fff';x.textAlign='center';x.font=`bold ${s.w<280?16:s.w<380?18:21}px Arial`;x.fillText(s.name,s.x+s.w/2,s.headY+37);s.rows.forEach((row,ri)=>{const top=row.y-s.rowH/2;x.fillStyle=ri%2===0?'#e5eee7':'#fff6e3';x.fillRect(s.x+2,top,s.w-4,s.rowH)});if(L.numberStyle!=='classicV3'){x.fillStyle='#17201d';x.font=`bold ${s.w<280?11:13}px Arial`;x.textBaseline='middle';if(s.rows[0])s.rows[0].bubbles.forEach(b=>x.fillText(b.choice,b.x,s.choiceY||636));}else{x.fillStyle='#111';const first326=s.rows[0],choiceSize326=Math.max(16,Math.min(22,Math.floor(s.rowH*.7)));x.font=`900 ${choiceSize326}px Arial`;x.textAlign='center';x.textBaseline='middle';if(first326){const choiceY326=(s.headY+58+first326.y-s.rowH/2)/2;first326.bubbles.forEach(b=>x.fillText(b.choice,b.x,choiceY326));}}s.rows.forEach(row=>{const numberSize326=Math.max(16,Math.min(24,Math.floor(s.rowH*.7),Math.floor((row.qNumX-s.x-4)/1.12)));x.font=`900 ${numberSize326}px Arial`;x.textAlign='right';x.fillStyle='#111';x.fillText(String(row.q),row.qNumX,row.y);row.bubbles.forEach(b=>drawBubble795(x,b.x,b.y,b.r,''))});x.textBaseline='alphabetic'});
- x.textAlign='center';x.fillStyle='#555';x.font='13px Arial';x.fillText(L.layoutVersion>=8?'MualliMate+ · V6 Sık · A4 dikey, %100 boyutta yazdırın.':L.layoutVersion>=7?'MualliMate+ · V5 Sık · A4 dikey, %100 boyutta yazdırın.':L.layoutVersion===6?'MualliMate+ · V4 korumalı kare · A4 dikey, %100 boyutta yazdırın.':`MualliMate+ · Optik form ${L.numberStyle==='classicV3'?'V3 Klasik':'V1 Eski'} · Formun ölçeğini değiştirmeden A4 ${L.orientation==='portrait'?'dikey':'yatay'} yazdırın.`,L.w/2,L.h-46);if(student)fillPersonalOptic320(x,L,student);return{canvas:cv,layout:L}
+ (L.printSubjects361||L.subjects).forEach(s=>{const panelBottom=s.panelBottom??(L.layoutVersion>=6?L.h-245:L.h-100),panelH=panelBottom-s.headY;x.fillStyle='#fffaf0';x.strokeStyle='#8ba99f';x.lineWidth=2;x.fillRect(s.x,s.headY,s.w,panelH);x.strokeRect(s.x,s.headY,s.w,panelH);x.fillStyle='#064e3b';x.fillRect(s.x,s.headY,s.w,58);x.fillStyle='#fff';x.textAlign='center';x.font=`bold ${s.w<280?16:s.w<380?18:21}px Arial`;x.fillText(s.name,s.x+s.w/2,s.headY+37);s.rows.forEach((row,ri)=>{const top=row.y-s.rowH/2;x.fillStyle=ri%2===0?'#e5eee7':'#fff6e3';x.fillRect(s.x+2,top,s.w-4,s.rowH)});if(L.numberStyle!=='classicV3'){x.fillStyle='#17201d';x.font=`bold ${s.w<280?11:13}px Arial`;x.textBaseline='middle';if(s.rows[0])s.rows[0].bubbles.forEach(b=>x.fillText(b.choice,b.x,s.choiceY||636));}else{x.fillStyle='#111';const first326=s.rows[0],choiceSize326=Math.max(16,Math.min(22,Math.floor(s.rowH*.7)));x.font=`900 ${choiceSize326}px Arial`;x.textAlign='center';x.textBaseline='middle';if(first326){const choiceY326=(s.headY+58+first326.y-s.rowH/2)/2;first326.bubbles.forEach(b=>x.fillText(b.choice,b.x,choiceY326));}}s.rows.forEach(row=>{const numberSize326=Math.max(16,Math.min(24,Math.floor(s.rowH*.7),Math.floor((row.qNumX-s.x-4)/1.12)));x.font=`900 ${numberSize326}px Arial`;x.textAlign='right';x.fillStyle='#111';x.fillText(String(row.q),row.qNumX,row.y);row.bubbles.forEach(b=>drawBubble795(x,b.x,b.y,b.r,''))});x.textBaseline='alphabetic'});
+ if(L.layoutVersion===9)omrV7Draw361(x,L);
+ x.textAlign='center';x.fillStyle='#555';x.font='13px Arial';x.fillText(L.layoutVersion===9?'MualliMate+ · V7 Bölgesel · A4 dikey, %100 boyutta yazdırın.':L.layoutVersion>=8?'MualliMate+ · V6 Sık · A4 dikey, %100 boyutta yazdırın.':L.layoutVersion>=7?'MualliMate+ · V5 Sık · A4 dikey, %100 boyutta yazdırın.':L.layoutVersion===6?'MualliMate+ · V4 korumalı kare · A4 dikey, %100 boyutta yazdırın.':`MualliMate+ · Optik form ${L.numberStyle==='classicV3'?'V3 Klasik':'V1 Eski'} · Formun ölçeğini değiştirmeden A4 ${L.orientation==='portrait'?'dikey':'yatay'} yazdırın.`,L.w/2,L.h-46);if(student)fillPersonalOptic320(x,L,student);return{canvas:cv,layout:L}
 }
 
+window.openRegionalOptical361=function(kind,id){document.getElementById('omrPreview795')?.remove();openOpticalBuilder795(kind,id);const field=el('omrPrintLayout324');if(field){field.value='9';field.focus();}};
 window.openCompactOptical324=function(kind,id){document.getElementById('omrPreview795')?.remove();openOpticalBuilder795(kind,id);const field=el('omrPrintLayout324');if(field){field.value='8';field.focus();}};
-window.openOpticalPreview795=function(kind,id,draftConfig){const ctx=kindObj795(kind,id);if(!ctx?.obj)return;const cfg=draftConfig||ctx.obj.opticalConfig;if(!cfg)return openOpticalBuilder795(kind,id);document.getElementById('omrPreview795')?.remove();const made=makeOpticalCanvas795(cfg,ctx.obj.name,ctx.c.name,kind==='trial');window._omrPreview795={kind,id,cfg,canvas:made.canvas,layout:made.layout};const sh=document.createElement('div');sh.id='omrPreview795';sh.className='mm-optic-preview795';sh.innerHTML=`<div class="mm-optic-preview-bar795"><button class="secondary" onclick="document.getElementById('omrPreview795')?.remove()">← Dön</button><b>Optik Form Önizleme · ${Number(cfg.layoutVersion)>=8?'V6 Sık':Number(cfg.layoutVersion)>=7?'V5 Sık':Number(cfg.layoutVersion)>=6?'V4':'Eski düzen'}</b>${!draftConfig&&Number(cfg.layoutVersion)<8&&(Number(cfg.layoutVersion)<7||(cfg.subjects.length>=2&&cfg.subjects.length<=4))?`<button class="secondary" onclick="openCompactOptical324('${kind}','${id}')">Sık form hazırla</button>`:''}<button onclick="omrPreviewPDF795()">📄 PDF</button><button class="secondary" onclick="omrPreviewJPEG795()">🖼️ JPEG</button></div><div class="mm-optic-preview-stage795"></div>`;sh.querySelector('.mm-optic-preview-stage795').appendChild(made.canvas);document.body.appendChild(sh)};
+window.openOpticalPreview795=function(kind,id,draftConfig){const ctx=kindObj795(kind,id);if(!ctx?.obj)return;const cfg=draftConfig||ctx.obj.opticalConfig;if(!cfg)return openOpticalBuilder795(kind,id);document.getElementById('omrPreview795')?.remove();const made=makeOpticalCanvas795(cfg,ctx.obj.name,ctx.c.name,kind==='trial');window._omrPreview795={kind,id,cfg,canvas:made.canvas,layout:made.layout};const sh=document.createElement('div');sh.id='omrPreview795';sh.className='mm-optic-preview795';sh.innerHTML=`<div class="mm-optic-preview-bar795"><button class="secondary" onclick="document.getElementById('omrPreview795')?.remove()">← Dön</button><b>Optik Form Önizleme · ${Number(cfg.layoutVersion)===9?'V7 Bölgesel':Number(cfg.layoutVersion)>=8?'V6 Sık':Number(cfg.layoutVersion)>=7?'V5 Sık':Number(cfg.layoutVersion)>=6?'V4':'Eski düzen'}</b>${!draftConfig&&Number(cfg.layoutVersion)<9?`<button class="secondary" onclick="openRegionalOptical361('${kind}','${id}')">V7 form hazırla</button>`:''}${!draftConfig&&Number(cfg.layoutVersion)<8&&(Number(cfg.layoutVersion)<7||(cfg.subjects.length>=2&&cfg.subjects.length<=4))?`<button class="secondary" onclick="openCompactOptical324('${kind}','${id}')">Sık form hazırla</button>`:''}<button onclick="omrPreviewPDF795()">📄 PDF</button><button class="secondary" onclick="omrPreviewJPEG795()">🖼️ JPEG</button></div><div class="mm-optic-preview-stage795"></div>`;sh.querySelector('.mm-optic-preview-stage795').appendChild(made.canvas);document.body.appendChild(sh)};
 async function saveSingleLandscapePdf795(cv,name){const landscape=cv.width>=cv.height,PW=landscape?841.89:595.28,PH=landscape?595.28:841.89,M=5,usableW=PW-2*M,usableH=PH-2*M,scale=Math.min(usableW/cv.width,usableH/cv.height),dw=cv.width*scale,dh=cv.height*scale,px=(PW-dw)/2,py=(PH-dh)/2,data=bytesFromDataURL(cv.toDataURL('image/jpeg',.99)),stream=`q\n${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${px.toFixed(2)} ${py.toFixed(2)} cm\n/Im0 Do\nQ\n`,sb=asciiBytes(stream),objs={1:asciiBytes('<< /Type /Catalog /Pages 2 0 R >>'),2:asciiBytes('<< /Type /Pages /Count 1 /Kids [5 0 R] >>')};objs[3]=concatBytes([asciiBytes(`<< /Type /XObject /Subtype /Image /Width ${cv.width} /Height ${cv.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${data.length} >>\nstream\n`),data,asciiBytes('\nendstream')]);objs[4]=concatBytes([asciiBytes(`<< /Length ${sb.length} >>\nstream\n`),sb,asciiBytes('endstream')]);objs[5]=asciiBytes(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 3 0 R >> >> /Contents 4 0 R >>`);let parts=[asciiBytes('%PDF-1.4\n%âãÏÓ\n')],offsets=[0],pos=parts[0].length;for(let id=1;id<=5;id++){offsets[id]=pos;const b=concatBytes([asciiBytes(`${id} 0 obj\n`),objs[id],asciiBytes('\nendobj\n')]);parts.push(b);pos+=b.length}const xref=pos;let xs='xref\n0 6\n0000000000 65535 f \n';for(let id=1;id<=5;id++)xs+=String(offsets[id]).padStart(10,'0')+' 00000 n \n';xs+=`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;parts.push(asciiBytes(xs));await saveOutputBlob(new Blob(parts,{type:'application/pdf'}),name,'application/pdf')}window.omrPreviewPDF795=async function(){const q=window._omrPreview795;if(!q)return;const ctx=kindObj795(q.kind,q.id),name=`${q.kind==='trial'?'':safe(ctx?.c?.name||'Sinif')+'_'}${safe(ctx?.obj?.name||'Optik_Form')}_Optik_Form.pdf`;await saveSingleLandscapePdf795(q.canvas,name)};
 window.omrPreviewJPEG795=async function(){const q=window._omrPreview795;if(!q)return;const ctx=kindObj795(q.kind,q.id),name=`${q.kind==='trial'?'':safe(ctx?.c?.name||'Sinif')+'_'}${safe(ctx?.obj?.name||'Optik_Form')}_Optik_Form.jpg`;await downloadCanvasJPEG(q.canvas,name)};
 function currentConfig795(kind,id){const ctx=kindObj795(kind,id);if(!ctx?.obj)return null;let cfg=ctx.obj.opticalConfig;if(!opticalConfigValid795(cfg,true))return null;if(kind==='trial'){const names=(ctx.obj.subjects||[]).map(String),cfgNames=cfg.subjects.map(s=>String(s.name));if(names.join('\u0001')!==cfgNames.join('\u0001'))return null}else{const total=cfg.subjects.reduce((a,s)=>a+Number(s.questions||0),0);if(Number(ctx.obj.questionCount||0)!==total)return null}if(Number(cfg.layoutVersion||3)===4||cfg.formStyle==='wide-v2')cfg={...cfg,version:6,layoutVersion:5,formStyle:'classic-v3',orientation:'portrait',bookletChoices:['A','B','C','D']};return cfg}
@@ -12952,7 +13010,7 @@ function omrRenderSelectedFiles795(source){
  const names=a.slice(0,3).map(f=>esc(f.name||'Fotoğraf')).join(' · ')+(a.length>3?` · +${a.length-3}`:'');
  box.innerHTML=`<b>${a.length} görsel hazır.</b><div class="mm-optic-file-list795">${names}</div><button type="button" class="secondary" style="margin-top:7px;padding:7px 10px;min-height:0" onclick="omrClearSelectedFiles795()">Seçimi Temizle</button>`;
 }
-window.startOpticalScan795=function(kind,id){const ctx=kindObj795(kind,id);if(!ctx||!ctx.obj)return;const cfg=currentConfig795(kind,id);if(!cfg){if(confirm('Bu kayıt için geçerli optik form ve cevap anahtarı yok. Şimdi oluşturalım mı?'))openOpticalBuilder795(kind,id);return}if(typeof modalPushCurrent==='function')modalPushCurrent();window._omrPendingFiles795=[];const defaultLayout=(cfg.formStyle==='legacy-v1'||Number(cfg.layoutVersion||5)<=3)?3:(Number(cfg.layoutVersion)>=8?8:Number(cfg.layoutVersion)>=7?7:Number(cfg.layoutVersion)>=6?6:5);el('modalTitle').textContent='Optik Oku';el('modalSubtitle').textContent=`${ctx.c.name} · ${ctx.obj.name}`;el('modalBody').innerHTML=`<div class="mm-optic-info795"><b>🖼️ Optik Görsel Okuma</b><br>Formun dört köşe karesinin tamamı görüntüde görünsün. Eğik çekimler perspektif olarak düzeltilir. Yeni <b>V6 Sık (1–4 ders)</b>, önceki <b>V5 Sık</b> ve <b>V4 geniş</b> formlar aynı OMR motoruyla okunur. Formun altındaki V6 / V5 / V4 yazısına uygun düzeni seçin. Önceden bastığınız V3 formu için alttan V3 düzenini seçin; yanlış düzen sonuçları bozabilir. Her soru satırı kendi içindeki balonlarla, öğrenci numarasındaki her sütun da kendi rakam balonlarıyla karşılaştırılır; çok dersli formlarda her ders bloğu ayrı hizalanır. Daha önce bastığınız <b>V1 eski form</b> da okunabilir.</div><div class="mm-optic-grid795" style="margin-top:10px"><label class="full">Okunacak Form Düzeni<select id="omrScanLayout795"><option value="8" ${defaultLayout===8?'selected':''}>V6 · Sık seçenekli form (1–4 ders)</option><option value="7" ${defaultLayout===7?'selected':''}>V5 · Önceki tek ders sık form</option><option value="6" ${defaultLayout===6?'selected':''}>V4 · Önceki geniş form</option><option value="5" ${defaultLayout===5?'selected':''}>V3 · Önceki dikey basılı form</option><option value="3" ${defaultLayout===3?'selected':''}>V1 · Eski basılı form</option></select></label></div><div class="mm-optic-pickers795"><label class="mm-optic-pick795">🖼️ Optik Görseli Seç<input id="omrPicker795" type="file" accept="image/*" multiple hidden onchange="omrAddSelectedFiles795(event,'picker')"></label></div><div id="omrSelected795" class="mm-optic-selected795"><b>Henüz görsel seçilmedi.</b><div class="mm-optic-file-list795">Fotoğraf Arşivi, Fotoğraf Çek veya Dosyalar seçeneklerinden optik görselleri ekleyebilirsiniz.</div></div><div class="modal-actions"><button onclick="processOpticalFiles795(window._omrPendingFiles795,'${kind}','${id}')">Optikleri Analiz Et</button><button class="secondary" onclick="openOpticalPreview795('${kind}','${id}')">Formu Gör</button></div><div class="tiny" style="margin-top:8px">İşlem tamamen cihazda yapılır; görseller dışarı gönderilmez.</div>`;el('modal').classList.add('open');if(typeof modalUpdateBackButton==='function')modalUpdateBackButton()};
+window.startOpticalScan795=function(kind,id){const ctx=kindObj795(kind,id);if(!ctx||!ctx.obj)return;const cfg=currentConfig795(kind,id);if(!cfg){if(confirm('Bu kayıt için geçerli optik form ve cevap anahtarı yok. Şimdi oluşturalım mı?'))openOpticalBuilder795(kind,id);return}if(typeof modalPushCurrent==='function')modalPushCurrent();window._omrPendingFiles795=[];const defaultLayout=(cfg.formStyle==='legacy-v1'||Number(cfg.layoutVersion||5)<=3)?3:(Number(cfg.layoutVersion)>=8?8:Number(cfg.layoutVersion)>=7?7:Number(cfg.layoutVersion)>=6?6:5);el('modalTitle').textContent='Optik Oku';el('modalSubtitle').textContent=`${ctx.c.name} · ${ctx.obj.name}`;el('modalBody').innerHTML=`<div class="mm-optic-info795"><b>🖼️ Optik Görsel Okuma</b><br>Formun dört köşe karesinin tamamı görüntüde görünsün. Eğik çekimler perspektif olarak düzeltilir. Yeni <b>V7 bölgesel</b> formun küçük kareleri otomatik tanınır; kayıtlı V4–V6 düzeni de okunabilir. V3/V1 için ilgili seçeneği kullanın. <b>V6 Sık</b>, <b>V5 Sık</b> ve <b>V4 geniş</b> seçenekleri korunur. Formun altındaki V6 / V5 / V4 yazısına uygun düzeni seçin. Önceden bastığınız V3 formu için alttan V3 düzenini seçin; yanlış düzen sonuçları bozabilir. Her soru satırı kendi içindeki balonlarla, öğrenci numarasındaki her sütun da kendi rakam balonlarıyla karşılaştırılır; çok dersli formlarda her ders bloğu ayrı hizalanır. Daha önce bastığınız <b>V1 eski form</b> da okunabilir.</div><div class="mm-optic-grid795" style="margin-top:10px"><label class="full">Okunacak Form Düzeni<select id="omrScanLayout795"><option value="0" ${defaultLayout>=8?'selected':''}>Otomatik · V7 / kayıtlı V4–V6</option><option value="9">V7 · Bölgesel kareli form</option><option value="8">V6 · Sık seçenekli form (1–4 ders)</option><option value="7" ${defaultLayout===7?'selected':''}>V5 · Önceki tek ders sık form</option><option value="6" ${defaultLayout===6?'selected':''}>V4 · Önceki geniş form</option><option value="5" ${defaultLayout===5?'selected':''}>V3 · Önceki dikey basılı form</option><option value="3" ${defaultLayout===3?'selected':''}>V1 · Eski basılı form</option></select></label></div><div class="mm-optic-pickers795"><label class="mm-optic-pick795">🖼️ Optik Görseli Seç<input id="omrPicker795" type="file" accept="image/*" multiple hidden onchange="omrAddSelectedFiles795(event,'picker')"></label></div><div id="omrSelected795" class="mm-optic-selected795"><b>Henüz görsel seçilmedi.</b><div class="mm-optic-file-list795">Fotoğraf Arşivi, Fotoğraf Çek veya Dosyalar seçeneklerinden optik görselleri ekleyebilirsiniz.</div></div><div class="modal-actions"><button onclick="processOpticalFiles795(window._omrPendingFiles795,'${kind}','${id}')">Optikleri Analiz Et</button><button class="secondary" onclick="openOpticalPreview795('${kind}','${id}')">Formu Gör</button></div><div class="tiny" style="margin-top:8px">İşlem tamamen cihazda yapılır; görseller dışarı gönderilmez.</div>`;el('modal').classList.add('open');if(typeof modalUpdateBackButton==='function')modalUpdateBackButton()};
 
 
 /* v7.8.202 — Optik motor çekirdek yardımcıları geri yüklendi.
@@ -13294,6 +13352,88 @@ function omrApplyRecoveredGrid357(L,recovery){
     }
     zone.shift360={maxX,maxY,meanX:sumX/Math.max(1,count),meanY:sumY/Math.max(1,count),shifted,count};
   }
+}
+
+/* Local signs are searched in sheet coordinates after the four main
+ corners are recovered. Require dark square interior AND light halo on all sides. */
+function omrV7FindSquare361(img,w,h,H,m){
+ const sample=(x,y)=>{const p=mapP795(H,{x,y});return v4182SampleGray(img,w,h,p.x,p.y)};
+ const k=m.size,limit=22;
+ function evaluate(dx,dy){
+  const x=m.x+dx,y=m.y+dy,inside=[],sides=[[],[],[],[]];
+  for(const a of [-.38,-.19,0,.19,.38])for(const b of [-.38,-.19,0,.19,.38])inside.push(sample(x+a*k,y+b*k));
+  for(const a of [-.36,-.18,0,.18,.36]){
+   sides[0].push(sample(x+a*k,y-.68*k));sides[1].push(sample(x+a*k,y+.68*k));
+   sides[2].push(sample(x-.68*k,y+a*k));sides[3].push(sample(x+.68*k,y+a*k));
+  }
+  const avg=a=>a.reduce((v,n)=>v+n,0)/a.length,mid=avg(inside),contrast=Math.min(...sides.map(a=>avg(a)-mid));
+  const high=inside.filter(v=>v>mid+28).length;
+  return {dx,dy,score:contrast-high*2-.035*Math.hypot(dx,dy),contrast,mid,high};
+ }
+ let best=evaluate(0,0);
+ for(let dx=-limit;dx<=limit;dx+=2)for(let dy=-limit;dy<=limit;dy+=2){const v=evaluate(dx,dy);if(v.score>best.score)best=v}
+ const seed=best;for(let dx=seed.dx-1;dx<=seed.dx+1;dx++)for(let dy=seed.dy-1;dy<=seed.dy+1;dy++){
+  if(Math.abs(dx)>limit||Math.abs(dy)>limit)continue;const v=evaluate(dx,dy);if(v.score>best.score)best=v;
+ }
+ return best.contrast>=27&&best.high<=4&&best.score>=23?best:null;
+}
+function omrV7Signature361(img,w,h,L,raw){
+ const rots=h>=w?[{rotation:'0°',p:[0,1,2,3]},{rotation:'180°',p:[3,2,1,0]}]:[{rotation:'90°',p:[1,3,0,2]},{rotation:'270°',p:[2,0,3,1]}];
+ const candidates=[];
+ for(const rot of rots){
+  const marks=rot.p.map(i=>raw[i]),H=homography795(L.markers,marks);
+  const found=L.signature361.map(m=>omrV7FindSquare361(img,w,h,H,m));
+  const count=found.filter(Boolean).length;
+  const spread=count===3?Math.max(...found.flatMap(a=>found.map(b=>Math.hypot(a.dx-b.dx,a.dy-b.dy)))):Infinity;
+  candidates.push({H,marks,rotation:rot.rotation,count,valid:count===3&&spread<=13});
+ }
+ const valid=candidates.filter(c=>c.valid);
+ return {match:valid.length===1?valid[0]:null,partial:candidates.some(c=>c.count>=1)};
+}
+function omrV7ZoneLabel361(L,name){return name==='number'?'Öğrenci no':name==='booklet'?'Kitapçık':L.subjects[Number(name.split(' ')[1])-1]?.name||name}
+function omrV7Register361(img,w,h,L,raw,signature){
+ const reg=signature?.match;if(!reg||Number(raw.markerSimilarity)<.72)throw Error('V7: form kimliği veya dört köşe karesi doğrulanamadı.');
+ const {H}=reg,corrections=[];
+ for(const z of L.localZones361){
+  const found=z.pairs.map(pair=>pair.map(m=>{const p=omrV7FindSquare361(img,w,h,H,m);return p?{...m,...p}:null}));
+  if(found.some(pair=>pair.some(m=>!m)))throw Error('V7: '+omrV7ZoneLabel361(L,z.name)+' bölgesinin hizalama kareleri eksik veya net değil.');
+  // Verify side-to-side and adjacent band displacement before interpolation.
+  for(let i=0;i<found.length;i++){
+   const [a,b]=found[i];
+   if(Math.hypot(a.dx-b.dx,a.dy-b.dy)>Math.min(28,(b.x-a.x)*.12))throw Error('V7: '+omrV7ZoneLabel361(L,z.name)+' kare geometrisi tutarsız.');
+   if(i)for(let j=0;j<2;j++){const prev=found[i-1][j],cur=found[i][j];if(Math.hypot(prev.dx-cur.dx,prev.dy-cur.dy)>Math.min(28,(cur.y-prev.y)*.16))throw Error('V7: '+omrV7ZoneLabel361(L,z.name)+' bölgesel kayma tutarsız.');}
+  }
+  const offset=(y,x)=>{
+   let i=0;while(i<found.length-2&&y>found[i+1][0].y)i++;
+   const a=found[i],b=found[i+1],t=clamp795((y-a[0].y)/(b[0].y-a[0].y),0,1),
+      u=clamp795((x-a[0].x)/(a[1].x-a[0].x),0,1);
+   const blend=k=>(1-t)*((1-u)*a[0][k]+u*a[1][k])+t*((1-u)*b[0][k]+u*b[1][k]);
+   return {dx:blend('dx'),dy:blend('dy')};
+  };
+  // Independent physical circle check: reject a wrong layout or wrong
+  // number of questions even when the fiducials themselves are readable.
+  const rows=z.rows,ids=[0,Math.floor((rows.length-1)/2),rows.length-1].filter((v,i,a)=>a.indexOf(v)===i),
+  pts=ids.flatMap(i=>rows[i]),scores=pts.map(b=>{const p=offset(b.y,b.x);return omrOutlineScore169(img,w,h,H,{...b,x:b.x+p.dx,y:b.y+p.dy})});
+  const score=scores.reduce((a,b)=>a+b,0)/Math.max(1,scores.length);
+  if(score<.025||scores.filter(v=>v>.012).length<Math.ceil(scores.length*.35))throw Error('V7: '+omrV7ZoneLabel361(L,z.name)+' kareleri bulundu fakat balonlar doğrulanamadı. Form düzenini kontrol edin.');
+  corrections.push({name:z.name,rows,offset,score,anchors:found.map(p=>({y:p[0].y,dx:(p[0].dx+p[1].dx)/2,dy:(p[0].dy+p[1].dy)/2})),markerCount:found.length*2});
+ }
+ const score=corrections.reduce((a,b)=>a+b.score,0)/corrections.length;
+ return {...reg,alignScore:score,initialAlignment360:omrLayoutAlignmentScore169(img,w,h,H,L),markerSimilarity:raw.markerSimilarity,headerMethod:'v7-fiducial-signature',cornerStrategy:'V7: bölgesel referans kareleri',layoutRecovery:{method:'v7 fiducials',score,corrections}};
+}
+/* V7 only: rescue a clear solitary centre fill after the older pipeline
+ flags it, never override a second/edge/cross suspicion or a double. */
+function omrV7Single361(metrics,cal,ch,edge){
+ if(!cal?.reliable||ch?.type!=='review'||(ch.indices||[]).length>1||/ikinci|çift|çarpı|tek taraflı/i.test(ch.reason||''))return ch;
+ const rank=metrics.map((m,i)=>({m,i,g:Number(m.grayDiff)||0})).sort((a,b)=>b.g-a.g),a=rank[0],b=rank[1];
+ if(!a||!b||ch.index!==a.i||(edge||[]).some(e=>e.index!==a.i))return ch;
+ const m=a.m,blank=Number(cal.blankMedian)||0,mark=Number(cal.markThreshold)||0;
+ if(a.g>=Math.max(mark+1,blank+17)&&a.g-b.g>=Math.max(12,Number(cal.rowGap)||0)&&
+    m.coreFrac>=Math.max(.38,(cal.blankCoreMedian||0)+.19)&&m.innerFrac>=Math.max(.36,(cal.blankInnerMedian||0)+.16)&&
+    m.qmin>=Math.max(.13,(cal.blankQuadMedian||0)+.09)&&rank.slice(1).every(v=>v.g<Math.max(mark-2,blank+12)&&v.m.coreFrac<.20&&v.m.innerFrac<.24)){
+  return {...ch,type:'answer',index:a.i,indices:[a.i],reason:'V7 · tek merkez dolgusu, boş seçeneklerden açıkça ayrıldı'};
+ }
+ return ch;
 }
 
 function bestFormTransformSafe188(img,w,h,L,raw){
@@ -14722,9 +14862,21 @@ function v4182Bubble(can,b,shift){
     }else if(q>=1.15&&q<=1.65)ringGray.push(gray[idx])
   }
   if(!innerN||ringGray.length<6)return{score:0,grayDiff:-99,confidence:0,filled:false};
+  const localBg=v4182Median(ringGray);
+  // Bigger V7 fills have wide uniform dark cores; adaptive binary can
+  // erase their centres. Measure raw contrast against the local paper.
+  if(can.regional361){
+    const mad=v4182Median(ringGray.map(g=>Math.abs(g-localBg))), threshold=Math.max(18,Math.min(32,3*mad+9));
+    innerDark=0;coreDark=0;quad.fill(0);
+    for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+      const nx=(x-cx)/r,ny=(y-cy)/r,q=Math.hypot(nx,ny);
+      if(q>.55||localBg-gray[y*w+x]<threshold)continue;
+      innerDark++;if(q<=.30)coreDark++;quad[(nx>=0?1:0)+(ny>=0?2:0)]++;
+    }
+  }
   const innerFrac=innerDark/innerN,coreFrac=coreN?coreDark/coreN:0,
         qmin=Math.min(...quad.map((v,i)=>quadN[i]?v/quadN[i]:0)),
-        bg=v4182Median(ringGray),mean=innerGray.reduce((s,v)=>s+v,0)/innerGray.length,
+        bg=localBg,mean=innerGray.reduce((s,v)=>s+v,0)/innerGray.length,
         grayDiff=bg-mean,
         score=clamp795(.50*innerFrac+.30*coreFrac+.20*qmin,0,1),
         filled=(score>=.20&&grayDiff>=40)||(score>=.45&&grayDiff>=22),
@@ -15415,20 +15567,22 @@ function v4182ReadSubject(can,s,cal){
           const diffuseBlank=v4190DiffuseNoiseBlank(metrics,localCal,v49);
           const v410=v4203PartialDecision(metrics,localCal,diffuseBlank||v49,edgeCandidates[qi]);
           const v411=v4204CrossSecondDecision(metrics,localCal,v410);
-          return{metrics,ch:omrVerifySingleMark339(metrics,localCal,v411),edge:edgeCandidates[qi]};
+          const verified=omrVerifySingleMark339(metrics,localCal,v411);
+          return{metrics,ch:s.regional361?omrV7Single361(metrics,localCal,verified,edgeCandidates[qi]):verified,edge:edgeCandidates[qi]};
         });
   return{shift,rows}
 }
 async function scanOneV4182(file,cfg,c){
   const im=await loadImageFile795(file),
-        fit=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight)),
+        fit=Math.min(1,(Number(cfg.layoutVersion)===9&&!cfg.autoLayout361?1800:1400)/Math.max(im.naturalWidth,im.naturalHeight)),
         cv=document.createElement('canvas');
   cv.width=Math.max(500,Math.round(im.naturalWidth*fit));
   cv.height=Math.max(350,Math.round(im.naturalHeight*fit));
   const x=cv.getContext('2d',{willReadFrequently:true});
   x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);
-  const lighting=opticalLightingStats795(cv),rawImg=x.getImageData(0,0,cv.width,cv.height),
-        L=layoutOptical795(cfg);
+  const lighting=opticalLightingStats795(cv),rawImg=x.getImageData(0,0,cv.width,cv.height);
+  let L=cfg.autoLayout361?layoutOptical795({...cfg,layoutVersion:8}):layoutOptical795(cfg);
+  if(cfg.autoLayout361)L.signature361=[{x:1460,y:446,size:24},{x:1530,y:446,size:24},{x:1460,y:516,size:24}];
   let markerImg=rawImg,rawMarks;
   const protectedV4=Number(L.layoutVersion)>=6;
   try{rawMarks=protectedV4?markerPointsSafe188(rawImg,cv.width,cv.height):markerPoints795(rawImg,cv.width,cv.height)}
@@ -15439,7 +15593,15 @@ async function scanOneV4182(file,cfg,c){
     markerImg=norm
   }
   let reg;
-  try{reg=protectedV4?bestFormTransformSafe188(markerImg,cv.width,cv.height,L,rawMarks):bestFormTransform171(markerImg,cv.width,cv.height,L,rawMarks)}
+  if(Number(cfg.layoutVersion)===9){
+   const signature=omrV7Signature361(markerImg,cv.width,cv.height,L,rawMarks);
+   if(signature.match){if(L.layoutVersion!==9)L=layoutOptical795(cfg);reg=omrV7Register361(markerImg,cv.width,cv.height,L,rawMarks,signature);}
+   else if(cfg.autoLayout361&&!signature.partial){
+    const legacy=[6,7,8].includes(Number(cfg.legacyLayout361))?Number(cfg.legacyLayout361):8;
+    L=layoutOptical795({...cfg,layoutVersion:legacy});
+   }else throw Error('V7: formun kimlik kareleri doğrulanamadı. Eski optikse uygun V6/V5/V4 düzenini seçin.');
+  }
+  try{if(!reg)reg=protectedV4?bestFormTransformSafe188(markerImg,cv.width,cv.height,L,rawMarks):bestFormTransform171(markerImg,cv.width,cv.height,L,rawMarks)}
   catch(error){
     if(!protectedV4||markerImg!==rawImg||!(/V4\.12 hizalama|V4 başlık yönü/.test(String(error?.message||error))))throw error;
     // Registration can retry with locally normalized contrast, but the
@@ -15450,10 +15612,10 @@ async function scanOneV4182(file,cfg,c){
     catch(second){throw second}
   }
   const marks=reg.marks,
-        warp=v4182WarpGray(rawImg,cv.width,cv.height,L,marks,.60),
+        warp=v4182WarpGray(rawImg,cv.width,cv.height,L,marks,L.layoutVersion===9?.72:.60),
         bin=v4182AdaptiveBinary(warp.gray,warp.w,warp.h),
-        cleaned=v4182RemoveLongLines(bin,warp.w,warp.h,26),
-        can={...warp,clean:cleaned.clean};
+        cleaned=v4182RemoveLongLines(bin,warp.w,warp.h,L.layoutVersion===9?Math.max(36,Math.ceil(2.2*Math.max(...L.subjects.flatMap(s=>s.rows.flatMap(r=>r.bubbles.map(b=>b.r))))*warp.scale)):26),
+        can={...warp,clean:cleaned.clean,regional361:L.layoutVersion===9};
 
   omrApplyRecoveredGrid357(L,reg.layoutRecovery);
   const paperCal=v4185PaperCalibration(can,L),
@@ -15564,7 +15726,7 @@ async function scanOneV4182(file,cfg,c){
             edgeAdjusted:Number(rawMarks.edgeAdjusted||0),searchSpan:Number(rawMarks.searchSpan||.24),
             rotation:reg.rotation,alignment:Number(reg.alignScore.toFixed(4)),
             headerDark:Number(reg.headerDark||0),markerSimilarity:Number(reg.markerSimilarity||0),geometryValidated:!!protectedV4,
-            gridRecovered357:!!reg.layoutRecovery,initialAlignment360:Number.isFinite(reg.initialAlignment360)?Number(reg.initialAlignment360.toFixed(4)):null,templateWidth360:L.w,gridZones357:reg.layoutRecovery?.corrections?.map(z=>({zone:z.name,label:z.name.startsWith('subject ')?(L.subjects[Number(z.name.split(' ')[1])-1]?.name||z.name):z.name==='number'?'Öğrenci numarası':'Kitapçık',score:z.score,anchors:z.anchors,shift360:z.shift360,shear:z.shear||null}))||[],headerMethod:reg.headerMethod||'',headerContrast:Number(reg.headerContrast||0),
+            formLayout361:L.layoutVersion,regional361:L.layoutVersion===9,gridRecovered357:!!reg.layoutRecovery,initialAlignment360:Number.isFinite(reg.initialAlignment360)?Number(reg.initialAlignment360.toFixed(4)):null,templateWidth360:L.w,gridZones357:reg.layoutRecovery?.corrections?.map(z=>({zone:z.name,label:z.name.startsWith('subject ')?(L.subjects[Number(z.name.split(' ')[1])-1]?.name||z.name):z.name==='number'?'Öğrenci numarası':'Kitapçık',score:z.score,markerCount:z.markerCount||0,anchors:z.anchors,shift360:z.shift360,shear:z.shear||null}))||[],headerMethod:reg.headerMethod||'',headerContrast:Number(reg.headerContrast||0),
             orientationGridMargin:Number(reg.orientationGridMargin||0),orientationGridRatio:Number(reg.orientationGridRatio||0),
             contentDx:Number(reg.dx||0),contentDy:Number(reg.dy||0),
             cornerIndex:Number.isFinite(reg.cornerIndex)?reg.cornerIndex:-1,cornerStrategy:reg.cornerStrategy||'',
@@ -15741,7 +15903,7 @@ window.omrReeditNumber205=function(i){
  r.numberVerified205=false;r.numberSource205='bekliyor';r.studentId='';r.studentName='';r.ok=false;
  renderOpticalBatch795();
 };
-window.processOpticalFiles795=async function(files,kind,id){const arr=[...(files||[])];if(!arr.length)return alert('En az bir optik form görseli seçin.');const ctx=kindObj795(kind,id),baseCfg=currentConfig795(kind,id);if(!ctx||!baseCfg)return alert('Optik yapı bulunamadı.');const scanLayout=Number(document.getElementById('omrScanLayout795')?.value||(Number(baseCfg.layoutVersion)>=8?8:Number(baseCfg.layoutVersion)>=7?7:Number(baseCfg.layoutVersion)>=6?6:5)),cfg={...baseCfg,layoutVersion:scanLayout===3?3:scanLayout===8?8:scanLayout===7?7:scanLayout===6?6:5,formStyle:scanLayout===3?'legacy-v1':scanLayout===8?'compact-v6-safe':scanLayout===7?'compact-v5-safe':scanLayout===6?'classic-v4-safe':'classic-v3',orientation:scanLayout===3?baseCfg.orientation:'portrait',bookletChoices:['A','B','C','D']};if(window._omrBatch795)cleanupOpticalImages795(window._omrBatch795);el('modalTitle').textContent='Optikler Analiz Ediliyor';el('modalSubtitle').textContent=`${arr.length} görsel · cihaz içinde`;el('modalBody').innerHTML='<div class="mm-optic-progress795" id="omrProgress795">Hazırlanıyor…</div>';const rows=[];for(let i=0;i<arr.length;i++){const p=el('omrProgress795');if(p)p.textContent=`${i+1} / ${arr.length} · ${arr[i].name||'Görsel'} analiz ediliyor…`;try{
+window.processOpticalFiles795=async function(files,kind,id){const arr=[...(files||[])];if(!arr.length)return alert('En az bir optik form görseli seçin.');const ctx=kindObj795(kind,id),baseCfg=currentConfig795(kind,id);if(!ctx||!baseCfg)return alert('Optik yapı bulunamadı.');const scanLayout=Number(document.getElementById('omrScanLayout795')?.value??(Number(baseCfg.layoutVersion)>=8?0:Number(baseCfg.layoutVersion)>=7?7:Number(baseCfg.layoutVersion)>=6?6:5)),cfg={...baseCfg,autoLayout361:scanLayout===0,legacyLayout361:Number(baseCfg.layoutVersion)===9?(baseCfg.legacyLayout361||8):Number(baseCfg.layoutVersion)||8,layoutVersion:scanLayout===0?9:scanLayout===9?9:scanLayout===3?3:scanLayout===8?8:scanLayout===7?7:scanLayout===6?6:5,formStyle:scanLayout===0||scanLayout===9?'regional-v7':scanLayout===3?'legacy-v1':scanLayout===8?'compact-v6-safe':scanLayout===7?'compact-v5-safe':scanLayout===6?'classic-v4-safe':'classic-v3',orientation:scanLayout===3?baseCfg.orientation:'portrait',bookletChoices:['A','B','C','D']};if(window._omrBatch795)cleanupOpticalImages795(window._omrBatch795);el('modalTitle').textContent='Optikler Analiz Ediliyor';el('modalSubtitle').textContent=`${arr.length} görsel · cihaz içinde`;el('modalBody').innerHTML='<div class="mm-optic-progress795" id="omrProgress795">Hazırlanıyor…</div>';const rows=[];for(let i=0;i<arr.length;i++){const p=el('omrProgress795');if(p)p.textContent=`${i+1} / ${arr.length} · ${arr[i].name||'Görsel'} analiz ediliyor…`;try{
  const scanCfg=omrGrouped199(cfg)?{...cfg,subjects:cfg.subjects.map(s=>({...s,key:''}))}:cfg;
  const r=omrInitNumberReview205(await scanOne795(arr[i],scanCfg,scanClass319(kind,id)));
  if(omrGrouped199(cfg)){
@@ -15759,7 +15921,7 @@ function resultSummary795(r){
  }).join(' | ');
 }
 function cleanupOpticalImages795(q){try{closeOpticalImage795(true)}catch(e){}for(const r of(q?.rows||[])){if(r?._previewUrl){try{URL.revokeObjectURL(r._previewUrl)}catch(e){}r._previewUrl=null}if(r){r._file=null;r._v45Preview=null;r._omrMetrics196=null}}}
-/* v7.8.360 — A verified, automatically aligned result is selectable just
+/* v7.8.361 — A verified, automatically aligned result is selectable just
    like a directly read result. Keep every existing validation gate. */
 function omrCanAutoSelect360(r,cfg){
  return !!r&&!r.error&&!!r.studentId&&omrNumberReady205(r)&&!unresolvedReview795(r)&&!r.gridWarning&&(!omrGrouped199(cfg)||omrActiveKey199(r,cfg));
@@ -15774,9 +15936,9 @@ function omrAlignmentDetails360(r,expanded=false){
  const fmt=n=>Number(n||0).toFixed(1).replace('.',','),
        mm=n=>fmt(Number(n||0)*210/Math.max(1,Number(m.templateWidth360)||1754)),
        labels=[...new Set([...corrections.map(z=>z.label||z.zone),...micro.map(z=>z.label)])],
-       title=labels.length?'Otomatik hizalandı: '+labels.join(', '):relative?'Başlık yönü kontrastla doğrulandı':'Optik hizalaması doğrulandı',
+       title=m.regional361?'V7 · Bölgesel kareler doğrulandı':labels.length?'Otomatik hizalandı: '+labels.join(', '):relative?'Başlık yönü kontrastla doğrulandı':'Optik hizalaması doğrulandı',
        rows=zones.map(z=>{const v=z.shift360;if(!v)return '';
-         return '<div style="margin-top:4px"><b>'+esc(z.label||z.zone)+':</b> '+(Math.hypot(v.maxX,v.maxY)>=1?
+         return '<div style="margin-top:4px"><b>'+esc(z.label||z.zone)+':</b> '+(z.markerCount?z.markerCount+' kare doğrulandı · ':'')+(Math.hypot(v.maxX,v.maxY)>=1?
          'en fazla X '+mm(v.maxX)+' mm · Y '+mm(v.maxY)+' mm; '+v.shifted+'/'+v.count+' balonun merkezi düzeltildi.':'konumu doğrulandı; belirgin kayma yok.')+'</div>'}).join(''),
        microRows=micro.map(z=>'<div style="margin-top:4px"><b>'+esc(z.label)+':</b> son ince ayar X '+mm(Math.abs(z.dx))+' mm · Y '+mm(Math.abs(z.dy))+' mm.</div>').join(''),
        body=(relative?'<div>Başlık: sabit koyuluk yerine yerel kontrastla form yönü doğrulandı. Bu, tek başına çember kayması değildir.</div>':'')+
@@ -15786,7 +15948,7 @@ function omrAlignmentDetails360(r,expanded=false){
   '<details class="tiny" style="margin:7px 0;color:#315f58;line-height:1.5"><summary style="cursor:pointer">✓ '+esc(title)+' · Ayrıntılar</summary><div style="margin-top:5px">'+body+'</div></details>';
 }
 
-window.renderOpticalBatch795=function(){const q=window._omrBatch795;if(!q)return;routeBatch319(q);const ctx=kindObj795(q.kind,q.id),cfg=currentConfig795(q.kind,q.id),grouped=omrGrouped199(cfg);el('modalTitle').textContent='Optik Okuma Sonuçları';el('modalSubtitle').textContent=scopeLabel319(q,ctx);el('modalBody').innerHTML=`<div class="mm-optic-info795">Sonuçları kontrol edin. <b>Yalnız iki net/koyu işaret otomatik yanlış sayılır.</b> Tek bir balon diğerlerinden belirgin biçimde ayrılıyorsa silik olsa da otomatik okunur. Silik işaret içeren çift işaretler ile gerçekten belirsiz tek işaretler kararınızı bekler; <b>Optiği Göster</b> ile görseli açıp Doğru / Yanlış / Boş kararını siz verirsiniz. Görseller yalnız bu kontrol sırasında geçici tutulur ve sonuç aktarımından sonra saklanmaz.</div>${q.rows.map((r,i)=>{if(r.error)return`<div class="mm-optic-scan-card795"><div class="mm-optic-bad795">✕ ${esc(r.error)}</div><div class="mm-optic-file795">${esc(r.fileName)}</div><div class="mm-optic-card-actions795"><button class="secondary" onclick="openOpticalImage795(${i})">🖼️ Optiği Göster</button></div></div>`;const pending=unresolvedReview795(r),numPending=!omrNumberReady205(r),issues=(r.reviewItems?.length||0)+(r.numberAmbiguous?.length||0),cls=r.studentId&&!pending&&!numPending?'mm-optic-good795':'mm-optic-warn795',canApply=omrCanAutoSelect360(r,cfg),checked=canApply?'checked':'';let stateText=numPending?'⚠ Öğrenci numarası doğrulanmalı':grouped&&!omrActiveKey199(r,cfg)?'⚠ Kitapçık grubu seçilmeli':pending?`⚠ ${pending} karar bekliyor`:issues?`⚠ ${issues} işaret uyarısı`:'✓ Net okuma';return`<div class="mm-optic-scan-card795"><div class="mm-optic-scan-head795"><label style="display:flex;align-items:center;gap:7px"><input type="checkbox" data-omr-apply="${i}" ${checked} ${canApply?'':'disabled'}> <span class="${cls}">${r.studentId?'✓ Öğrenci eşleşti':'⚠ Öğrenci seçin'}</span></label><span class="${pending?'mm-optic-pending795':''}">${stateText}</span></div>${r.routeWarning319?`<p class="mm-optic-warn795" role="status">${esc(r.routeWarning319)}</p>`:''}${omrAlignmentDetails360(r)}<label style="display:block;margin-top:8px">${q.kind==='trial'?'Sınıf / Öğrenci':'Öğrenci'}<select data-omr-student="${i}" onchange="omrAssignStudent795(${i},this.value)"><option value="">Seçin</option>${options319(q,r,ctx)}</select></label>${grouped?`<label style="display:block;margin-top:9px">Kitapçık grubu<select data-omr-booklet="${i}" onchange="omrSetBooklet199(${i},this.value)"><option value="" ${!r.selectedBooklet199?'selected':''}>Kitapçık seçin (zorunlu)</option>${omrGroups199(cfg).map(g=>`<option value="${g}" ${r.selectedBooklet199===g?'selected':''}>${g} Kitapçığı</option>`).join('')}</select></label><div class="tiny" style="margin-top:3px;color:${omrActiveKey199(r,cfg)?'#315f58':'#a14f08'}">${omrActiveKey199(r,cfg)?`✓ ${r.selectedBooklet199} grubunun anahtarı · ${r.bookletSource199==='öğretmen'?'öğretmen seçimi':'optikten okundu'}`:'Kitapçık boş, belirsiz veya tanımlı değil. Doğru/yanlış hesaplanmaz.'}</div>`:''}<div class="mm-optic-summary795">${grouped&&!omrActiveKey199(r,cfg)?'Kitapçık seçilmeden puanlama yapılmaz':esc(resultSummary795(r))}</div>${!grouped&&r.bookletType?`<div class="tiny" style="margin-top:4px;color:#52655e;font-weight:800">Kitapçık: ${esc(r.bookletType)}${r.bookletAmbiguous?' · belirsiz':''}</div>`:(!grouped&&r.bookletAmbiguous?`<div class="tiny" style="margin-top:4px;color:#a14f08;font-weight:800">Kitapçık: belirsiz / işaret yok</div>`:'')}${r.reviewItems?.length?`<div class="tiny" style="margin-top:5px;color:#a14f08">${r.reviewItems.map(x=>`${esc(x.subject)} ${x.question}: ${esc(reviewReasonLabel795(x))}${x.decision&&!x.fixed?' → '+(x.decision==='correct'?'Doğru':x.decision==='wrong'?'Yanlış':'Boş'):''}`).slice(0,12).join(' · ')}${r.reviewItems.length>12?'…':''}</div>`:''}<div class="mm-optic-file795">Okunan no: ${esc(r.studentNo||'—')} · ${esc(r.fileName)}</div>${omrNumberReviewMarkup205(r,i)}${r.preprocess?.applied?`<div class="tiny" style="margin-top:4px;color:#7a5a16;font-weight:800">${esc(opticalLightingLabel795(r.preprocess))}</div>`:''}${r.markerCorrection?.edgeAdjusted?`<div class="tiny" style="margin-top:4px;color:#315f58;font-weight:800">↗ Kesik/eğik köşe: ${esc(cornerName176(r.markerCorrection?.cornerIndex))}${r.markerCorrection?.cornerReconstructed?' · 3 sağlam köşeden yeniden kuruldu':' · otomatik düzeltildi'}${r.markerCorrection?.cornerStrategy?` · ${esc(r.markerCorrection.cornerStrategy)}`:''}</div>`:''}${r.gridWarning?`<div class="mm-optic-bad795" style="margin-top:6px">⚠ ${esc(r.gridWarning)}</div>`:''}<div class="mm-optic-card-actions795"><button class="secondary" onclick="openOpticalImage795(${i})">🖼️ Optiği Göster</button><button class="secondary" onclick="openRealPaperDiag795(${i})">🔬 Gerçek Kâğıt Teşhisi</button></div></div>`}).join('')}<div class="modal-actions"><button onclick="applyOpticalBatch795()">✓ Seçilileri Sonuçlara Aktar</button><button class="secondary" onclick="startOpticalScan795('${q.kind}','${q.id}')">Yeni Optik Oku</button></div>`;if(typeof modalUpdateBackButton==='function')modalUpdateBackButton()};
+window.renderOpticalBatch795=function(){const q=window._omrBatch795;if(!q)return;routeBatch319(q);const ctx=kindObj795(q.kind,q.id),cfg=currentConfig795(q.kind,q.id),grouped=omrGrouped199(cfg);el('modalTitle').textContent='Optik Okuma Sonuçları';el('modalSubtitle').textContent=scopeLabel319(q,ctx);el('modalBody').innerHTML=`<div class="mm-optic-info795">Sonuçları kontrol edin. <b>Yalnız iki net/koyu işaret otomatik yanlış sayılır.</b> Tek bir balon diğerlerinden belirgin biçimde ayrılıyorsa silik olsa da otomatik okunur. Silik işaret içeren çift işaretler ile gerçekten belirsiz tek işaretler kararınızı bekler; <b>Optiği Göster</b> ile görseli açıp Doğru / Yanlış / Boş kararını siz verirsiniz. Görseller yalnız bu kontrol sırasında geçici tutulur ve sonuç aktarımından sonra saklanmaz.</div>${q.rows.map((r,i)=>{if(r.error)return`<div class="mm-optic-scan-card795"><div class="mm-optic-bad795">✕ ${esc(r.error)}</div><div class="mm-optic-file795">${esc(r.fileName)}</div><div class="mm-optic-card-actions795"><button class="secondary" onclick="openOpticalImage795(${i})">🖼️ Optiği Göster</button></div></div>`;const pending=unresolvedReview795(r),numPending=!omrNumberReady205(r),issues=(r.reviewItems?.length||0)+(r.numberAmbiguous?.length||0),cls=r.studentId&&!pending&&!numPending?'mm-optic-good795':'mm-optic-warn795',canApply=omrCanAutoSelect360(r,cfg),checked=canApply?'checked':'';let stateText=numPending?'⚠ Öğrenci numarası doğrulanmalı':grouped&&!omrActiveKey199(r,cfg)?'⚠ Kitapçık grubu seçilmeli':pending?`⚠ ${pending} karar bekliyor`:issues?`⚠ ${issues} işaret uyarısı`:'✓ Net okuma';return`<div class="mm-optic-scan-card795"><div class="mm-optic-scan-head795"><label style="display:flex;align-items:center;gap:7px"><input type="checkbox" data-omr-apply="${i}" ${checked} ${canApply?'':'disabled'}> <span class="${cls}">${r.studentId?'✓ Öğrenci eşleşti':'⚠ Öğrenci seçin'}</span></label><span class="${pending?'mm-optic-pending795':''}">${stateText}</span></div>${r.routeWarning319?`<p class="mm-optic-warn795" role="status">${esc(r.routeWarning319)}</p>`:''}${r.markerCorrection?.formLayout361?`<div class="tiny" style="margin-top:4px;color:#52655e">Form: ${r.markerCorrection.formLayout361===9?'V7 Bölgesel':r.markerCorrection.formLayout361===8?'V6 Sık':r.markerCorrection.formLayout361===7?'V5 Sık':r.markerCorrection.formLayout361===6?'V4 Geniş':'V3'}</div>`:''}${omrAlignmentDetails360(r)}<label style="display:block;margin-top:8px">${q.kind==='trial'?'Sınıf / Öğrenci':'Öğrenci'}<select data-omr-student="${i}" onchange="omrAssignStudent795(${i},this.value)"><option value="">Seçin</option>${options319(q,r,ctx)}</select></label>${grouped?`<label style="display:block;margin-top:9px">Kitapçık grubu<select data-omr-booklet="${i}" onchange="omrSetBooklet199(${i},this.value)"><option value="" ${!r.selectedBooklet199?'selected':''}>Kitapçık seçin (zorunlu)</option>${omrGroups199(cfg).map(g=>`<option value="${g}" ${r.selectedBooklet199===g?'selected':''}>${g} Kitapçığı</option>`).join('')}</select></label><div class="tiny" style="margin-top:3px;color:${omrActiveKey199(r,cfg)?'#315f58':'#a14f08'}">${omrActiveKey199(r,cfg)?`✓ ${r.selectedBooklet199} grubunun anahtarı · ${r.bookletSource199==='öğretmen'?'öğretmen seçimi':'optikten okundu'}`:'Kitapçık boş, belirsiz veya tanımlı değil. Doğru/yanlış hesaplanmaz.'}</div>`:''}<div class="mm-optic-summary795">${grouped&&!omrActiveKey199(r,cfg)?'Kitapçık seçilmeden puanlama yapılmaz':esc(resultSummary795(r))}</div>${!grouped&&r.bookletType?`<div class="tiny" style="margin-top:4px;color:#52655e;font-weight:800">Kitapçık: ${esc(r.bookletType)}${r.bookletAmbiguous?' · belirsiz':''}</div>`:(!grouped&&r.bookletAmbiguous?`<div class="tiny" style="margin-top:4px;color:#a14f08;font-weight:800">Kitapçık: belirsiz / işaret yok</div>`:'')}${r.reviewItems?.length?`<div class="tiny" style="margin-top:5px;color:#a14f08">${r.reviewItems.map(x=>`${esc(x.subject)} ${x.question}: ${esc(reviewReasonLabel795(x))}${x.decision&&!x.fixed?' → '+(x.decision==='correct'?'Doğru':x.decision==='wrong'?'Yanlış':'Boş'):''}`).slice(0,12).join(' · ')}${r.reviewItems.length>12?'…':''}</div>`:''}<div class="mm-optic-file795">Okunan no: ${esc(r.studentNo||'—')} · ${esc(r.fileName)}</div>${omrNumberReviewMarkup205(r,i)}${r.preprocess?.applied?`<div class="tiny" style="margin-top:4px;color:#7a5a16;font-weight:800">${esc(opticalLightingLabel795(r.preprocess))}</div>`:''}${r.markerCorrection?.edgeAdjusted?`<div class="tiny" style="margin-top:4px;color:#315f58;font-weight:800">↗ Kesik/eğik köşe: ${esc(cornerName176(r.markerCorrection?.cornerIndex))}${r.markerCorrection?.cornerReconstructed?' · 3 sağlam köşeden yeniden kuruldu':' · otomatik düzeltildi'}${r.markerCorrection?.cornerStrategy?` · ${esc(r.markerCorrection.cornerStrategy)}`:''}</div>`:''}${r.gridWarning?`<div class="mm-optic-bad795" style="margin-top:6px">⚠ ${esc(r.gridWarning)}</div>`:''}<div class="mm-optic-card-actions795"><button class="secondary" onclick="openOpticalImage795(${i})">🖼️ Optiği Göster</button><button class="secondary" onclick="openRealPaperDiag795(${i})">🔬 Gerçek Kâğıt Teşhisi</button></div></div>`}).join('')}<div class="modal-actions"><button onclick="applyOpticalBatch795()">✓ Seçilileri Sonuçlara Aktar</button><button class="secondary" onclick="startOpticalScan795('${q.kind}','${q.id}')">Yeni Optik Oku</button></div>`;if(typeof modalUpdateBackButton==='function')modalUpdateBackButton()};
 window.omrAssignStudent795=function(i,sid){
  const q=window._omrBatch795,r=q?.rows?.[i];if(!r)return;
  if(q.kind==='trial')return assignStudent319(i,sid);
@@ -18887,7 +19049,8 @@ body.mm-optic-diag-active198.modal-page-locked{touch-action:auto!important}
    if(new Set(subjects.map(s=>s.name.toLocaleLowerCase('tr'))).size!==subjects.length)return alert('Ders adları birbirinden farklı olmalı.');
    const mode=el('mm209Booklets').value,booklets=mode==='AB'?['A','B']:mode==='ABCD'?['A','B','C','D']:[],choices=Number(el('mm209Choices').value),penalty=el('mm209Penalty').value;
    if(!['none','AB','ABCD'].includes(mode)||![4,5].includes(choices)||!['none','2','3','4','5'].includes(penalty))return alert('Deneme ayarlarını kontrol edin.');
-   const cfg={version:10,layoutVersion:8,formStyle:'compact-v6-safe',orientation:'portrait',choices,numberDigits:5,bookletChoices:['A','B','C','D'],...(booklets.length?{bookletGroups:booklets}:{}),subjects:subjects.map(s=>({...s,key:'',...(booklets.length?{keys:Object.fromEntries(booklets.map(g=>[g,'']))}:{})})),updatedAt:new Date().toISOString()};
+   const cfg={version:10,layoutVersion:9,legacyLayout361:8,formStyle:'regional-v7',orientation:'portrait',choices,numberDigits:5,bookletChoices:['A','B','C','D'],...(booklets.length?{bookletGroups:booklets}:{}),subjects:subjects.map(s=>({...s,key:'',...(booklets.length?{keys:Object.fromEntries(booklets.map(g=>[g,'']))}:{})})),updatedAt:new Date().toISOString()};
+   try{layoutOptical795(cfg)}catch(e){cfg.layoutVersion=8;cfg.formStyle='compact-v6-safe';}
    const gid='mmtrial-'+uid(),created=[],origin=String(cls()?.id),prepare=!!el('mm209PrepareOptic').checked;
    if(!transaction(()=>{for(const cc of classes){const t={id:uid(),trialGroupId:gid,name,date,subjects:subjects.map(s=>s.name),wrongPenalty:penalty!=='none',wrongDivisor:penalty==='none'?4:Number(penalty),results:{},opticalQuestionCounts:Object.fromEntries(subjects.map(s=>[s.name,s.questions])),opticalConfig:copy(cfg),createdAt:new Date().toISOString()};
      for(const st of(cc.students||[]))t.results[st.id]={attended:true,subjects:{}};
