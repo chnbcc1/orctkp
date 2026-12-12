@@ -70,21 +70,27 @@ cd "$ROOT/ios-widget"
 mkdir -p App/Assets.xcassets/AppIcon.appiconset
 # Render an opaque PNG for App Store validation, preserving the existing icon.
 cat > "$work/icon.swift" <<'SWIFT'
-import AppKit
-let input = CommandLine.arguments[1]
-let output = CommandLine.arguments[2]
-guard let image = NSImage(contentsOfFile: input),
-      let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1024, pixelsHigh: 1024, bitsPerSample: 8, samplesPerPixel: 3, hasAlpha: false, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
-      let context = NSGraphicsContext(bitmapImageRep: rep) else { fatalError("Icon invalid") }
-NSGraphicsContext.saveGraphicsState()
-NSGraphicsContext.current = context
-NSColor.white.setFill()
-NSBezierPath(rect: NSRect(x: 0, y: 0, width: 1024, height: 1024)).fill()
-image.draw(in: NSRect(x: 0, y: 0, width: 1024, height: 1024), from: .zero, operation: .sourceOver, fraction: 1)
-NSGraphicsContext.restoreGraphicsState()
-try rep.representation(using: NSBitmapImageRep.FileType.png, properties: [:])!.write(to: URL(fileURLWithPath: output))
+import Foundation
+import CoreGraphics
+import ImageIO
+let input = URL(fileURLWithPath: CommandLine.arguments[1])
+let output = URL(fileURLWithPath: CommandLine.arguments[2])
+guard let source = CGImageSourceCreateWithURL(input as CFURL, nil),
+      let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { fatalError("Icon source could not be read") }
+let space = CGColorSpaceCreateDeviceRGB()
+guard let bitmap = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 4096, space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { fatalError("Icon RGB context could not be created") }
+let area = CGRect(x: 0, y: 0, width: 1024, height: 1024)
+bitmap.setFillColor(red: 1, green: 1, blue: 1, alpha: 1)
+bitmap.fill(area)
+bitmap.interpolationQuality = .high
+bitmap.draw(image, in: area)
+guard let result = bitmap.makeImage(),
+      let destination = CGImageDestinationCreateWithURL(output as CFURL, "public.png" as CFString, 1, nil) else { fatalError("Icon PNG could not be created") }
+CGImageDestinationAddImage(destination, result, nil)
+guard CGImageDestinationFinalize(destination) else { fatalError("Icon PNG could not be saved") }
 SWIFT
 xcrun swift "$work/icon.swift" ../icons/icon-512.png App/Assets.xcassets/AppIcon.appiconset/Icon.png
+sips -g hasAlpha App/Assets.xcassets/AppIcon.appiconset/Icon.png | grep -q "hasAlpha: no"
 cat > App/Assets.xcassets/AppIcon.appiconset/Contents.json <<'JSON'
 {"images":[{"filename":"Icon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
 JSON
