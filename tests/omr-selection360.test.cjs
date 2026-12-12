@@ -1,0 +1,24 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const helper=source.slice(source.indexOf('function omrCanAutoSelect360'),source.indexOf('window.renderOpticalBatch795=function',source.indexOf('function omrCanAutoSelect360')));
+const apply=source.slice(source.indexOf('function omrApplyRecoveredGrid357'),source.indexOf('function bestFormTransformSafe188',source.indexOf('function omrApplyRecoveredGrid357')));
+const stubs=`function omrNumberReady205(r){return !r.noUncertain} function unresolvedReview795(r){return !!r.pending} function omrGrouped199(c){return !!c.grouped} function omrActiveKey199(r,c){return !!r.key} function esc(s){return String(s)}`;
+const result=new Function(stubs+helper+apply+`
+const base={studentId:'1',markerCorrection:{gridRecovered357:true}};
+const cases=[omrCanAutoSelect360(base,{}),omrCanAutoSelect360({...base,studentId:''},{}),omrCanAutoSelect360({...base,pending:true},{}),omrCanAutoSelect360({...base,noUncertain:true},{}),omrCanAutoSelect360({...base,gridWarning:true},{}),omrCanAutoSelect360(base,{grouped:true}),omrCanAutoSelect360({...base,key:true},{grouped:true}),omrCanAutoSelect360({...base,error:'bad'},{}),omrCanAutoSelect360({...base,pending:false},{}),omrCanAutoSelect360({studentId:'1'}, {})];
+const L={}, rows=[[{x:10,y:20},{x:20,y:30}]],zone={rows,offset:(y,x)=>({dx:x===10?2:-4,dy:3})};
+omrApplyRecoveredGrid357(L,{corrections:[zone]});
+const markup=omrAlignmentDetails360({markerCorrection:{gridRecovered357:true,templateWidth360:1754,gridZones357:[{label:'Matematik',shift360:{maxX:10,maxY:15,shifted:3,count:5}},{label:'Öğrenci numarası',shift360:{maxX:0,maxY:0,shifted:0,count:50}}]}});
+const header=omrAlignmentDetails360({markerCorrection:{headerMethod:'relative-header-plus-grid'}});
+return {cases,shift:zone.shift360,rows,markup,header,recovered:L.gridRecovered357};
+`)();
+assert.deepEqual(result.cases,[true,false,false,false,false,false,true,false,true,true]);
+assert.deepEqual(result.shift,{maxX:4,maxY:3,meanX:-1,meanY:3,shifted:2,count:2});
+assert.deepEqual(result.rows,[[{x:12,y:23},{x:16,y:33}]]);
+assert.equal(result.recovered,true);
+assert.ok(result.markup.includes('Otomatik hizalandı: Matematik · Ayrıntılar'));
+assert.ok(result.markup.includes('X 1,2 mm · Y 1,8 mm'));
+assert.ok(result.markup.includes('belirgin kayma yok'));
+assert.ok(result.header.includes('Başlık yönü kontrastla doğrulandı'));
+assert.ok(source.includes("canApply=omrCanAutoSelect360(r,cfg),checked=canApply?'checked':''"));
+console.log('OMR 360 selection and alignment details passed');
