@@ -74,7 +74,7 @@ import AppKit
 let input = CommandLine.arguments[1]
 let output = CommandLine.arguments[2]
 guard let image = NSImage(contentsOfFile: input),
-      let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1024, pixelsHigh: 1024, bitsPerSample: 8, samplesPerPixel: 3, hasAlpha: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
+      let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 1024, pixelsHigh: 1024, bitsPerSample: 8, samplesPerPixel: 3, hasAlpha: false, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
       let context = NSGraphicsContext(bitmapImageRep: rep) else { fatalError("Icon invalid") }
 NSGraphicsContext.saveGraphicsState()
 NSGraphicsContext.current = context
@@ -82,7 +82,7 @@ NSColor.white.setFill()
 NSBezierPath(rect: NSRect(x: 0, y: 0, width: 1024, height: 1024)).fill()
 image.draw(in: NSRect(x: 0, y: 0, width: 1024, height: 1024), from: .zero, operation: .sourceOver, fraction: 1)
 NSGraphicsContext.restoreGraphicsState()
-try rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: output))
+try rep.representation(using: NSBitmapImageRep.FileType.png, properties: [:])!.write(to: URL(fileURLWithPath: output))
 SWIFT
 xcrun swift "$work/icon.swift" ../icons/icon-512.png App/Assets.xcassets/AppIcon.appiconset/Icon.png
 cat > App/Assets.xcassets/AppIcon.appiconset/Contents.json <<'JSON'
