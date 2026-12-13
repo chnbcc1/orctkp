@@ -45,6 +45,7 @@ struct FullAppView: View {
                 Button("MualliMate ekranını yenile") { session.showTools = false; session.reload() }.padding()
             }
         }
+        .onAppear { session.sync() }
         .onChange(of: phase) { _, value in
             if value == .active { session.sync() }
         }
@@ -120,6 +121,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     }
 
     func sync() {
+        WatchScheduleSender.shared.sync()
         if snapshotStore.sharedDirectory != nil {
             try? snapshotStore.repairSharedProtection()
             if (try? snapshotStore.read(sharedOnly: true)) != nil { refreshWidgets() }
@@ -204,11 +206,13 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
                !existing.lessons.isEmpty || !existing.duties.isEmpty || existing.boarding != nil {
                 syncStatus = "Eski program korundu · tam yedeği aktarın"
                 refreshWidgets()
+                WatchScheduleSender.shared.sync()
                 return
             }
             if existing == nil || existing?.lessons != incoming.lessons || existing?.duties != incoming.duties || existing?.boarding != incoming.boarding {
                 if try snapshotStore.save(incoming) {
                     refreshWidgets(force: true)
+                    WatchScheduleSender.shared.sync()
                 }
             }
             refreshWidgets()

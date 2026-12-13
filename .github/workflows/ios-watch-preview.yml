@@ -1,0 +1,29 @@
+name: MualliMate watchOS preview
+on:
+  push:
+    branches: [ios/watch-companion]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: |
+          xcodebuild -version
+          xcodegen --version || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+      - name: Validate and compile without distribution signing
+        working-directory: ios-widget
+        run: |
+          set -euo pipefail
+          xcrun swiftc Shared/Schedule.swift Shared/ProgramText.swift Shared/WatchScheduleTransport.swift Tests/main.swift -o /tmp/mm-schedule-tests
+          /tmp/mm-schedule-tests
+          xcrun swiftc Shared/Schedule.swift Shared/WatchScheduleTransport.swift WatchTests/main.swift -o /tmp/mm-watch-tests
+          /tmp/mm-watch-tests
+          node Tests/native-bridge.cjs
+          xcodegen generate
+          xcodebuild -project MualliMatePilot.xcodeproj -scheme MualliMateWatch -destination 'generic/platform=watchOS' -configuration Release CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project MualliMatePilot.xcodeproj -scheme MualliMatePilot -destination 'generic/platform=iOS' -configuration Release CODE_SIGNING_ALLOWED=NO build
