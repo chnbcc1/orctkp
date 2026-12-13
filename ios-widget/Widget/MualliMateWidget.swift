@@ -34,16 +34,17 @@ struct ProgramProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<ProgramEntry>) -> Void) {
         let now = Date()
-        let reload = SchoolClock.addDays(2, to: SchoolClock.calendar.startOfDay(for: now))
         let snapshot = try? store.read(sharedOnly: true)
-        let dates = SchoolClock.timelineDates(snapshot, after: now)
+        // A missing or temporarily protected file must not cache an error for two days.
+        let reload = snapshot == nil ? now.addingTimeInterval(15 * 60) : SchoolClock.addDays(2, to: SchoolClock.calendar.startOfDay(for: now))
+        let dates = snapshot == nil ? [now] : SchoolClock.timelineDates(snapshot, after: now)
         completion(Timeline(entries: dates.map { entry(at: $0, snapshot: snapshot) },
                             policy: .after(reload)))
     }
 
     private func entry(at date: Date, snapshot: ScheduleSnapshot?) -> ProgramEntry {
         .init(date: date, program: snapshot.map { SchoolClock.view($0, at: date) },
-              groupAvailable: store.sharedDirectory != nil)
+              groupAvailable: snapshot != nil || store.sharedDirectory != nil)
     }
 }
 

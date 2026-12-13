@@ -9,3 +9,5 @@
 - TestFlight derlemesi .github/workflows/ios-widget-release.yml ile yapılır; iOS ve widget kimlikleri önceki sürümle aynıdır.
 
 - Ana ekranda sabit widget durum şeridi yoktur. Widget durumu ve isteğe bağlı aktarım, Sistem Sağlığı içindeki iOS Widget Durumu / Aktarım düğmesindedir.
+
+- 1.3.2: Tüm widget temalarının zaman çizelgesi program aktarımında ve uygulamaya dönüşte yenilenir. Geçici veri erişiminde 15 dakika sonra yeniden deneme istenir. Program dosyası ilk kilit açılışından sonra WidgetKit tarafından okunabilir; öğrenci verileri ortak alana aktarılmaz.

@@ -75,6 +75,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     private let authoritativeKey = "MualliMateNativeScheduleAuthorityV1"
     private var downloads: [ObjectIdentifier: URL] = [:]
     private var didRecover = false
+    private var lastWidgetReload = Date.distantPast
 
     lazy var webView: WKWebView = {
         let config = WKWebViewConfiguration()
@@ -111,7 +112,18 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         webView.load(URLRequest(url: appURL, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
     }
 
+    private func refreshWidgets(force: Bool = false) {
+        guard force || Date().timeIntervalSince(lastWidgetReload) >= 300 else { return }
+        lastWidgetReload = Date()
+        // All three widget kinds include every supported Lock Screen family.
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
     func sync() {
+        if snapshotStore.sharedDirectory != nil {
+            try? snapshotStore.repairSharedProtection()
+            if (try? snapshotStore.read(sharedOnly: true)) != nil { refreshWidgets() }
+        }
         webView.evaluateJavaScript("window.mualliMateNativeSync?.()") { _, _ in }
     }
 
@@ -180,23 +192,26 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
               raw.utf8.count <= 2_000_000 else { return }
         do {
             let incoming = try ScheduleSnapshot.decode(Data(raw.utf8))
-            let existing = try snapshotStore.read(sharedOnly: false)
+            guard snapshotStore.sharedDirectory != nil else {
+                syncStatus = "Widget ortak veri alanı erişilemiyor"
+                return
+            }
+            try snapshotStore.repairSharedProtection()
+            let existing = try snapshotStore.read(sharedOnly: true)
             let hasProgram = !incoming.lessons.isEmpty || !incoming.duties.isEmpty || incoming.boarding != nil
             // A newly installed WebKit store is empty. Never overwrite existing pilot data before import.
             if !hasProgram && !UserDefaults.standard.bool(forKey: authoritativeKey), let existing,
                !existing.lessons.isEmpty || !existing.duties.isEmpty || existing.boarding != nil {
                 syncStatus = "Eski program korundu · tam yedeği aktarın"
+                refreshWidgets()
                 return
             }
-            guard snapshotStore.sharedDirectory != nil else {
-                syncStatus = "Widget paylaşımı erişilemiyor"
-                return
-            }
-            if existing?.lessons != incoming.lessons || existing?.duties != incoming.duties || existing?.boarding != incoming.boarding {
+            if existing == nil || existing?.lessons != incoming.lessons || existing?.duties != incoming.duties || existing?.boarding != incoming.boarding {
                 if try snapshotStore.save(incoming) {
-                    WidgetCenter.shared.reloadTimelines(ofKind: SnapshotStore.widgetKind)
+                    refreshWidgets(force: true)
                 }
             }
+            refreshWidgets()
             if hasProgram { UserDefaults.standard.set(true, forKey: authoritativeKey) }
             syncStatus = hasProgram ? "Widget güncel · \(incoming.lessons.count) ders" : "Henüz ders/nöbet girilmedi"
         } catch {

@@ -74,9 +74,9 @@ struct ProgramWidgetView: View {
                 default: medium(program)
                 }
             } else {
-                Text(entry.groupAvailable ? "Program aktarın" : "Veri bağlantısı kapalı")
+                Text(entry.groupAvailable ? "Program aktarın" : "Program bekleniyor")
                     .font(.headline).minimumScaleFactor(0.8)
-                Text(entry.groupAvailable ? "Uygulamada program dosyasını seçin." : "Uygulamada widget bağlantısını kontrol edin.")
+                Text(entry.groupAvailable ? "Uygulamada program dosyasını seçin." : "MualliMate+ uygulamasını açın ve widget eşitlemesini kontrol edin.")
                     .font(.caption).foregroundStyle(ink.opacity(0.78)).lineLimit(3)
                 Spacer(minLength: 0)
             }
@@ -244,7 +244,7 @@ private struct LockProgramView: View {
     private var icon: String { entry.program?.current != nil ? "play.circle" : "book.closed" }
     private var empty: String {
         if entry.program != nil { return "Ders yok" }
-        return entry.groupAvailable ? "Program aktarın" : "Bağlantı kapalı"
+        return entry.groupAvailable ? "Program aktarın" : "Program bekleniyor"
     }
     private var duties: String {
         guard let program = entry.program else { return "" }

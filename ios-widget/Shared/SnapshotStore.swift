@@ -24,6 +24,16 @@ struct SnapshotStore {
         }
     }
 
+    // Older pilot files may have been created with a different protection class.
+    // Keep the schedule protected until the first unlock, then readable by WidgetKit while locked.
+    func repairSharedProtection() throws {
+        guard let url = url(sharedOnly: true), FileManager.default.fileExists(atPath: url.path) else { return }
+        let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+        if attributes[.protectionKey] as? FileProtectionType != .completeUntilFirstUserAuthentication {
+            try FileManager.default.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication], ofItemAtPath: url.path)
+        }
+    }
+
     @discardableResult
     func save(_ incoming: ScheduleSnapshot) throws -> Bool {
         guard let url = url(sharedOnly: false) else { throw CocoaError(.fileWriteUnknown) }
