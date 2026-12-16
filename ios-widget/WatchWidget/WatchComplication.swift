@@ -152,6 +152,8 @@ struct NativeWatchFaceView: View {
 }
 struct NativeWatchFaceWidget: Widget {
     let role: WatchFaceSlot
+    init() { self.role = .current }
+    init(role: WatchFaceSlot) { self.role = role }
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "MualliMateWatchFace-" + role.rawValue, provider: WatchProvider()) { entry in
             NativeWatchFaceView(role: role, entry: entry)
