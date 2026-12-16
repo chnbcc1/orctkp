@@ -1,1 +1,1 @@
-MualliMate+ 1.3.2: refresh all widget themes and recover lock screen snapshot access
+MualliMate+ 1.4.0: T dashboard, Watch complications and signed TestFlight build
