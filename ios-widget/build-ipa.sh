@@ -14,15 +14,19 @@ xcrun swiftc Shared/Schedule.swift Shared/ProgramText.swift Tests/main.swift -o 
 "$work/schedule-tests"
 xcodegen generate
 xcodebuild -project MualliMatePilot.xcodeproj -scheme MualliMatePilot -configuration Release \
-  -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$work/device" \
-  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO ARCHS=arm64 build
+  -destination 'generic/platform=iOS' -derivedDataPath "$work/device" \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
 
 app="$work/device/Build/Products/Release-iphoneos/MualliMatePilot.app"
 widget="$app/PlugIns/MualliMateWidget.appex"
 test -f "$app/MualliMatePilot"
 test -f "$widget/MualliMateWidget"
+watch="$app/Watch/MualliMateWatch.app"
+watchwidget="$watch/PlugIns/MualliMateWatchWidget.appex"
+test -f "$watch/MualliMateWatch"
+test -f "$watchwidget/MualliMateWatchWidget"
 test "$(/usr/libexec/PlistBuddy -c 'Print :NSExtension:NSExtensionPointIdentifier' "$widget/Info.plist")" = 'com.apple.widgetkit-extension'
-for bundle in "$app" "$widget"; do
+for bundle in "$app" "$widget" "$watch" "$watchwidget"; do
   test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDevelopmentRegion' "$bundle/Info.plist")" = 'tr'
 done
 app_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")"
@@ -43,9 +47,9 @@ package() {
 package "MualliMate-Pilot-personal-unsigned.ipa"
 
 # This ad-hoc signature only records requested entitlements for the re-signer.
-# It is not a device provisioning signature. Both targets still need matching profiles.
+# It is not a device provisioning signature. All four targets still need matching profiles.
 staged="$work/Payload/MualliMatePilot.app"
-for bundle in "$staged/PlugIns/MualliMateWidget.appex" "$staged"; do
+for bundle in "$staged/Watch/MualliMateWatch.app/PlugIns/MualliMateWatchWidget.appex" "$staged/Watch/MualliMateWatch.app" "$staged/PlugIns/MualliMateWidget.appex" "$staged"; do
   codesign --force --sign - --entitlements "$PWD/AppGroups.entitlements" "$bundle"
   codesign -d --entitlements :- "$bundle" 2>/dev/null > "$work/entitlements.plist"
   test "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.application-groups:0' "$work/entitlements.plist")" = 'group.tr.muallimate.pilot'
