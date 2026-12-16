@@ -102,7 +102,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         view.allowsBackForwardNavigationGestures = true
         // SwiftUI owns the device safe area; the webpage handles its own scrollable content.
         view.scrollView.contentInsetAdjustmentBehavior = .never
-        view.scrollView.bouncesVertically = true
+        view.scrollView.alwaysBounceVertical = true
         view.load(URLRequest(url: appURL, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
         return view
     }()

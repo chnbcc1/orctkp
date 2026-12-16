@@ -12,8 +12,20 @@ struct WatchAppearanceSettings: View {
     private let previewModes = ["Ders", "Ders öncesi", "Ders sonrası", "Hafta sonu", "Tatil"]
     private var preview: WatchDashboard {
         let monday = SchoolClock.day("2026-12-14")!
-        let now = SchoolClock.addDays(previewMode == 3 ? 5 : previewMode == 4 ? 1 : 0, to: monday)
-            .addingTimeInterval(Double(previewMode == 1 ? 7 * 3600 : previewMode == 2 ? 16 * 3600 : 8 * 3600 + 45 * 60))
+        let offset: Int
+        switch previewMode {
+        case 3: offset = 5
+        case 4: offset = 1
+        default: offset = 0
+        }
+        let seconds: TimeInterval
+        switch previewMode {
+        case 1: seconds = 25_200
+        case 2: seconds = 57_600
+        default: seconds = 31_500
+        }
+        let previewDay = SchoolClock.addDays(offset, to: monday)
+        let now = previewDay.addingTimeInterval(seconds)
         let sample = ScheduleSnapshot(exportedAt: monday, lessons: [
             .init(weekday: 2, course: "Matematik", className: "9/D", start: "08:30", end: "09:10"),
             .init(weekday: 2, course: "Matematik", className: "10/A", start: "09:20", end: "10:00"),
