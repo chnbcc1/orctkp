@@ -30,6 +30,12 @@ func dashboard(_ day: String, _ hour: Int, _ minute: Int = 0) -> WatchDashboard 
     WatchDashboard.make(week, appearance: theme, at: moment(day, hour, minute))
 }
 precondition(theme.valid)
+precondition(!theme.largeClockEnabled)
+let legacy = try JSONEncoder().encode(theme)
+precondition(WatchAppearanceStore.decode(legacy)?.largeClockEnabled == false)
+theme.showsLargeClock = true
+precondition(WatchAppearanceStore.decode(try! JSONEncoder().encode(theme))?.largeClockEnabled == true)
+theme = .defaults
 precondition(WatchAppearanceStore.decode(try! JSONEncoder().encode(theme)) == theme)
 theme.title = "Cihan Hocam"; theme.showsTitle = false
 theme.current.background = "#FFFFFF"

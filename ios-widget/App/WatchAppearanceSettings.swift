@@ -40,7 +40,13 @@ struct WatchAppearanceSettings: View {
     var body: some View {
         Form {
             Section("Canlı örnek") {
-                WatchFaceView(appearance: appearance, dashboard: preview)
+                VStack(spacing: 0) {
+                    Text(ProgramText.time(preview.now)).font(.system(size: 15, weight: .semibold)).monospacedDigit()
+                        .foregroundStyle(Color(watchHex: appearance.clock.textColor))
+                        .frame(maxWidth: .infinity, alignment: .trailing).padding(.horizontal, 15).padding(.top, 8)
+                    WatchFaceView(appearance: appearance, dashboard: preview, openDetails: {})
+                }
+                    .background(Color(watchHex: appearance.clock.background))
                     .frame(width: 198, height: 242).clipShape(RoundedRectangle(cornerRadius: 32))
                     .frame(maxWidth: .infinity).padding(.vertical, 8)
                 Picker("Örnek durum", selection: $previewMode) {
@@ -53,7 +59,12 @@ struct WatchAppearanceSettings: View {
                     TextField("Üst başlık", text: $appearance.title)
                         .onChange(of: appearance.title) { _, value in appearance.title = String(value.prefix(40)) }
                 }
-                HStack { Text("Saat boyutu"); Slider(value: $appearance.clockSize, in: 0.8...1.2, step: 0.05) }
+                Toggle("Büyük saati göster", isOn: Binding(get: { appearance.largeClockEnabled }, set: { appearance.showsLargeClock = $0 }))
+                if appearance.largeClockEnabled {
+                    HStack { Text("Saat boyutu"); Slider(value: $appearance.clockSize, in: 0.8...1.2, step: 0.05) }
+                } else {
+                    Text("Apple Watch sistem saati üstte görünür. Ders ve nöbetlere daha fazla alan ayrılır.").font(.footnote).foregroundStyle(.secondary)
+                }
             }
             Section("Hazır temalar") {
                 ForEach(Array(WatchAppearance.palettes.enumerated()), id: \.offset) { row in

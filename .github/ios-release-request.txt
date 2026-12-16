@@ -1,1 +1,1 @@
-MualliMate+ 1.4.0: T dashboard, Watch complications and signed TestFlight build
+MualliMate+ 1.4.1: expanded Watch dashboard, optional large clock, readable lesson and duty labels

@@ -34,6 +34,9 @@ struct WatchAppearance: Codable, Equatable {
     var title = "MualliMate+"
     var showsTitle = true
     var clockSize: Double = 1
+    // Optional for backwards-compatible decoding of 1.4.0 settings and presets.
+    var showsLargeClock: Bool? = nil
+    var largeClockEnabled: Bool { showsLargeClock ?? false }
     var clock = Panel(background: "#09211C", foreground: "#F7F1DF", automaticText: false)
     var current = Panel(background: "#145142", foreground: "#FFFFFF")
     var next = Panel(background: "#102E35", foreground: "#FFFFFF")
