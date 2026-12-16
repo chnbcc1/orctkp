@@ -50,6 +50,11 @@ struct WatchAppearanceSettings: View {
                     ForEach(0..<previewModes.count, id: \.self) { i in Text(previewModes[i]).tag(i) }
                 }
             }
+            Section("Apple Watch sistem kadranı") {
+                Text("Modüler Duo kadranında iki geniş alanı MualliMate+ ders bilgilerine ayırabilirsiniz.")
+                Text("Watch uygulaması → Kadran Galerisi → Modüler Duo. Orta alanda Şimdiki ders, alt alanda Sıradaki ders ve küçük alanda Bugünkü nöbetler seçeneklerini belirleyin.").font(.footnote).foregroundStyle(.secondary)
+                Text("Kadranın saatini, yerleşimini ve renklerini watchOS yönetir. Aşağıdaki kişiselleştirmeler MualliMate+ uygulamasının kendi saat ekranına aittir.").font(.footnote).foregroundStyle(.secondary)
+            }
             Section("Başlık ve saat") {
                 Toggle("Üst başlığı göster", isOn: $appearance.showsTitle)
                 if appearance.showsTitle {

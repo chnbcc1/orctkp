@@ -202,3 +202,71 @@ struct WatchDashboard {
                     clockOnly: appearance.holidayClockOnly && holiday, now: now)
     }
 }
+
+ 
+// Native watch-face complications use the same schedule and holiday rules as the full watch app.
+enum WatchFaceSlot: String, CaseIterable {
+    case current, next, countdown, school, boarding, duties
+    var name: String {
+        switch self {
+        case .current: return "Şimdiki ders"
+        case .next: return "Sıradaki ders"
+        case .countdown: return "Derse kalan süre"
+        case .school: return "Kat nöbeti"
+        case .boarding: return "Pansiyon nöbeti"
+        case .duties: return "Bugünkü nöbetler"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .current: return "book.closed"
+        case .next: return "arrow.right.circle"
+        case .countdown: return "clock"
+        case .school: return "building.2"
+        case .boarding: return "bed.double"
+        case .duties: return "checklist"
+        }
+    }
+}
+struct WatchFaceContent {
+    var label: String
+    var primary: String
+    var detail: String = ""
+    var timing: String = ""
+    var until: Date? = nil
+
+    static func make(_ role: WatchFaceSlot, dashboard: WatchDashboard?) -> Self {
+        guard let d = dashboard else { return .init(label: role.name, primary: "—", detail: "Program bekleniyor") }
+        func lesson(_ card: WatchDashboard.Card) -> Self {
+            guard let slot = card.slot else {
+                return .init(label: card.label, primary: card.message.isEmpty ? "—" : card.message, until: card.countdown)
+            }
+            return .init(label: card.label, primary: slot.detail.isEmpty ? slot.title : slot.detail,
+                         detail: slot.detail.isEmpty ? "" : slot.title,
+                         timing: ProgramText.lessonHours(slot, relativeTo: d.now),
+                         until: card.countdown)
+        }
+        func duty(_ item: SchoolClock.DutyInfo?, label: String) -> Self {
+            guard let item else { return .init(label: label, primary: "—") }
+            return .init(label: label, primary: item.slot.title, timing: item.slot.hours + " · " + ProgramText.dutyStatus(item, relativeTo: d.now))
+        }
+        switch role {
+        case .current: return lesson(d.left)
+        case .next: return lesson(d.right)
+        case .countdown:
+            if let until = d.left.countdown, until > d.now {
+                return .init(label: d.left.label == "Şimdiki ders" ? "Dersin bitmesine" : "Derse kalan süre", primary: d.left.slot?.detail ?? d.right.slot?.detail ?? "", until: until)
+            }
+            return .init(label: role.name, primary: "—", detail: d.left.slot.map { ProgramText.lessonHours($0, relativeTo: d.now) } ?? "")
+        case .school: return duty(d.school, label: role.name)
+        case .boarding: return duty(d.boarding, label: role.name)
+        case .duties:
+            if let school = d.school, let boarding = d.boarding {
+                return .init(label: role.name, primary: "2 nöbet", detail: school.slot.title + " · " + school.slot.hours, timing: "Pansiyon · " + boarding.slot.hours)
+            }
+            if let school = d.school { return duty(school, label: "Kat nöbeti") }
+            if let boarding = d.boarding { return duty(boarding, label: "Pansiyon nöbeti") }
+            return .init(label: role.name, primary: "—")
+        }
+    }
+}
