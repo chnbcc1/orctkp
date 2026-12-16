@@ -30,11 +30,11 @@ func dashboard(_ day: String, _ hour: Int, _ minute: Int = 0) -> WatchDashboard 
     WatchDashboard.make(week, appearance: theme, at: moment(day, hour, minute))
 }
 precondition(theme.valid)
-precondition(!theme.largeClockEnabled)
+precondition(theme.largeClockEnabled)
 let legacy = try JSONEncoder().encode(theme)
-precondition(WatchAppearanceStore.decode(legacy)?.largeClockEnabled == false)
-theme.showsLargeClock = true
-precondition(WatchAppearanceStore.decode(try! JSONEncoder().encode(theme))?.largeClockEnabled == true)
+precondition(WatchAppearanceStore.decode(legacy)?.largeClockEnabled == true)
+theme.showsLargeClock = false
+precondition(WatchAppearanceStore.decode(try! JSONEncoder().encode(theme))?.largeClockEnabled == false)
 theme = .defaults
 precondition(WatchAppearanceStore.decode(try! JSONEncoder().encode(theme)) == theme)
 theme.title = "Cihan Hocam"; theme.showsTitle = false
@@ -61,4 +61,11 @@ precondition(dashboard("2026-12-15", 9).clockOnly)
 precondition(dashboard("2026-12-15", 9).school?.slot.title == "1. Kat")
 theme.showUpcomingDuties = false
 precondition(dashboard("2026-12-15", 9).school == nil)
+let todayOnly = WatchDashboard.make(week, appearance: .defaults, at: moment("2026-12-14", 16), todayDutiesOnly: true)
+precondition(todayOnly.school?.slot.title == "2. Kat")
+precondition(todayOnly.boarding?.slot.start == moment("2026-12-14", 17))
+let noDuty = WatchDashboard.make(week, appearance: .defaults, at: moment("2026-12-15", 12), todayDutiesOnly: true)
+precondition(noDuty.school == nil && noDuty.boarding == nil)
+let overnight = WatchDashboard.make(week, appearance: .defaults, at: moment("2026-12-15", 7), todayDutiesOnly: true)
+precondition(overnight.boarding?.active(at: moment("2026-12-15", 7)) == true)
 print("T-face tests: palette, transport, before/during/gap/after/weekend/holiday, independent duties")

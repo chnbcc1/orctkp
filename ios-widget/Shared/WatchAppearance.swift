@@ -36,7 +36,7 @@ struct WatchAppearance: Codable, Equatable {
     var clockSize: Double = 1
     // Optional for backwards-compatible decoding of 1.4.0 settings and presets.
     var showsLargeClock: Bool? = nil
-    var largeClockEnabled: Bool { showsLargeClock ?? false }
+    var largeClockEnabled: Bool { showsLargeClock ?? true }
     var clock = Panel(background: "#09211C", foreground: "#F7F1DF", automaticText: false)
     var current = Panel(background: "#145142", foreground: "#FFFFFF")
     var next = Panel(background: "#102E35", foreground: "#FFFFFF")
@@ -130,7 +130,7 @@ struct WatchDashboard {
     var boarding: SchoolClock.DutyInfo?
     var clockOnly: Bool
     var now: Date
-    static func make(_ snapshot: ScheduleSnapshot?, appearance: WatchAppearance, at now: Date) -> Self {
+    static func make(_ snapshot: ScheduleSnapshot?, appearance: WatchAppearance, at now: Date, todayDutiesOnly: Bool = false) -> Self {
         let empty = Card(label: "Ders", slot: nil, message: "Ders yok")
         guard let snapshot else {
             return Self(status: "Program bekleniyor", left: empty, right: empty, agenda: [], school: nil, boarding: nil, clockOnly: false, now: now)
@@ -178,6 +178,10 @@ struct WatchDashboard {
             }
         }
         func duty(_ kind: SchoolClock.DutyKind) -> SchoolClock.DutyInfo? {
+            if todayDutiesOnly {
+                let entries = day.todayDuties.filter { $0.kind == kind && $0.slot.start < SchoolClock.addDays(1, to: today) }
+                return entries.first(where: { $0.active(at: now) }) ?? entries.first(where: { $0.slot.start > now }) ?? entries.last
+            }
             let todayEntries = day.todayDuties.filter { $0.kind == kind && $0.slot.end > now }
             if let value = todayEntries.first(where: { $0.active(at: now) }) ?? todayEntries.first { return value }
             guard appearance.showUpcomingDuties else { return nil }

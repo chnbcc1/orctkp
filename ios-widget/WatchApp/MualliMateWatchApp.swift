@@ -67,9 +67,11 @@ struct MualliMateWatchApp: App {
         WindowGroup {
             TimelineView(.periodic(from: Date(), by: 15)) { context in
                 WatchFaceView(appearance: agenda.appearance,
-                    dashboard: WatchDashboard.make(agenda.snapshot, appearance: agenda.appearance, at: context.date),
+                    dashboard: WatchDashboard.make(agenda.snapshot, appearance: agenda.appearance, at: context.date, todayDutiesOnly: true),
                     openDetails: { showDetails = true })
             }
+            // Public SwiftUI preference. watchOS may keep its clock visible regardless.
+            .persistentSystemOverlays(agenda.appearance.largeClockEnabled && !showDetails ? .hidden : .automatic)
             .sheet(isPresented: $showDetails) {
                 NavigationStack {
                     TimelineView(.periodic(from: Date(), by: 15)) { context in

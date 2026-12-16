@@ -1,1 +1,1 @@
-MualliMate+ 1.4.1: expanded Watch dashboard, optional large clock, readable lesson and duty labels
+MualliMate+ 1.4.2: clean T layout, large clock, today's duties only, system-overlay preference

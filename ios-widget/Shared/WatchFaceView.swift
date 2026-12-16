@@ -16,45 +16,45 @@ struct WatchFaceView: View {
         GeometryReader { geo in
             let height = geo.size.height
             let width = geo.size.width
-            let scale = min(1.10, max(0.75, min(width / 176, height / 200)))
+            let scale = min(1.12, max(0.72, min(width / 176, height / 205)))
             let panel = appearance.clock
             let largeClock = appearance.largeClockEnabled || dashboard.clockOnly
-            let contentScale = largeClock ? scale : min(1.15, max(0.80, min(width / 170, height / 185)))
+            let dutyCount = (dashboard.school == nil ? 0 : 1) + (dashboard.boarding == nil ? 0 : 1)
+            let expanded = dutyCount < 2 || !largeClock
+            let contentScale = scale
             VStack(spacing: 3 * contentScale) {
                 if appearance.showsTitle && !appearance.title.isEmpty {
-                    Text(appearance.title).font(.system(size: (largeClock ? 11 : 15) * contentScale, weight: .semibold))
+                    Text(appearance.title).font(.system(size: (largeClock ? 13 : 15) * contentScale, weight: .semibold))
                         .foregroundStyle(Color(watchHex: appearance.accent))
                         .lineLimit(1).minimumScaleFactor(0.55)
                 }
                 if largeClock {
                     Text(ProgramText.time(dashboard.now))
-                        .font(.system(size: CGFloat(48 * appearance.clockSize) * scale, weight: .bold, design: .rounded))
+                        .font(.system(size: CGFloat((dutyCount == 0 ? 52 : 44) * appearance.clockSize) * scale, weight: .bold, design: .rounded))
                         .monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
                         .accessibilityLabel("Saat " + ProgramText.time(dashboard.now))
                 }
                 Text(ProgramText.date(dashboard.now) + " · " + ProgramText.weekday(dashboard.now))
-                    .font(.system(size: (largeClock ? 10 : 15) * contentScale, weight: .medium)).lineLimit(1).minimumScaleFactor(0.75)
-                if !dashboard.status.isEmpty {
+                    .font(.system(size: (largeClock ? 13 : 15) * contentScale, weight: .medium)).lineLimit(1).minimumScaleFactor(0.75)
+                if !dashboard.status.isEmpty && dashboard.status != "Bugünkü dersler bitti" {
                     Text(dashboard.status).font(.system(size: (largeClock ? 9 : 12) * contentScale)).lineLimit(1).minimumScaleFactor(0.75)
                 }
                 if !dashboard.clockOnly {
-                    Rectangle().fill(Color(watchHex: appearance.accent)).frame(height: 1)
-                    HStack(spacing: 4 * scale) {
-                        lesson(dashboard.left, colors: appearance.current, scale: contentScale, expanded: !largeClock)
-                        Rectangle().fill(Color(watchHex: appearance.accent)).frame(width: 1)
-                        lesson(dashboard.right, colors: appearance.next, scale: contentScale, expanded: !largeClock)
+                    HStack(spacing: 5 * scale) {
+                        lesson(dashboard.left, colors: appearance.current, scale: contentScale, expanded: expanded)
+                        lesson(dashboard.right, colors: appearance.next, scale: contentScale, expanded: expanded)
                     }
                     .frame(maxHeight: .infinity)
                 } else { Spacer(minLength: 0) }
                 if let school = dashboard.school {
-                    duty(school, colors: appearance.school, scale: contentScale, expanded: !largeClock, label: "Nöbet")
+                    duty(school, colors: appearance.school, scale: contentScale, expanded: expanded, label: "Nöbet")
                 }
                 if let boarding = dashboard.boarding {
-                    duty(boarding, colors: appearance.boarding, scale: contentScale, expanded: !largeClock, label: "Pansiyon")
+                    duty(boarding, colors: appearance.boarding, scale: contentScale, expanded: expanded, label: "Pansiyon")
                 }
                 if let openDetails {
                     Button(action: openDetails) {
-                        Label("Program", systemImage: "list.bullet").font(.system(size: (largeClock ? 10 : 13) * contentScale, weight: .medium))
+                        Label("Program", systemImage: "list.bullet").font(.system(size: 13 * contentScale, weight: .medium))
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.plain).padding(.vertical, 2).accessibilityLabel("Ayrıntılı programı aç")
@@ -68,17 +68,17 @@ struct WatchFaceView: View {
         .environment(\.locale, ProgramText.locale)
     }
     private func lesson(_ card: WatchDashboard.Card, colors: WatchAppearance.Panel, scale: CGFloat, expanded: Bool) -> some View {
-        VStack(spacing: 2 * scale) {
-            Text(card.label).font(.system(size: (expanded ? 13 : 9) * scale, weight: .semibold))
+        VStack(spacing: 2.5 * scale) {
+            Text(card.label).font(.system(size: (expanded ? 13 : 11) * scale, weight: .semibold))
                 .lineLimit(1).minimumScaleFactor(0.6)
             if let slot = card.slot {
                 Text(slot.detail.isEmpty ? slot.title : slot.detail)
-                    .font(.system(size: (expanded ? 30 : 22) * scale, weight: .bold)).lineLimit(1).minimumScaleFactor(0.55)
+                    .font(.system(size: (expanded ? 30 : 25) * scale, weight: .bold)).lineLimit(1).minimumScaleFactor(0.55)
                 if !slot.detail.isEmpty {
-                    Text(slot.title).font(.system(size: (expanded ? 14 : 10) * scale)).lineLimit(1).minimumScaleFactor(0.65)
+                    Text(slot.title).font(.system(size: (expanded ? 14 : 12) * scale)).lineLimit(1).minimumScaleFactor(0.65)
                 }
                 Text(ProgramText.lessonHours(slot, relativeTo: dashboard.now))
-                    .font(.system(size: (expanded ? 12 : 9) * scale)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
+                    .font(.system(size: (expanded ? 12 : 10) * scale)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.65)
             } else {
                 Text(card.message).font(.system(size: (expanded ? 18 : 14) * scale, weight: .semibold)).lineLimit(2).minimumScaleFactor(0.6)
             }
@@ -102,8 +102,8 @@ struct WatchFaceView: View {
         let time = item.active(at: dashboard.now) ? " · Şimdi" : " · " + ProgramText.time(item.slot.start)
         let place = item.slot.title.caseInsensitiveCompare(label) == .orderedSame ? "" : " · " + item.slot.title
         return Text(prefix + label + place + time)
-            .font(.system(size: (expanded ? 13 : 10) * scale, weight: .semibold))
-            .lineLimit(expanded ? 2 : 1).minimumScaleFactor(0.7)
+            .font(.system(size: (expanded ? 13 : 11) * scale, weight: .semibold))
+            .lineLimit(2).minimumScaleFactor(0.7)
             .foregroundStyle(Color(watchHex: colors.textColor))
             .frame(maxWidth: .infinity).padding(.horizontal, 3 * scale).padding(.vertical, (expanded ? 5 : 4) * scale)
             .background(Color(watchHex: colors.background), in: RoundedRectangle(cornerRadius: 7))

@@ -35,15 +35,12 @@ struct WatchAppearanceSettings: View {
         boarding: .init(startDate: "2026-12-14", place: "Pansiyon", start: "17:00", end: "08:00"))
         var style = appearance
         if previewMode == 4 { style.holidays.append(.init(start: "2026-12-15", end: "2026-12-15")) }
-        return WatchDashboard.make(sample, appearance: style, at: now)
+        return WatchDashboard.make(sample, appearance: style, at: now, todayDutiesOnly: true)
     }
     var body: some View {
         Form {
             Section("Canlı örnek") {
                 VStack(spacing: 0) {
-                    Text(ProgramText.time(preview.now)).font(.system(size: 15, weight: .semibold)).monospacedDigit()
-                        .foregroundStyle(Color(watchHex: appearance.clock.textColor))
-                        .frame(maxWidth: .infinity, alignment: .trailing).padding(.horizontal, 15).padding(.top, 8)
                     WatchFaceView(appearance: appearance, dashboard: preview, openDetails: {})
                 }
                     .background(Color(watchHex: appearance.clock.background))
@@ -63,7 +60,7 @@ struct WatchAppearanceSettings: View {
                 if appearance.largeClockEnabled {
                     HStack { Text("Saat boyutu"); Slider(value: $appearance.clockSize, in: 0.8...1.2, step: 0.05) }
                 } else {
-                    Text("Apple Watch sistem saati üstte görünür. Ders ve nöbetlere daha fazla alan ayrılır.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Büyük saat kapalıyken Apple Watch sistem saati kullanılır.").font(.footnote).foregroundStyle(.secondary)
                 }
             }
             Section("Hazır temalar") {
@@ -86,10 +83,11 @@ struct WatchAppearanceSettings: View {
                 panel("Sıradaki ders", value: $appearance.next)
                 panel("Kat nöbeti", value: $appearance.school)
                 panel("Pansiyon nöbeti", value: $appearance.boarding)
-                color("Başlık ve ayırıcı", value: $appearance.accent)
+                color("Başlık rengi", value: $appearance.accent)
             }
             Section("Tatil ve nöbet") {
-                Toggle("Yaklaşan nöbetleri göster", isOn: $appearance.showUpcomingDuties)
+                Toggle("Komplikasyonlarda yaklaşan nöbetleri göster", isOn: $appearance.showUpcomingDuties)
+                Text("Ana saat ekranında yalnızca bugünkü nöbetler görünür.").font(.footnote).foregroundStyle(.secondary)
                 Toggle("Tatilde ders kartlarını gizle", isOn: $appearance.holidayClockOnly)
                 Toggle("İlk derse kalan gün", isOn: $appearance.holidayCountdown)
                 TextField("Tatil mesajı", text: $appearance.holidayMessage)
