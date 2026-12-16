@@ -27,4 +27,5 @@ jobs:
       - name: Test, sign, verify and upload to Apple
         env:
           APPLE_SIGNING_JSON: ${{ secrets.MUALLIMATE_APPLE_SIGNING }}
+          WATCH_PROFILES_JSON: ${{ secrets.MUALLIMATE_WATCH_PROFILES }}
         run: bash .github/scripts/muallimate-release.sh

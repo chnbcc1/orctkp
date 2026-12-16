@@ -16,3 +16,6 @@ Bu dal yalnızca imzasız geliştirme derlemesi çalıştırır. Xcode 26 gömme
 - Kullanıcının eklediği ders olmayan tarih aralıkları saat programını etkiler; resmî tatil takvimi otomatik alınmaz. Nöbetler derslerden bağımsızdır; tatilde ders kartları gizlense de nöbet uyarıları korunur.
 - Native WebView dikey ana ekranında doğal kart boyları ve kaydırma, ayrı safe-area zemini. Web ana dalı, optik, ek ders ve iPhone widget aileleri korunur.
 - TestFlight ve fiziksel cihaz doğrulaması yapılmadan dağıtılmamalı.
+
+## İmzalı TestFlight hazırlığı
+Apple-release ortamı mevcut ios/widgetkit-pilot dalıyla sınırlı kalır. Mevcut MUALLIMATE_APPLE_SIGNING gizli değeri değiştirilmez; iki Watch provisioning profili ayrı MUALLIMATE_WATCH_PROFILES ortam secret'ına JSON olarak eklenir (watchProfile ve watchWidgetProfile: base64). İmzalı derleme dört uygulama/uzantıyı arşivler, profilleri ve gömülü imzaları doğrular; ardından yalnızca TestFlight işleme için App Store Connect'e yükler. Gerçek cihaz testi ayrı aşamadır.
