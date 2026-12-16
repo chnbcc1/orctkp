@@ -20,6 +20,7 @@ struct ProgramView: View {
     var body: some View {
         NavigationStack {
             List {
+                NavigationLink("Apple Watch Görünüm Ayarları", destination: WatchAppearanceSettings())
                 Section("Manuel widget aktarımı (isteğe bağlı)") {
                     Text("Normalde widget programı uygulamadan otomatik güncellenir. Eski bir widget programı veya tam yedeği yalnızca ders/nöbet önizlemesi için burada seçebilirsiniz; öğrenciler ve diğer kayıtlar için tam yedeği ana MualliMate ekranındaki içe aktarma bölümünden açın.")
                         .foregroundStyle(.secondary)
@@ -91,6 +92,7 @@ struct ProgramView: View {
                 feedback = changed ? "Program güncellendi." : "Bu program zaten güncel."
                 if changed, store.sharedDirectory != nil {
                     WidgetCenter.shared.reloadAllTimelines()
+                    WatchScheduleSender.shared.sync()
                 }
             } catch {
                 feedback = (error as? ScheduleSnapshot.ImportError)?.errorDescription

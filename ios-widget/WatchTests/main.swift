@@ -13,3 +13,46 @@ precondition(Set(json.keys) == Set(["format", "exportedAt", "lessons", "duties",
 precondition((try? WatchScheduleTransport.decode(Data("bad data".utf8))) == nil)
 precondition((try? WatchScheduleTransport.decode(Data(repeating: 0, count: WatchScheduleTransport.maxBytes + 1))) == nil)
 print("Watch transfer round-trip, fields, invalid payload and size guard passed")
+
+func moment(_ day: String, _ hour: Int, _ minute: Int = 0) -> Date {
+    SchoolClock.day(day)!.addingTimeInterval(Double(hour * 3600 + minute * 60))
+}
+let week = ScheduleSnapshot(exportedAt: moment("2026-12-14", 0), lessons: [
+    .init(weekday: 2, course: "Matematik", className: "9/A", start: "08:30", end: "09:10"),
+    .init(weekday: 2, course: "Tarih", className: "10/B", start: "09:20", end: "10:00"),
+    .init(weekday: 3, course: "Matematik", className: "11/A", start: "08:30", end: "09:10"),
+    .init(weekday: 3, course: "Tarih", className: "12/B", start: "09:20", end: "10:00")
+], duties: [.init(date: "2026-12-14", place: "2. Kat", start: "08:00", end: "15:30"),
+            .init(date: "2026-12-16", place: "1. Kat", start: "08:00", end: "15:30")],
+   boarding: .init(startDate: "2026-12-14", place: "Pansiyon", start: "17:00", end: "08:00"))
+var theme = WatchAppearance.defaults
+func dashboard(_ day: String, _ hour: Int, _ minute: Int = 0) -> WatchDashboard {
+    WatchDashboard.make(week, appearance: theme, at: moment(day, hour, minute))
+}
+precondition(theme.valid)
+precondition(WatchAppearanceStore.decode(try! JSONEncoder().encode(theme)) == theme)
+theme.title = "Cihan Hocam"; theme.showsTitle = false
+theme.current.background = "#FFFFFF"
+precondition(theme.current.textColor == "#000000")
+theme.current.background = "#GGGGGG"
+precondition(!theme.valid)
+theme = .defaults
+precondition(dashboard("2026-12-14", 7).left.slot?.detail == "9/A")
+precondition(dashboard("2026-12-14", 7).right.slot?.detail == "10/B")
+precondition(dashboard("2026-12-14", 8, 45).left.label == "Şimdiki ders")
+precondition(dashboard("2026-12-14", 9, 10).left.label == "Ders arası")
+precondition(dashboard("2026-12-14", 16).left.slot?.detail == "11/A")
+precondition(dashboard("2026-12-14", 16).right.slot?.detail == "12/B")
+precondition(dashboard("2026-12-14", 16).school?.slot.title == "1. Kat")
+precondition(dashboard("2026-12-14", 16).boarding?.slot.start == moment("2026-12-14", 17))
+precondition(dashboard("2026-12-15", 7).boarding?.active(at: moment("2026-12-15", 7)) == true)
+precondition(dashboard("2026-12-19", 12).left.slot?.detail == "9/A")
+theme.holidays = [.init(start: "2026-12-15", end: "2026-12-18")]
+precondition(dashboard("2026-12-14", 16).left.slot?.detail == "9/A")
+precondition(dashboard("2026-12-15", 9).left.slot?.detail == "9/A")
+theme.holidayClockOnly = true
+precondition(dashboard("2026-12-15", 9).clockOnly)
+precondition(dashboard("2026-12-15", 9).school?.slot.title == "1. Kat")
+theme.showUpcomingDuties = false
+precondition(dashboard("2026-12-15", 9).school == nil)
+print("T-face tests: palette, transport, before/during/gap/after/weekend/holiday, independent duties")

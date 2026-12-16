@@ -23,6 +23,35 @@
     } catch (_) { /* Invalid or incomplete records may not overwrite the last good snapshot. */ }
     finally { busy = false; }
   }
+  // Native iPhone portrait home: never crop the quick actions when the natural content
+  // exceeds the WKWebView viewport. Scope to home, not modal/class/lock/landscape screens.
+  const layoutStyle = document.createElement("style");
+  layoutStyle.id = "mmNativeHomeScroll140";
+  layoutStyle.textContent = `
+  @media (max-width:700px) and (orientation:portrait) {
+    html:has(body.mm-home-viewport:not(.modal-page-locked):not(.mm-class-open):not(.mm-all-classes-open):not(.mm-optic-diag-active198)) {
+      height:auto!important; max-height:none!important; overflow-y:auto!important;
+    }
+    body.mm-home-viewport:not(.modal-page-locked):not(.mm-class-open):not(.mm-all-classes-open):not(.mm-optic-diag-active198) {
+      height:auto!important; min-height:100dvh!important; max-height:none!important;
+      overflow-y:auto!important; position:relative!important; touch-action:pan-y!important;
+    }
+    body.mm-home-viewport:not(.modal-page-locked):not(.mm-class-open):not(.mm-all-classes-open) .layout,
+    body.mm-home-viewport:not(.modal-page-locked):not(.mm-class-open):not(.mm-all-classes-open) main {
+      height:auto!important; max-height:none!important; overflow:visible!important;
+    }
+    body.mm-home-viewport:not(.mm-class-open):not(.mm-all-classes-open) main {
+      padding-bottom:max(24px,env(safe-area-inset-bottom))!important;
+    }
+    body.mm-home-viewport #mobileHomeDashboard {
+      height:auto!important; max-height:none!important; grid-template-rows:none!important;
+      overflow:visible!important; align-content:start!important; padding-bottom:12px!important;
+    }
+    body.mm-home-viewport #mobileHomeDashboard>.mm-home-card {
+      height:auto!important; max-height:none!important; flex:0 0 auto!important;
+    }
+  }`;
+  document.head.appendChild(layoutStyle);
   // Only expose widget management inside the existing System Health screen.
   const modalBody = document.getElementById("modalBody");
   function installToolsButton() {
@@ -34,7 +63,7 @@
     button.type = "button";
     button.className = "secondary";
     button.style.cssText = "width:100%;margin-bottom:8px";
-    button.textContent = "iOS Widget Durumu / Aktarım";
+    button.textContent = "iOS Widget / Apple Watch Ayarları";
     button.addEventListener("click", () => send("tools"));
     anchor.insertAdjacentElement("afterend", button);
   }

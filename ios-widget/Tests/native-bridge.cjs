@@ -11,7 +11,7 @@ function boot(host='chnbcc1.github.io') {
   const modal = {querySelector: selector => selector.includes("exportWidgetProgram") ? (showHealth?anchor:null) : button};
   const sandbox = {location:loc, Date, JSON,
     webkit:{messageHandlers:{mualliMate:{postMessage: m=>received.push(m)}}},
-    addEventListener(){},document:{addEventListener(){},getElementById:()=>modal,createElement:()=>({style:{},addEventListener:(_, fn)=>{sandbox.clickTools=fn;}})},setInterval(){},
+    addEventListener(){},document:{head:{appendChild(node){sandbox.layoutStyle=node;}},addEventListener(){},getElementById:()=>modal,createElement:()=>({style:{},addEventListener:(_, fn)=>{sandbox.clickTools=fn;}})},setInterval(){},
     MutationObserver: class {constructor(fn){observer=fn;} observe(){}},
     MualliMateStorage300:{ready:true,inspect:()=>status},
     settings:{schedule:{entries:[{course:'MAT'}]},dutySchedule:{}},
@@ -24,6 +24,9 @@ function boot(host='chnbcc1.github.io') {
 }
 const other=boot('example.com');assert.equal(other.sandbox.mualliMateNativeSync,undefined);
 const t=boot();
+assert.equal(t.sandbox.layoutStyle.id,'mmNativeHomeScroll140');
+assert.match(t.sandbox.layoutStyle.textContent,/orientation:portrait/);
+assert.match(t.sandbox.layoutStyle.textContent,/height:auto!important/);
 t.status.pending=1;t.sandbox.mualliMateNativeSync();assert.equal(t.received.length,0);
 t.status.pending=0;t.sandbox.mualliMateNativeSync();assert.equal(t.received.length,1);
 assert.equal(JSON.parse(t.received[0].payload).lessons[0].course,'MAT');

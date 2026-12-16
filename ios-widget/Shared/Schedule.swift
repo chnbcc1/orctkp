@@ -244,7 +244,7 @@ enum SchoolClock {
         return Slot(title: title, detail: detail, start: from, end: until, hours: "\(start)–\(end)")
     }
 
-    private static func lessons(in snapshot: ScheduleSnapshot, on day: Date) -> [Slot] {
+    static func lessons(in snapshot: ScheduleSnapshot, on day: Date) -> [Slot] {
         snapshot.lessons.filter { $0.weekday == calendar.component(.weekday, from: day) }.compactMap { lesson in
             slot(day: day, title: lesson.course.isEmpty ? "Ders" : lesson.course,
                  detail: lesson.className, start: lesson.start, end: lesson.end)

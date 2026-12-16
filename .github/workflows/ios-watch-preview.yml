@@ -21,7 +21,7 @@ jobs:
           set -euo pipefail
           xcrun swiftc Shared/Schedule.swift Shared/ProgramText.swift Shared/WatchScheduleTransport.swift Tests/main.swift -o /tmp/mm-schedule-tests
           /tmp/mm-schedule-tests
-          xcrun swiftc Shared/Schedule.swift Shared/WatchScheduleTransport.swift WatchTests/main.swift -o /tmp/mm-watch-tests
+          xcrun swiftc Shared/Schedule.swift Shared/ProgramText.swift Shared/WatchScheduleTransport.swift Shared/WatchAppearance.swift WatchTests/main.swift -o /tmp/mm-watch-tests
           /tmp/mm-watch-tests
           node Tests/native-bridge.cjs
           xcodegen generate

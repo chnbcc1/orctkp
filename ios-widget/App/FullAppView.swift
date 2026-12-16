@@ -13,6 +13,7 @@ struct FullAppView: View {
         VStack(spacing: 0) {
             ZStack {
                 WebContainer(session: session)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 if let error = session.loadError {
                     VStack(spacing: 16) {
                         Image(systemName: "exclamationmark.icloud").font(.largeTitle)
@@ -30,6 +31,8 @@ struct FullAppView: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(red: 0.90, green: 0.93, blue: 0.90).ignoresSafeArea())
         .sheet(isPresented: $session.showTools) {
             VStack(spacing: 0) {
                 HStack {
@@ -97,7 +100,9 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         view.navigationDelegate = self
         view.uiDelegate = self
         view.allowsBackForwardNavigationGestures = true
+        // SwiftUI owns the device safe area; the webpage handles its own scrollable content.
         view.scrollView.contentInsetAdjustmentBehavior = .never
+        view.scrollView.bouncesVertically = true
         view.load(URLRequest(url: appURL, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
         return view
     }()

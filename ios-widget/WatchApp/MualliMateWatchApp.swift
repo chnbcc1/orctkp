@@ -4,6 +4,7 @@ import WidgetKit
 
 final class WatchAgenda: NSObject, ObservableObject, WCSessionDelegate {
     @Published private(set) var snapshot: ScheduleSnapshot?
+    @Published private(set) var appearance = WatchAppearanceStore.load()
     @Published private(set) var status = "iPhone programı bekleniyor"
     private let store = SnapshotStore()
     override init() {
@@ -18,11 +19,23 @@ final class WatchAgenda: NSObject, ObservableObject, WCSessionDelegate {
     func refresh() {
         guard WCSession.isSupported(), WCSession.default.activationState == .activated else { return }
         let session = WCSession.default
-        if let data = session.receivedApplicationContext[WatchScheduleTransport.key] as? Data { receive(data) }
+        receiveContext(session.receivedApplicationContext)
         guard session.isReachable else { return }
         session.sendMessage([WatchScheduleTransport.request: true], replyHandler: { [weak self] reply in
-            if let data = reply[WatchScheduleTransport.key] as? Data { self?.receive(data) }
+            self?.receiveContext(reply)
         }, errorHandler: { _ in })
+    }
+    private func receiveContext(_ context: [String: Any]) {
+        if let data = context[WatchAppearanceStore.key] as? Data, let value = WatchAppearanceStore.decode(data) {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, value != self.appearance else { return }
+                if WatchAppearanceStore.save(value) {
+                    self.appearance = value
+                    WidgetCenter.shared.reloadAllTimelines()
+                }
+            }
+        }
+        if let data = context[WatchScheduleTransport.key] as? Data { receive(data) }
     }
     private func receive(_ data: Data) {
         DispatchQueue.main.async { [weak self] in
@@ -40,38 +53,63 @@ final class WatchAgenda: NSObject, ObservableObject, WCSessionDelegate {
         if activationState == .activated { DispatchQueue.main.async { self.refresh() } }
     }
     func session(_ session: WCSession, didReceiveApplicationContext applicationContext: [String: Any]) {
-        if let data = applicationContext[WatchScheduleTransport.key] as? Data { receive(data) }
+        receiveContext(applicationContext)
     }
 }
+
 
 @main
 struct MualliMateWatchApp: App {
     @StateObject private var agenda = WatchAgenda()
     @Environment(\.scenePhase) private var phase
+    @State private var showDetails = false
     var body: some Scene {
         WindowGroup {
-            NavigationStack {
-                TimelineView(.periodic(from: Date(), by: 15)) { context in
+            TimelineView(.periodic(from: Date(), by: 15)) { context in
+                WatchFaceView(appearance: agenda.appearance,
+                    dashboard: WatchDashboard.make(agenda.snapshot, appearance: agenda.appearance, at: context.date),
+                    openDetails: { showDetails = true })
+            }
+            .sheet(isPresented: $showDetails) {
+                NavigationStack {
+                    TimelineView(.periodic(from: Date(), by: 15)) { context in
+                        WatchDetailsView(agenda: agenda, now: context.date)
+                    }
+                    .navigationTitle("Program")
+                }
+            }
+            .onAppear { agenda.refresh() }
+            .onChange(of: phase) { _, value in if value == .active { agenda.refresh() } }
+            .environment(\.locale, ProgramText.locale)
+        }
+    }
+}
+
+private struct WatchDetailsView: View {
+    @ObservedObject var agenda: WatchAgenda
+    let now: Date
+    var body: some View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 10) {
                             if let snapshot = agenda.snapshot {
-                                let day = SchoolClock.view(snapshot, at: context.date)
+                                let day = SchoolClock.view(snapshot, at: now)
+                                let dashboard = WatchDashboard.make(snapshot, appearance: agenda.appearance, at: now)
                                 HStack {
-                                    Text(ProgramText.weekday(context.date)).font(.caption.bold()).foregroundStyle(.mint)
+                                    Text(ProgramText.weekday(now)).font(.caption.bold()).foregroundStyle(.mint)
                                     Spacer()
-                                    Text(context.date, style: .time).font(.caption2)
+                                    Text(now, style: .time).font(.caption2)
                                 }
-                                lesson("Şu an", day.current, day: day, now: context.date, current: true)
-                                lesson("Sıradaki", day.next, day: day, now: context.date, current: false)
-                                duties("Bugünkü nöbetler", day.todayDuties, now: context.date)
-                                if !day.tomorrowDuties.isEmpty { duties("Yarın", day.tomorrowDuties, now: context.date) }
+                                lesson("Şu an", agenda.appearance.isHoliday(now) ? nil : day.current, day: day, now: now, current: true)
+                                lesson("Sıradaki", dashboard.left.label == "Şimdiki ders" || dashboard.left.label == "Ders arası" ? dashboard.right.slot : dashboard.left.slot, day: day, now: now, current: false)
+                                duties("Bugünkü nöbetler", day.todayDuties, now: now)
+                                if !day.tomorrowDuties.isEmpty { duties("Yarın", day.tomorrowDuties, now: now) }
                                 Divider()
-                                Text(day.isFutureAgenda ? ProgramText.agendaLabel(day) : "Günün dersleri")
+                                Text("Ders programı")
                                     .font(.caption.bold()).foregroundStyle(.mint)
-                                ForEach(day.isFutureAgenda ? day.agenda : day.lessons) { slot in
+                                ForEach(dashboard.agenda) { slot in
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(slot.detail + " · " + slot.title).font(.caption.bold())
-                                        Text(slot.hours).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
+                                        Text(ProgramText.lessonHours(slot, relativeTo: now)).font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
                                     }
                                 }
                             } else {
@@ -84,12 +122,7 @@ struct MualliMateWatchApp: App {
                             Text(agenda.status).font(.caption2).foregroundStyle(.secondary)
                         }.frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 3)
                     }
-                }.navigationTitle("MualliMate+")
-            }
-            .onAppear { agenda.refresh() }
-            .onChange(of: phase) { _, value in if value == .active { agenda.refresh() } }
-            .environment(\.locale, ProgramText.locale)
-        }
+
     }
     private func lesson(_ label: String, _ slot: SchoolClock.Slot?, day: SchoolClock.DayView,
                         now: Date, current: Bool) -> some View {
@@ -120,3 +153,4 @@ struct MualliMateWatchApp: App {
         }
     }
 }
+
