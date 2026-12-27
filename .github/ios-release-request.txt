@@ -1,1 +1,1 @@
-MualliMate+ 1.4.5: correct multiplatform build and release Watch complications
+MualliMate+ 1.5.0: adaptive iOS edges, web 7.8.363 project assessment, multi-shot OMR and reports

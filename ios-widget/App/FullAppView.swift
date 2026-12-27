@@ -32,7 +32,14 @@ struct FullAppView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(red: 0.90, green: 0.93, blue: 0.90).ignoresSafeArea())
+        .background {
+            // Extend the active surface behind system indicators, keeping controls inside the safe area.
+            VStack(spacing: 0) {
+                session.topSurface
+                session.bottomSurface
+            }.ignoresSafeArea()
+        }
+        .preferredColorScheme(session.showTools || session.loadError != nil ? nil : .dark)
         .sheet(isPresented: $session.showTools) {
             VStack(spacing: 0) {
                 HStack {
@@ -71,6 +78,18 @@ private final class WeakMessageHandler: NSObject, WKScriptMessageHandler {
 }
 
 private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
+    @Published var surface = "page"
+    private var green: Color { Color(red: 5/255.0, green: 59/255.0, blue: 52/255.0) }
+    var topSurface: Color {
+        switch surface {
+        case "camera": return .black
+        case "modal": return Color(red: 123/255.0, green: 138/255.0, blue: 133/255.0)
+        default: return green
+        }
+    }
+    var bottomSurface: Color {
+        surface == "page" ? Color(red: 230/255.0, green: 237/255.0, blue: 230/255.0) : topSurface
+    }
     @Published var loading = true
     @Published var loadError: String?
     @Published var syncStatus = "Ders programı bekleniyor"
@@ -102,7 +121,8 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         view.allowsBackForwardNavigationGestures = true
         // SwiftUI owns the device safe area; the webpage handles its own scrollable content.
         view.scrollView.contentInsetAdjustmentBehavior = .never
-        view.scrollView.alwaysBounceVertical = true
+        view.scrollView.alwaysBounceVertical = false
+        view.scrollView.bounces = false
         view.load(URLRequest(url: appURL, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
         return view
     }()
@@ -184,6 +204,11 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard message.frameInfo.isMainFrame, Self.isAppURL(message.frameInfo.request.url),
               let object = message.body as? [String: Any], let type = object["type"] as? String else { return }
+        if type == "surface", let value = object["payload"] as? String,
+           ["page", "modal", "camera", "drawer"].contains(value) {
+            if surface != value { surface = value }
+            return
+        }
         if type == "tools" { showTools = true; sync(); return }
         if type == "print" {
             let controller = UIPrintInteractionController.shared
