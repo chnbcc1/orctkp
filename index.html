@@ -2571,7 +2571,7 @@ html.mm-first-paint-lock,html.mm-first-paint-lock body{
 
 <header>
 <button id="mmMenuBtn" class="mm-menu-btn" onclick="openMobileDrawer()" aria-label="Menüyü aç" title="Menü">☰</button>
-<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.362</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
+<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.363</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
 <div id="headerControls" class="header-controls">
 <div id="profileChip" class="profile-chip" onclick="openSettings()" title="Profil ve ayarlar">
   <div id="profileAvatarFallback" class="profile-avatar profile-avatar-fallback">Ö</div>
@@ -2600,6 +2600,7 @@ html.mm-first-paint-lock,html.mm-first-paint-lock body{
     <button onclick="closeMobileDrawer();openGeneralSearch884()">🔎 <span>Genel Arama</span></button>
     <button onclick="closeMobileDrawer();openSystemHealth884()">🛡️ <span>Sistem Sağlığı</span></button>
     <button onclick="mmDrawerModule('homeworks')">📚 <span>Ödevler</span></button>
+    <button onclick="openProjects363()">📋 <span>Proje Takibi</span></button>
     <button onclick="mmDrawerModule('trials')">📊 <span>Denemeler</span></button>
     <button onclick="closeMobileDrawer();openSchedule()">📅 <span>Ders Programı</span></button>
     <button onclick="closeMobileDrawer();openExtraLessons327()"><span>Ek Ders</span></button>
@@ -6778,7 +6779,7 @@ function renderMatrix(){
   el("matrixWrap").innerHTML=desktop+mobile;
 }
 
-function getGradeRecord(c,sid){
+function getGradeRecord(c,sid,period=currentPeriod){
   c.grades??={};
   if(c.grades[sid] && typeof c.grades[sid]==="object" &&
      ["exam1","exam2","perf1","perf2","project"].some(k=>k in c.grades[sid])){
@@ -6786,9 +6787,9 @@ function getGradeRecord(c,sid){
     c.grades["1"][sid]={...c.grades[sid]};
     delete c.grades[sid];
   }
-  c.grades[currentPeriod]??={};
-  c.grades[currentPeriod][sid]??={};
-  const g=c.grades[currentPeriod][sid];
+  c.grades[period]??={};
+  c.grades[period][sid]??={};
+  const g=c.grades[period][sid];
   for(const k of ["exam1","exam2","perf1","perf2","project"]) if(g[k]===undefined) g[k]="";
   return g;
 }
@@ -13007,7 +13008,7 @@ window.omrClearSelectedFiles795=function(){window._omrPendingFiles795=[];omrRend
 function omrRenderSelectedFiles795(source){
  const box=document.getElementById('omrSelected795');if(!box)return;
  const a=Array.isArray(window._omrPendingFiles795)?window._omrPendingFiles795:[];
- if(!a.length){box.innerHTML='<b>Henüz görsel seçilmedi.</b><div class="mm-optic-file-list795">Fotoğraf Arşivi, Fotoğraf Çek veya Dosyalar seçeneklerinden optik görselleri ekleyebilirsiniz.</div>';return}
+ if(!a.length){box.innerHTML='<b>Henüz görsel seçilmedi.</b>';return}
  const names=a.slice(0,3).map(f=>esc(f.name||'Fotoğraf')).join(' · ')+(a.length>3?` · +${a.length-3}`:'');
  box.innerHTML=`<b>${a.length} görsel hazır.</b><div class="mm-optic-file-list795">${names}</div><button type="button" class="secondary" style="margin-top:7px;padding:7px 10px;min-height:0" onclick="omrClearSelectedFiles795()">Seçimi Temizle</button>`;
 }
@@ -13015,9 +13016,9 @@ function omrRenderSelectedFiles795(source){
 const scanTitles362=new Set(['Optik Oku','Optik Okuma Sonuçları','Optikler Analiz Ediliyor']);
 window.omrNavActive362=()=>!!window._omrNav362&&scanTitles362.has(el('modalTitle')?.textContent);
 function releaseRows362(rows){for(const r of rows||[]){if(r._previewUrl){try{URL.revokeObjectURL(r._previewUrl)}catch(e){}}r._previewUrl=null;r._file=null;r._v45Preview=null;r._omrMetrics196=null}}
-window.omrDiscard362=function(){const nav=window._omrNav362;if(!nav)return;window._omrNav362=null;if(window._omrBatch795)cleanupOpticalImages795(window._omrBatch795);window._omrBatch795=null;window._omrPendingFiles795=[];document.getElementById('omrPreview795')?.remove();document.getElementById('omrRealPaperDiag795')?.remove();};
+window.omrDiscard362=function(){document.getElementById("camera363")?.close();const nav=window._omrNav362;if(!nav)return;window._omrNav362=null;if(window._omrBatch795)cleanupOpticalImages795(window._omrBatch795);window._omrBatch795=null;window._omrPendingFiles795=[];document.getElementById('omrPreview795')?.remove();document.getElementById('omrRealPaperDiag795')?.remove();};
 window.omrGoBack362=function(){if(!window.omrNavActive362())return false;const nav=window._omrNav362;window.omrDiscard362();modalHistory=modalHistory.filter(x=>!scanTitles362.has(x.title));modalHistory.length=Math.min(modalHistory.length,nav.historyDepth);if(!state.classes.some(c=>c.id===nav.classId)){closeModal();return true}currentClassId=nav.classId;currentPeriod=nav.period;const ctx=kindObj795(nav.kind,nav.id);if(!ctx?.obj){closeModal();return true}if(nav.kind==='trial')openTrial(ctx.obj.id);else openHomework(ctx.obj.id);modalUpdateBackButton();return true};
-window.startOpticalScan795=function(kind,id){const ctx=kindObj795(kind,id);if(!ctx||!ctx.obj)return;const cfg=currentConfig795(kind,id);if(!cfg){if(confirm('Bu kayıt için geçerli optik form ve cevap anahtarı yok. Şimdi oluşturalım mı?'))openOpticalBuilder795(kind,id);return}let nav=window._omrNav362;const same=nav&&nav.kind===kind&&String(nav.id)===String(id)&&nav.classId===ctx.c.id&&window.omrNavActive362();if(!same){window.omrDiscard362();modalHistory=modalHistory.filter(x=>!scanTitles362.has(x.title));nav=window._omrNav362={kind,id,classId:ctx.c.id,period:currentPeriod,historyDepth:modalHistory.length,layout:null,run:0}}nav.run++;if(window._omrBatch795)cleanupOpticalImages795(window._omrBatch795);window._omrBatch795=null;window._omrPendingFiles795=[];const defaultLayout=(cfg.formStyle==='legacy-v1'||Number(cfg.layoutVersion||5)<=3)?3:(Number(cfg.layoutVersion)>=8?8:Number(cfg.layoutVersion)>=7?7:Number(cfg.layoutVersion)>=6?6:5);el('modalTitle').textContent='Optik Oku';el('modalSubtitle').textContent=`${ctx.c.name} · ${ctx.obj.name}`;el('modalBody').innerHTML=`<div class="mm-optic-info795"><b>🖼️ Optik Görsel Okuma</b><br>Formun dört köşe karesinin tamamı görüntüde görünsün. Eğik çekimler perspektif olarak düzeltilir. Yeni <b>V7 bölgesel</b> formun küçük kareleri otomatik tanınır; kayıtlı V4–V6 düzeni de okunabilir. V3/V1 için ilgili seçeneği kullanın. <b>V6 Sık</b>, <b>V5 Sık</b> ve <b>V4 geniş</b> seçenekleri korunur. Formun altındaki V6 / V5 / V4 yazısına uygun düzeni seçin. Önceden bastığınız V3 formu için alttan V3 düzenini seçin; yanlış düzen sonuçları bozabilir. Her soru satırı kendi içindeki balonlarla, öğrenci numarasındaki her sütun da kendi rakam balonlarıyla karşılaştırılır; çok dersli formlarda her ders bloğu ayrı hizalanır. Daha önce bastığınız <b>V1 eski form</b> da okunabilir.</div><div class="mm-optic-grid795" style="margin-top:10px"><label class="full">Okunacak Form Düzeni<select id="omrScanLayout795"><option value="0" ${defaultLayout>=8?'selected':''}>Otomatik · V7 / kayıtlı V4–V6</option><option value="9">V7 · Bölgesel kareli form</option><option value="8">V6 · Sık seçenekli form (1–4 ders)</option><option value="7" ${defaultLayout===7?'selected':''}>V5 · Önceki tek ders sık form</option><option value="6" ${defaultLayout===6?'selected':''}>V4 · Önceki geniş form</option><option value="5" ${defaultLayout===5?'selected':''}>V3 · Önceki dikey basılı form</option><option value="3" ${defaultLayout===3?'selected':''}>V1 · Eski basılı form</option></select></label></div><div class="mm-optic-pickers795"><label class="mm-optic-pick795">🖼️ Optik Görseli Seç<input id="omrPicker795" type="file" accept="image/*" multiple hidden onchange="omrAddSelectedFiles795(event,'picker')"></label></div><div id="omrSelected795" class="mm-optic-selected795"><b>Henüz görsel seçilmedi.</b><div class="mm-optic-file-list795">Fotoğraf Arşivi, Fotoğraf Çek veya Dosyalar seçeneklerinden optik görselleri ekleyebilirsiniz.</div></div><div class="modal-actions"><button onclick="processOpticalFiles795(window._omrPendingFiles795,'${kind}','${id}')">Optikleri Analiz Et</button><button class="secondary" onclick="openOpticalPreview795('${kind}','${id}')">Formu Gör</button></div><div class="tiny" style="margin-top:8px">İşlem tamamen cihazda yapılır; görseller dışarı gönderilmez.</div>`;if(nav.layout!==null){const picker=el('omrScanLayout795');if(picker&&[...picker.options].some(o=>o.value===nav.layout))picker.value=nav.layout}el('modal').classList.add('open');if(typeof modalUpdateBackButton==='function')modalUpdateBackButton()};
+window.startOpticalScan795=function(kind,id){const ctx=kindObj795(kind,id);if(!ctx||!ctx.obj)return;const cfg=currentConfig795(kind,id);if(!cfg){if(confirm('Bu kayıt için geçerli optik form ve cevap anahtarı yok. Şimdi oluşturalım mı?'))openOpticalBuilder795(kind,id);return}let nav=window._omrNav362;const same=nav&&nav.kind===kind&&String(nav.id)===String(id)&&nav.classId===ctx.c.id&&window.omrNavActive362();if(!same){window.omrDiscard362();modalHistory=modalHistory.filter(x=>!scanTitles362.has(x.title));nav=window._omrNav362={kind,id,classId:ctx.c.id,period:currentPeriod,historyDepth:modalHistory.length,layout:null,run:0}}nav.run++;if(window._omrBatch795)cleanupOpticalImages795(window._omrBatch795);window._omrBatch795=null;window._omrPendingFiles795=[];const defaultLayout=(cfg.formStyle==='legacy-v1'||Number(cfg.layoutVersion||5)<=3)?3:(Number(cfg.layoutVersion)>=8?8:Number(cfg.layoutVersion)>=7?7:Number(cfg.layoutVersion)>=6?6:5);el('modalTitle').textContent='Optik Oku';el('modalSubtitle').textContent=`${ctx.c.name} · ${ctx.obj.name}`;el('modalBody').innerHTML=`<div class="mm-optic-info795">Optik formun tamamı fotoğrafta görünsün.</div><div class="mm-optic-grid795" style="margin-top:10px"><label class="full">Okunacak Form Düzeni<select id="omrScanLayout795"><option value="0" ${defaultLayout>=8?'selected':''}>Otomatik · V7 / kayıtlı V4–V6</option><option value="9">V7 · Bölgesel kareli form</option><option value="8">V6 · Sık seçenekli form (1–4 ders)</option><option value="7" ${defaultLayout===7?'selected':''}>V5 · Önceki tek ders sık form</option><option value="6" ${defaultLayout===6?'selected':''}>V4 · Önceki geniş form</option><option value="5" ${defaultLayout===5?'selected':''}>V3 · Önceki dikey basılı form</option><option value="3" ${defaultLayout===3?'selected':''}>V1 · Eski basılı form</option></select></label></div><div class="mm-optic-pickers795"><button type="button" id="shoot363" onclick="shoot363()">Fotoğraf Çek</button><label class="mm-optic-pick795">🖼️ Optik Görseli Seç<input id="omrPicker795" type="file" accept="image/*" multiple hidden onchange="omrAddSelectedFiles795(event,'picker')"></label></div><div id="omrSelected795" class="mm-optic-selected795"><b>Henüz görsel seçilmedi.</b></div><div class="modal-actions"><button onclick="processOpticalFiles795(window._omrPendingFiles795,'${kind}','${id}')">Optikleri Analiz Et</button><button class="secondary" onclick="openOpticalPreview795('${kind}','${id}')">Formu Gör</button></div><div class="tiny" style="margin-top:8px">İşlem tamamen cihazda yapılır; görseller dışarı gönderilmez.</div>`;if(nav.layout!==null){const picker=el('omrScanLayout795');if(picker&&[...picker.options].some(o=>o.value===nav.layout))picker.value=nav.layout}el('modal').classList.add('open');if(typeof modalUpdateBackButton==='function')modalUpdateBackButton()};
 
 
 /* v7.8.202 — Optik motor çekirdek yardımcıları geri yüklendi.
@@ -19319,7 +19320,7 @@ body.mm229-fresh-home #mobileHomeDashboard>.mm-home-card{height:auto!important;m
 <script type="application/x-mm300" id="mm-teacher-theme239" data-src300="teacher-file-theme239.js?v=7.8.353"></script>
 <script type="application/x-mm300" id="mm-guidance-theme244" data-src300="guidance-file-theme244.js?v=7.8.350"></script>
 <script type="application/x-mm300" data-src300="guidance-clubs350.js?v=7.8.353"></script>
-<script type="application/x-mm300" id="mm-menu240" data-src300="menu240.js?v=7.8.328"></script>
+<script type="application/x-mm300" id="mm-menu240" data-src300="menu240.js?v=7.8.363"></script>
 
 <script type="application/x-mm300" id="mm-home242" data-src300="home242.js"></script>
 
@@ -19331,7 +19332,7 @@ body.mm229-fresh-home #mobileHomeDashboard>.mm-home-card{height:auto!important;m
 
 <script type="application/x-mm300" id="mm-android-class257" data-src300="android-class257.js"></script>
 
-<script type="application/x-mm300" id="mm-trial-report262" data-src300="trial-report262.js"></script>
+<script type="application/x-mm300" id="mm-trial-report262" data-src300="trial-report262.js?v=7.8.363"></script>
 
 <script type="application/x-mm300" id="mm-excel264" data-src300="excel264.js?v=7.8.264"></script>
 
@@ -19378,4 +19379,6 @@ body.mm229-fresh-home #mobileHomeDashboard>.mm-home-card{height:auto!important;m
 <script type="application/x-mm300" data-src300="sok346.js?v=7.8.347"></script>
 <script type="application/x-mm300" data-src300="sok347.js?v=7.8.349"></script>
 <script type="application/x-mm300" data-src300="sok348.js?v=7.8.349"></script>
+<link rel="stylesheet" href="update363.css?v=7.8.363">
+<script type="application/x-mm300" data-src300="update363.js?v=7.8.363"></script>
 <script src="storage300.js?v=7.8.326"></script>

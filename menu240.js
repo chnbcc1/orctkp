@@ -8,6 +8,7 @@
   'Ana Ekran':'M3 10 12 3l9 7M5 9v12h5v-7h4v7h5V9',
   'Sınıflarım':'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M16 3a4 4 0 0 1 0 8M22 21v-2a4 4 0 0 0-3-3.87M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
   'Ödevler':'M4 3h12l4 4v14H4V3m12 0v5h4M8 12h8M8 16h6',
+  'Proje Takibi':'M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6',
   'Denemeler':'M4 20h17M7 16v-5M12 16V6M17 16V9',
   'Ders Programı':'M4 5h16v16H4V5M4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 18h2',
   'Ek Ders':'M5 3h14v18H5zM8 8h8M8 12h2m4 0h2m-8 4h2m4 0h2',
@@ -28,7 +29,7 @@
  drawer.dataset.mmMenu240='true';nav.replaceChildren();nav.setAttribute('aria-label','Uygulama bölümleri');
  for(const [title,items]of[
   ['Başlangıç',['Ana Ekran','Sınıflarım']],
-  ['Ders ve Takip',['Ödevler','Denemeler','Ders Programı','Nöbet','Ek Ders']],
+  ['Ders ve Takip',['Ödevler','Proje Takibi','Denemeler','Ders Programı','Nöbet','Ek Ders']],
   ['Belgeler',['Öğretmen Dosyası','Rehberlik Dosyası','Belge Asistanı','Raporlar']],
   ['Arşiv ve Yönetim',['Eğitim Yılı ve Arşiv','Ayarlar']]
  ]){
