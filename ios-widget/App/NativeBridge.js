@@ -4,18 +4,20 @@
   if (!bridge) return;
   let last = "", lastTime = 0, busy = false;
   function send(type, payload = null) { bridge.postMessage({type, payload}); }
-  let previousSurface;
+  let previousSurface = 'page';
   function updateSurface() {
     const value = document.querySelector('#camera363[open]') ? 'camera' :
       document.querySelector('#modal.open, #projects363[open]') ? 'modal' :
       document.querySelector('#mmMobileDrawer.open') ? 'drawer' : 'page';
     if (value !== previousSurface) { send('surface', value); previousSurface = value; }
   }
+  if (document.documentElement && document.body) {
   document.documentElement.classList.add('mm-native363');
   new MutationObserver(updateSurface).observe(document.body, {
     attributes: true, attributeFilter: ['class','open'], childList: true, subtree: true
   });
   updateSurface();
+  }
   function sync() {
     if (busy) return;
     try {

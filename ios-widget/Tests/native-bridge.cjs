@@ -11,8 +11,8 @@ function boot(host='chnbcc1.github.io') {
   const modal = {querySelector: selector => selector.includes("exportWidgetProgram") ? (showHealth?anchor:null) : button};
   const sandbox = {location:loc, Date, JSON,
     webkit:{messageHandlers:{mualliMate:{postMessage: m=>received.push(m)}}},
-    addEventListener(){},document:{head:{appendChild(node){sandbox.layoutStyle=node;}},addEventListener(){},getElementById:()=>modal,createElement:()=>({style:{},addEventListener:(_, fn)=>{sandbox.clickTools=fn;}})},setInterval(){},
-    MutationObserver: class {constructor(fn){observer=fn;} observe(){}},
+    addEventListener(){},document:{body:{},documentElement:{classList:{add:c=>sandbox.nativeClass=c}},querySelector:s=>s===sandbox.surfaceSelector,head:{appendChild(node){sandbox.layoutStyle=node;}},addEventListener(){},getElementById:()=>modal,createElement:()=>({style:{},addEventListener:(_, fn)=>{sandbox.clickTools=fn;}})},setInterval(){},
+    MutationObserver: class {constructor(fn){observer=fn;} observe(node){if(node===sandbox.document.body)sandbox.surfaceObserver=observer;}},
     MualliMateStorage300:{ready:true,inspect:()=>status},
     settings:{schedule:{entries:[{course:'MAT'}]},dutySchedule:{}},
     normalizeSchedule:x=>x,
@@ -23,6 +23,14 @@ function boot(host='chnbcc1.github.io') {
   return {sandbox,received,status,showHealth:()=>{showHealth=true;observer();},getButton:()=>button};
 }
 const other=boot('example.com');assert.equal(other.sandbox.mualliMateNativeSync,undefined);
+const view=boot();
+assert.equal(view.sandbox.nativeClass,'mm-native363');
+view.sandbox.surfaceSelector='#camera363[open]';
+view.sandbox.surfaceObserver();view.sandbox.surfaceObserver();
+assert.equal(view.received.length,1);
+assert.equal(view.received[0].payload,'camera');
+view.sandbox.surfaceSelector='';view.sandbox.surfaceObserver();
+assert.equal(view.received[1].payload,'page');
 const t=boot();
 assert.equal(t.sandbox.layoutStyle.id,'mmNativeHomeScroll140');
 assert.match(t.sandbox.layoutStyle.textContent,/orientation:portrait/);

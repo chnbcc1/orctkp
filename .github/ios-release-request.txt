@@ -1,1 +1,1 @@
-MualliMate+ 1.5.0: adaptive iOS edges, web 7.8.363 project assessment, multi-shot OMR and reports
+MualliMate+ 1.5.0: adaptive iOS edges, web 7.8.363 project assessment, multi-shot OMR and reports (surface bridge verified)
