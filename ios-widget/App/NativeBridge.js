@@ -18,6 +18,56 @@
   });
   updateSurface();
   }
+  // This interface is also used by cached 7.8.363 pages. The optical engine is unchanged.
+  let optical = null;
+  function validOptical(token) {
+    return !!optical && optical.token === token &&
+      window._omrNav362 === optical.nav && optical.run === optical.nav.run &&
+      typeof window.omrNavActive362 === 'function' && window.omrNavActive362();
+  }
+  window.mualliMateNativeOpticalCapture = function () {
+    if (optical && validOptical(optical.token)) return;
+    const nav = window._omrNav362;
+    if (!nav || !window.omrNavActive362?.()) return;
+    const token = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+    optical = {token, nav, run: nav.run, files: new Map()};
+    send('opticalCapture', token);
+  };
+  window.mmNativeOpticalStage364 = function (token, name, encoded) {
+    if (!validOptical(token) || typeof name !== 'string' || typeof encoded !== 'string' || !encoded) return false;
+    try {
+      const raw = atob(encoded), data = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) data[i] = raw.charCodeAt(i);
+      optical.files.set(name, new File([data], name, {type:'image/jpeg',lastModified:Date.now()}));
+      return true;
+    } catch (_) { return false; }
+  };
+  window.mmNativeOpticalCommit364 = function (token, names) {
+    if (!validOptical(token) || !Array.isArray(names) || !names.length ||
+        new Set(names).size !== names.length || names.some(name => !optical.files.has(name)) ||
+        typeof window.omrAddSelectedFiles795 !== 'function' ||
+        typeof window.processOpticalFiles795 !== 'function') return false;
+    const selected = names.map(name => optical.files.get(name));
+    const nav = optical.nav, run = optical.run;
+    window.omrAddSelectedFiles795({target:{files:selected}}, 'native-camera');
+    optical = null;
+    // Defer recognition until the native camera has closed. No photo is uploaded.
+    setTimeout(() => {
+      if (window._omrNav362 === nav && nav.run === run && window.omrNavActive362())
+        window.processOpticalFiles795(window._omrPendingFiles795, nav.kind, nav.id);
+    }, 350);
+    return true;
+  };
+  window.mmNativeOpticalCancel364 = function (token) {
+    if (optical?.token === token) optical = null;
+  };
+  document.addEventListener('click', event => {
+    if (event.target?.closest?.('#shoot363')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      window.mualliMateNativeOpticalCapture();
+    }
+  }, true);
   function sync() {
     if (busy) return;
     try {

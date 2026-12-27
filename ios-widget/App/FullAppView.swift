@@ -32,6 +32,7 @@ struct FullAppView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ignoresSafeArea(.container, edges: .bottom)
         .background {
             // Extend the active surface behind system indicators, keeping controls inside the safe area.
             VStack(spacing: 0) {
@@ -69,6 +70,20 @@ private struct WebContainer: UIViewRepresentable {
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 }
 
+private final class SafeAreaWebView: WKWebView {
+    private var lastBottom: CGFloat = -1
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        publishBottomInset()
+    }
+    func publishBottomInset(force: Bool = false) {
+        let bottom = max(safeAreaInsets.bottom, window?.safeAreaInsets.bottom ?? 0)
+        guard force || lastBottom != bottom else { return }
+        lastBottom = bottom
+        evaluateJavaScript("document.documentElement?.style.setProperty('--mm-bottom364','\(Int(ceil(bottom)))px')", completionHandler: nil)
+    }
+}
+
 private final class WeakMessageHandler: NSObject, WKScriptMessageHandler {
     weak var target: WebSession?
     init(target: WebSession) { self.target = target }
@@ -97,6 +112,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
     private let snapshotStore = SnapshotStore()
     private let authoritativeKey = "MualliMateNativeScheduleAuthorityV1"
     private var downloads: [ObjectIdentifier: URL] = [:]
+    private var opticalCameraToken: String?
     private var didRecover = false
     private var lastWidgetReload = Date.distantPast
 
@@ -115,11 +131,11 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
             syncStatus = "Widget bağlantısı yüklenemedi"
         }
         config.userContentController = controller
-        let view = WKWebView(frame: .zero, configuration: config)
+        let view = SafeAreaWebView(frame: .zero, configuration: config)
         view.navigationDelegate = self
         view.uiDelegate = self
         view.allowsBackForwardNavigationGestures = true
-        // SwiftUI owns the device safe area; the webpage handles its own scrollable content.
+        // The web surface extends behind the home indicator; its content retains the bottom inset.
         view.scrollView.contentInsetAdjustmentBehavior = .never
         view.scrollView.alwaysBounceVertical = false
         view.scrollView.bounces = false
@@ -159,6 +175,7 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         loadError = nil
     }
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        (webView as? SafeAreaWebView)?.publishBottomInset(force: true)
         loading = false
         loadError = nil
         didRecover = false
@@ -209,6 +226,11 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
             if surface != value { surface = value }
             return
         }
+        if type == "opticalCapture", let token = object["payload"] as? String,
+           token.count <= 120 {
+            openOpticalCamera(token: token)
+            return
+        }
         if type == "tools" { showTools = true; sync(); return }
         if type == "print" {
             let controller = UIPrintInteractionController.shared
@@ -251,6 +273,53 @@ private final class WebSession: NSObject, ObservableObject, WKNavigationDelegate
         } catch {
             syncStatus = "Widget: geçersiz program; son geçerli kayıt korundu"
         }
+    }
+
+    // No website camera permission is used for optical capture.
+    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin,
+                 initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType,
+                 decisionHandler: @escaping (WKPermissionDecision) -> Void) {
+        decisionHandler(.deny)
+    }
+
+    private func cancelOpticalCamera(token: String) {
+        if opticalCameraToken == token { opticalCameraToken = nil }
+        webView.callAsyncJavaScript("window.mmNativeOpticalCancel364?.(token); return true;",
+                                    arguments: ["token": token], in: nil, in: .page, completionHandler: nil)
+    }
+
+    private func openOpticalCamera(token: String) {
+        guard opticalCameraToken == nil else { return }
+        guard let presenter, Self.isAppURL(webView.url) else {
+            cancelOpticalCamera(token: token); return
+        }
+        opticalCameraToken = token
+        let camera = OpticalCameraViewController(transfer: { [weak self] files, completion in
+            guard let self else { completion(false); return }
+            Task { @MainActor in
+                do {
+                    guard self.opticalCameraToken == token, Self.isAppURL(self.webView.url) else {
+                        completion(false); return
+                    }
+                    for url in files {
+                        let bytes = try Data(contentsOf: url).base64EncodedString()
+                        let accepted = try await self.webView.callAsyncJavaScript(
+                            "return window.mmNativeOpticalStage364?.(token, name, bytes) === true;",
+                            arguments: ["token": token, "name": url.lastPathComponent, "bytes": bytes],
+                            in: nil, contentWorld: .page)
+                        guard (accepted as? Bool) == true else { completion(false); return }
+                    }
+                    let accepted = try await self.webView.callAsyncJavaScript(
+                        "return window.mmNativeOpticalCommit364?.(token, names) === true;",
+                        arguments: ["token": token, "names": files.map(\.lastPathComponent)],
+                        in: nil, contentWorld: .page)
+                    guard (accepted as? Bool) == true else { completion(false); return }
+                    self.opticalCameraToken = nil
+                    completion(true)
+                } catch { completion(false) }
+            }
+        }, onCancel: { [weak self] in self?.cancelOpticalCamera(token: token) })
+        presenter.present(camera, animated: true)
     }
 
     private var presenter: UIViewController? {
