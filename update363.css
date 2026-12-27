@@ -72,3 +72,23 @@ body:has(#projects363[open]),body:has(#camera363[open]){overflow:hidden!importan
  #camera363 footer{grid-column:2;grid-row:2/4;grid-template-columns:1fr;padding:5px!important}
  #camera363 p{grid-column:1}
 }
+
+/* Selection panel: one touch per student, editable independent topics. */
+#projects363 .rosterOpen364{width:100%!important;margin:7px 0!important}
+#projects363 .rosterOpen364:disabled{opacity:.48}
+#projects363 .rosterRow364{padding:10px;margin:8px 0;background:#fffdf8;border:1px solid #dfd3b8;border-radius:12px}
+#projects363 .rosterLabel364{display:flex!important;align-items:center;min-height:44px;gap:10px;font-size:16px!important;color:#18352f!important}
+#projects363 .rosterLabel364 input[type=checkbox]{flex:0 0 24px;width:24px!important;height:24px!important;margin:0!important;accent-color:#07665a;appearance:auto!important}
+#projects363 .rosterLabel364 span{min-width:0;overflow-wrap:anywhere}
+#projects363 .rosterRow364 input[readonly]{opacity:.7}
+/* iOS 1.5.1: WKWebView now paints all the way to the home indicator.
+   Only content and the bottom-most interactive elements reserve the safe inset. */
+html.mm-native363{--mm-bottom364:env(safe-area-inset-bottom,0px)}
+html.mm-native363 body.mm-home-viewport:not(.mm-class-open):not(.mm-all-classes-open) main,
+html.mm-native363 body.mm-shell278.mm-class-open main{padding-bottom:calc(16px + var(--mm-bottom364))!important;scroll-padding-bottom:calc(16px + var(--mm-bottom364))}
+html.mm-native363 body.mm-classes-scroll273 #mmAllClassesScreen,
+html.mm-native363 #classModuleOverlay.open{padding-bottom:calc(14px + var(--mm-bottom364))!important}
+html.mm-native363 #modal.open{padding-bottom:max(14px,var(--mm-bottom364))!important}
+html.mm-native363 #projects363{bottom:var(--mm-bottom364);max-height:calc(100dvh - var(--mm-bottom364));margin:auto}
+html.mm-native363 #mmMobileDrawer.open{padding-bottom:max(10px,var(--mm-bottom364))!important}
+#projects363 #saveSelected364{position:sticky;top:0;z-index:2}

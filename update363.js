@@ -57,7 +57,7 @@ window.openProjects363=function(){
  }
  function list(){
   page('Proje Takibi');
-  body.innerHTML='<div class="line363"><select aria-label="Dönem" id="term363">'+['1','2'].map(t=>option(t,t+'. dönem',period===t)).join('')+'</select><select id="filter363" aria-label="Sınıf">'+classes(filter,true)+'</select></div><div class="line363"><input type="search" placeholder="Ad veya numara ara" aria-label="Öğrenci ara" value="'+esc(search)+'"><button class="ok363">+ Öğrenci</button></div><p id="sum363"></p><div id="rows363"></div>';
+  body.innerHTML='<div class="line363"><select aria-label="Dönem" id="term363">'+['1','2'].map(t=>option(t,t+'. dönem',period===t)).join('')+'</select><select id="filter363" aria-label="Sınıf">'+classes(filter,true)+'</select></div><button class="ok363 rosterOpen364">+ Sınıftan Öğrenci Seç</button><input type="search" placeholder="Kayıtlı projelerde ara" aria-label="Öğrenci ara" value="'+esc(search)+'"><p id="sum363"></p><div id="rows363"></div>';
   function rows(){
    const data=[];
    state.classes.forEach((c,i)=>{
@@ -83,31 +83,56 @@ window.openProjects363=function(){
   $('.ok363').onclick=()=>{if(filter!=='')chosen=state.classes[filter];add()};rows();
  }
  function add(){
-  page('Öğrenci Ekle',list);
-  body.innerHTML='<h3>'+period+'. dönem</h3><label>Sınıf<select>'+classes(String(state.classes.indexOf(chosen)),false)+'</select></label><div id="roster363"></div>';
+  page('Öğrenci Seçimi',list);
+  const selection=new Map();
+  body.innerHTML='<label>Sınıf · '+period+'. dönem<select id="class364">'+classes(String(state.classes.indexOf(chosen)),false)+'</select></label><p id="selected364" aria-live="polite"></p><button id="saveSelected364" class="ok363 rosterOpen364" disabled>Seçilenleri Kaydet</button><div id="roster363"></div>';
+  function updateCount(){
+   $('#selected364').textContent=selection.size+' öğrenci seçildi';
+   $('#saveSelected364').disabled=!selection.size;
+  }
   function roster(){
    const box=$('#roster363');box.replaceChildren();
-   const available=chosen?.students.filter(s=>!record(chosen,s))||[];
-   if(!available.length){box.textContent=chosen?'Bu sınıfta eklenebilecek öğrenci yok.':'Önce Sınıflarım bölümüne sınıf ve öğrenci ekleyin.';return}
-   for(const s of available){
-    const b=document.createElement('button');b.className='pRow363';b.textContent=(s.number||'')+' · '+s.name;
-    b.onclick=()=>{
-     pushUndo();
-     const g=getGradeRecord(chosen,s.id,period);
-     g.projectReview363={topic:'',points:[],notes:[]};
-     if(save()===false){delete g.projectReview363;return}
-     search='';edit(chosen,s);
-    };box.append(b);
+   if(!chosen?.students.length){box.textContent='Bu sınıfta henüz öğrenci yok.';return}
+   for(const student of chosen.students){
+    const c=chosen,key=JSON.stringify([c.id,student.id]),existing=record(c,student);
+    const row=document.createElement('div');row.className='rosterRow364';
+    const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=!!existing||selection.has(key);toggle.disabled=!!existing;
+    const label=document.createElement('label');label.className='rosterLabel364';
+    const text=document.createElement('span');text.textContent=(student.number?student.number+' · ':'')+student.name;
+    label.append(toggle,text);row.append(label);
+    const input=document.createElement('input');input.type='text';input.maxLength=250;input.placeholder='Proje konusunu yazın';input.setAttribute('aria-label',student.name+' proje konusu');
+    input.value=existing?.topic||selection.get(key)?.topic||'';input.hidden=!toggle.checked;input.readOnly=!!existing;
+    if(existing){const note=document.createElement('small');note.textContent='Takipte';row.append(note)}
+    row.append(input);
+    toggle.onchange=()=>{
+     input.hidden=!toggle.checked;
+     if(toggle.checked)selection.set(key,{c,student,topic:input.value.trim()});else selection.delete(key);
+     updateCount();
+    };
+    input.oninput=()=>{const selected=selection.get(key);if(selected)selected.topic=input.value.trim()};
+    box.append(row);
    }
   }
-  $('select').onchange=e=>{chosen=state.classes[e.target.value];roster()};roster();
+  $('#class364').onchange=e=>{chosen=state.classes[e.target.value];roster()};
+  $('#saveSelected364').onclick=()=>{
+   const added=[];
+   pushUndo();
+   for(const {c,student,topic} of selection.values()){
+    if(record(c,student))continue;
+    const g=getGradeRecord(c,student.id,period);
+    g.projectReview363={topic,points:[],notes:[]};added.push(g);
+   }
+   if(save()===false){added.forEach(g=>delete g.projectReview363);return}
+   filter='';search='';list();
+  };
+  updateCount();roster();
  }
  function edit(c,s){
   page('Değerlendirme',list);
   const g=getGradeRecord(c,s.id,period),r=g.projectReview363;
   body.innerHTML='<h3>'+esc(label(c,s))+'</h3><div id="score363" role="status"></div>'+
-   '<label>Proje konusu<select id="topic363">'+option('','Konu seçin',!r.topic)+topics.map((t,i)=>option(t,(i+1)+'. '+t,t===r.topic)).join('')+option('*','Diğer konu',!!r.topic&&!topics.includes(r.topic))+'</select></label>'+
-   '<input id="other363" placeholder="Proje konusunu yazın" aria-label="Diğer proje konusu" maxlength="250">'+
+   '<label>Proje konusu<input id="topicText364" maxlength="250" placeholder="Proje konusunu yazın" value="'+esc(r.topic||'')+'"></label>'+
+   '<label>Kılavuzdan konu seç (isteğe bağlı)<select id="topic363">'+option('','Konu seçin')+topics.map((t,i)=>option(t,(i+1)+'. '+t)).join('')+'</select></label>'+
    rubric.map(([title,max],i)=>'<fieldset><label><span>'+(i+1)+'. '+esc(title)+'</span><select data-point="'+i+'">'+option('','—',r.points[i]==null)+Array.from({length:max+1},(_,v)=>option(v,v+' / '+max,r.points[i]===v)).join('')+'</select></label><input maxlength="500" aria-label="'+(i+1)+'. ölçüt notu" placeholder="Not (isteğe bağlı)" data-note="'+i+'" value="'+esc(r.notes[i]||'')+'"></fieldset>').join('')+
    '<button id="remove363">Takipten çıkar</button>';
   function status(){
@@ -123,10 +148,9 @@ window.openProjects363=function(){
    if(save()===false){g.projectReview363=JSON.parse(before);g.project=grade;edit(c,s);return}
    status();
   }
-  const other=$('#other363'),topic=$('#topic363');
-  other.hidden=topic.value!=='*';other.value=other.hidden?'':r.topic;
-  topic.onchange=()=>{other.hidden=topic.value!=='*';if(!other.hidden)other.focus();change(()=>r.topic=other.hidden?topic.value:other.value.trim())};
-  other.onchange=()=>change(()=>r.topic=other.value.trim());
+  const topicText=$('#topicText364'),topic=$('#topic363');
+  topicText.onchange=()=>change(()=>r.topic=topicText.value.trim());
+  topic.onchange=()=>{if(topic.value){topicText.value=topic.value;change(()=>r.topic=topic.value)}};
   body.querySelectorAll('[data-point]').forEach(b=>b.onchange=()=>change(()=>r.points[+b.dataset.point]=b.value===''?null:Number(b.value),true));
   body.querySelectorAll('[data-note]').forEach(b=>b.onchange=()=>change(()=>r.notes[+b.dataset.note]=b.value));
   $('#remove363').onclick=()=>{
@@ -144,6 +168,8 @@ window.openProjects363=function(){
 
 // A separate capture session leaves imported files and the scan layout intact.
 window.shoot363=async function(){
+ if(typeof window.mualliMateNativeOpticalCapture==='function'){window.mualliMateNativeOpticalCapture();return}
+ if(window.webkit?.messageHandlers?.mualliMate){alert('Seri çekim için TestFlight üzerinden MualliMate+ 1.5.1 veya daha yeni sürümü yükleyin.');return}
  const nav=window._omrNav362;
  if(!nav||document.getElementById('camera363'))return;
  const run=nav.run,shots=[],d=document.createElement('dialog');
