@@ -959,7 +959,7 @@ input[type="file"]:focus, select:focus, textarea:focus{
 <link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#064e43">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Öğrenci Takip Sistemi">
+<meta name="apple-mobile-web-app-title" content="Öğretmen Yardımcı Asistanı">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -2415,7 +2415,7 @@ html.mm-first-paint-lock,html.mm-first-paint-lock body{
 
 <div id="lockScreen" class="lock">
   <div class="lockbox">
-    <div class="premium-login-brand"><img src="./icons/icon-192.png" alt="MualliMate+"><div><h2>MualliMate+</h2><span>Öğrenci Takip Sistemi</span></div></div>
+    <div class="premium-login-brand"><img src="./icons/icon-192.png" alt="MualliMate+"><div><h2>MualliMate+</h2><span>Öğretmen Yardımcı Asistanı</span></div></div>
     <div id="lockInfo" class="tiny"></div>
     <script type="application/x-mm300" id="v78103-lockinfo-prepaint">
     (function(){
@@ -2571,7 +2571,7 @@ html.mm-first-paint-lock,html.mm-first-paint-lock body{
 
 <header>
 <button id="mmMenuBtn" class="mm-menu-btn" onclick="openMobileDrawer()" aria-label="Menüyü aç" title="Menü">☰</button>
-<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.364</span><small>Öğrenci Takip Sistemi · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
+<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.365</span><small>Öğretmen Yardımcı Asistanı · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
 <div id="headerControls" class="header-controls">
 <div id="profileChip" class="profile-chip" onclick="openSettings()" title="Profil ve ayarlar">
   <div id="profileAvatarFallback" class="profile-avatar profile-avatar-fallback">Ö</div>
@@ -4704,7 +4704,7 @@ function openTodayHomeworkControl(){
   el("modalTitle").textContent="Ödev Kontrolü";el("modalSubtitle").textContent=`${c.name} · bugün`;
   el("modalBody").innerHTML=due.map(h=>`<div class="card quick-homework"><b>${esc(h.name)}</b><button onclick="openQuickHomework('${c.id}','${h.id}')">Kontrolü Aç</button></div>`).join(""); el("modal").classList.add("open");modalUpdateBackButton();
 }
-function openQuickLesson(){const q=quickLessonContext(new Date()),x=q.info,e=q.e,c=q.c;el("modalTitle").textContent="Hızlı Ders";el("modalSubtitle").textContent="Ders programı · ödev kontrolü";if(x.type!=="now"&&x.type!=="next"){el("modalBody").innerHTML=`<div class="empty">${esc(x.text||"Şu anda hazırlanacak ders görünmüyor.")}</div><div class="modal-actions"><button onclick="openSchedule()">Ders Programını Aç</button></div>`;el("modal").classList.add("open");return;}const mode=x.type==="now"?"ŞU ANKİ DERS":"SIRADAKİ DERS",p=x.period||{},due=c?homeworkDueOn(c,q.today):[];const dueHTML=due.length?`<div><b>📚 Bugün kontrol edilecek ${due.length} ödev var</b>${due.map(h=>`<div class="quick-homework"><b>${esc(h.name)}</b><small>Son teslim / kontrol günü: bugün</small><button onclick="openQuickHomework('${c.id}','${h.id}')">Ödev Kontrolünü Aç</button></div>`).join("")}</div>`:`<div class="card" style="margin-top:10px"><b>✓ Bugün kontrol edilecek ödev yok</b></div>`;el("modalBody").innerHTML=`<div class="quick-lesson-hero"><div class="ql-kicker">${mode}</div><div class="ql-title">${esc(e.className||"")} ${e.course?"· "+esc(e.course):""}</div><div class="ql-sub">${esc(p.start||"")}–${esc(p.end||"")}${x.type==="now"?` · ${x.minutesLeft} dk kaldı`:` · ${formatScheduleCountdown(x.minutesUntil||0)}`}</div></div>${c?`<div class="quick-lesson-actions"><button onclick="openQuickClass('${c.id}')">Sınıfı Aç</button><button class="secondary" onclick="openSchedule()">Ders Programı</button></div>${dueHTML}${quickUpcomingHomeworkHTML(c,q.today)}`:`<div class="card"><b>${esc(e.className||"Bu sınıf")} uygulamada kayıtlı değil.</b><div class="tiny">Hızlı ödev kontrolü için sınıfı Öğrenci Takip Sistemi'ne ekleyin.</div></div><div class="modal-actions"><button class="secondary" onclick="openSchedule()">Ders Programı</button></div>`}`;el("modal").classList.add("open");}
+function openQuickLesson(){const q=quickLessonContext(new Date()),x=q.info,e=q.e,c=q.c;el("modalTitle").textContent="Hızlı Ders";el("modalSubtitle").textContent="Ders programı · ödev kontrolü";if(x.type!=="now"&&x.type!=="next"){el("modalBody").innerHTML=`<div class="empty">${esc(x.text||"Şu anda hazırlanacak ders görünmüyor.")}</div><div class="modal-actions"><button onclick="openSchedule()">Ders Programını Aç</button></div>`;el("modal").classList.add("open");return;}const mode=x.type==="now"?"ŞU ANKİ DERS":"SIRADAKİ DERS",p=x.period||{},due=c?homeworkDueOn(c,q.today):[];const dueHTML=due.length?`<div><b>📚 Bugün kontrol edilecek ${due.length} ödev var</b>${due.map(h=>`<div class="quick-homework"><b>${esc(h.name)}</b><small>Son teslim / kontrol günü: bugün</small><button onclick="openQuickHomework('${c.id}','${h.id}')">Ödev Kontrolünü Aç</button></div>`).join("")}</div>`:`<div class="card" style="margin-top:10px"><b>✓ Bugün kontrol edilecek ödev yok</b></div>`;el("modalBody").innerHTML=`<div class="quick-lesson-hero"><div class="ql-kicker">${mode}</div><div class="ql-title">${esc(e.className||"")} ${e.course?"· "+esc(e.course):""}</div><div class="ql-sub">${esc(p.start||"")}–${esc(p.end||"")}${x.type==="now"?` · ${x.minutesLeft} dk kaldı`:` · ${formatScheduleCountdown(x.minutesUntil||0)}`}</div></div>${c?`<div class="quick-lesson-actions"><button onclick="openQuickClass('${c.id}')">Sınıfı Aç</button><button class="secondary" onclick="openSchedule()">Ders Programı</button></div>${dueHTML}${quickUpcomingHomeworkHTML(c,q.today)}`:`<div class="card"><b>${esc(e.className||"Bu sınıf")} uygulamada kayıtlı değil.</b><div class="tiny">Hızlı ödev kontrolü için sınıfı Öğretmen Yardımcı Asistanı'ne ekleyin.</div></div><div class="modal-actions"><button class="secondary" onclick="openSchedule()">Ders Programı</button></div>`}`;el("modal").classList.add("open");}
 function openQuickClass(cid){const c=state.classes.find(x=>x.id===cid);if(!c)return;currentClassId=c.id;save();closeModal();render();}
 function openQuickHomework(cid,hid){const c=state.classes.find(x=>x.id===cid);if(!c)return;currentClassId=c.id;save();render();openHomework(hid);}
 
@@ -5026,7 +5026,7 @@ function acceptSchedulePdf(){
 }
 function openClassFromSchedule(className){
   const target=state.classes.find(c=>normName(c.name)===normName(className));
-  if(!target)return alert(`${className} sınıfı henüz Öğrenci Takip Sistemi'nde oluşturulmamış.`);
+  if(!target)return alert(`${className} sınıfı henüz Öğretmen Yardımcı Asistanı'nde oluşturulmamış.`);
   currentClassId=target.id;save();closeModal();render();
 }
 
@@ -7746,7 +7746,7 @@ function exportHomeworkJPEG(hid){
    x.fillStyle=col+'18';roundRectCanvas(x,bx,by,badgeW,30,15);x.fill();x.strokeStyle=col;x.lineWidth=1;x.stroke();x.fillStyle=col;x.textAlign='center';x.fillText(label,bx+badgeW/2,by+20);x.textAlign='left';
    x.strokeStyle='#dde5e0';x.lineWidth=1;x.beginPath();x.moveTo(tableX,y+rh);x.lineTo(tableX+tableW,y+rh);x.stroke()
  });
- const fy=ty+tableHeadH+students.length*rh+43;x.fillStyle='#435a52';x.font='bold 17px Arial';x.fillText(`Toplam ${students.length} öğrenci  •  Kontrol edilen ${checked}  •  Tamamlanma %${rate}`,margin,fy);x.textAlign='right';x.fillStyle='#274f43';x.font='bold 17px Arial';x.fillText('MualliMate+  •  Öğrenci Takip Sistemi',w-margin,fy);x.textAlign='left';
+ const fy=ty+tableHeadH+students.length*rh+43;x.fillStyle='#435a52';x.font='bold 17px Arial';x.fillText(`Toplam ${students.length} öğrenci  •  Kontrol edilen ${checked}  •  Tamamlanma %${rate}`,margin,fy);x.textAlign='right';x.fillStyle='#274f43';x.font='bold 17px Arial';x.fillText('MualliMate+  •  Öğretmen Yardımcı Asistanı',w-margin,fy);x.textAlign='left';
  downloadCanvas(cv,`${safe(c.name)}_${safe(h.name)}_Odev_Kontrol_Raporu.jpg`)
 }
 function downloadCanvas(cv,name){
@@ -11618,7 +11618,7 @@ html.app-locked,body.app-locked{
     cards.forEach((a,i)=>{const cx=margin+i*(cw+gap);x.fillStyle='#fffdf8';roundRectCanvas(x,cx,cy,cw,ch,16);x.fill();x.strokeStyle='#d8cda9';x.lineWidth=1.5;x.stroke();x.fillStyle=a[2];x.font='bold 28px Arial';x.textAlign='center';x.fillText(String(a[1]),cx+cw/2,cy+35);x.fillStyle='#33443e';x.font='bold 14px Arial';x.fillText(a[0],cx+cw/2,cy+61)});x.textAlign='left';
     const ty=headerH+summaryH-36,tableW=1040,tableX=(w-tableW)/2,noW=76,nameW=390,scoreW=92,statusW=tableW-noW-nameW-scoreW*3;x.fillStyle='#ddd3b7';roundRectCanvas(x,tableX,ty,tableW,tableHeadH,10);x.fill();x.strokeStyle='#c7b98f';x.lineWidth=1.2;x.stroke();x.fillStyle='#173d33';x.font='bold 17px Arial';x.fillText('NO',tableX+14,ty+35);x.fillText('ÖĞRENCİ ADI SOYADI',tableX+noW+14,ty+35);['DOĞRU','YANLIŞ','BOŞ'].forEach((t,j)=>{x.textAlign='center';x.fillText(t,tableX+noW+nameW+scoreW*j+scoreW/2,ty+35)});x.textAlign='left';x.fillText('DURUM',tableX+noW+nameW+scoreW*3+14,ty+35);
     students.forEach((st,i)=>{const y=ty+tableHeadH+i*rh,v=status(c,st.id,h.id),r=resultObj(h,st.id),valid=resultValid(h,r);x.fillStyle=i%2?'#fffdf8':'#eef3ef';x.fillRect(tableX,y,tableW,rh);x.fillStyle='#253b35';x.font='17px Arial';x.fillText(String(st.number||'—'),tableX+14,y+31);drawFullStudentName(x,st.name,tableX+noW+14,y+15,nameW-24,rh-4,{maxFont:17,minFont:12,maxLines:2,weight:'normal',align:'left'});const vals=valid?[r.correct,r.wrong,r.blank]:['—','—','—'];x.font='bold 16px Arial';vals.forEach((val,j)=>{x.textAlign='center';x.fillStyle=j===0?'#15803d':j===1?'#c62828':'#c56a00';x.fillText(String(val),tableX+noW+nameW+scoreW*j+scoreW/2,y+31)});x.textAlign='left';const label=v==='done'?'YAPTI':v==='partial'?'KISMEN':v==='excused'?'MAZERETLİ':v==='missing'?'YAPMADI':'KONTROL EDİLMEDİ',col=v==='done'?'#15803d':v==='partial'?'#7c3aed':v==='excused'?'#c56a00':v==='missing'?'#c62828':'#64748b';x.font='bold 13px Arial';const bx=tableX+noW+nameW+scoreW*3+10,badgeW=Math.min(statusW-20,Math.max(105,x.measureText(label).width+26)),by=y+9;x.fillStyle=col+'18';roundRectCanvas(x,bx,by,badgeW,30,15);x.fill();x.strokeStyle=col;x.lineWidth=1;x.stroke();x.fillStyle=col;x.textAlign='center';x.fillText(label,bx+badgeW/2,by+20);x.textAlign='left';x.strokeStyle='#dde5e0';x.beginPath();x.moveTo(tableX,y+rh);x.lineTo(tableX+tableW,y+rh);x.stroke()});
-    const fy=ty+tableHeadH+students.length*rh+43;x.fillStyle='#435a52';x.font='bold 17px Arial';x.fillText(`Toplam ${students.length} öğrenci  •  Sonuç girilen ${s.entered}  •  Ort. doğru ${fmt(s.avgCorrect)}`,margin,fy);x.textAlign='right';x.fillStyle='#274f43';x.fillText('MualliMate+  •  Öğrenci Takip Sistemi',w-margin,fy);x.textAlign='left';downloadCanvas(cv,`${safe(c.name)}_${safe(h.name)}_Test_Odevi_Raporu.jpg`)
+    const fy=ty+tableHeadH+students.length*rh+43;x.fillStyle='#435a52';x.font='bold 17px Arial';x.fillText(`Toplam ${students.length} öğrenci  •  Sonuç girilen ${s.entered}  •  Ort. doğru ${fmt(s.avgCorrect)}`,margin,fy);x.textAlign='right';x.fillStyle='#274f43';x.fillText('MualliMate+  •  Öğretmen Yardımcı Asistanı',w-margin,fy);x.textAlign='left';downloadCanvas(cv,`${safe(c.name)}_${safe(h.name)}_Test_Odevi_Raporu.jpg`)
   }
 })();
 </script>
@@ -11730,7 +11730,7 @@ html.app-locked,body.app-locked{
     cards.forEach((a,i)=>{const cx=margin+i*(cw+gap);x.fillStyle='#fffdf8';roundRectCanvas(x,cx,cy,cw,ch,16);x.fill();x.strokeStyle='#d8cda9';x.lineWidth=1.5;x.stroke();x.fillStyle=a[2];x.font='bold 28px Arial';x.textAlign='center';x.fillText(String(a[1]),cx+cw/2,cy+35);x.fillStyle='#33443e';x.font='bold 14px Arial';x.fillText(a[0],cx+cw/2,cy+61)});x.textAlign='left';
     const ty=headerH+summaryH-36,tableW=1100,tableX=(w-tableW)/2,noW=70,nameW=310,scoreW=72,pctW=90,feedbackW=tableW-noW-nameW-scoreW*3-pctW;x.fillStyle='#ddd3b7';roundRectCanvas(x,tableX,ty,tableW,tableHeadH,10);x.fill();x.strokeStyle='#c7b98f';x.lineWidth=1.2;x.stroke();x.fillStyle='#173d33';x.font='bold 16px Arial';x.fillText('NO',tableX+12,ty+35);x.fillText('ÖĞRENCİ ADI SOYADI',tableX+noW+12,ty+35);['DOĞRU','YANLIŞ','BOŞ'].forEach((t,j)=>{x.textAlign='center';x.fillText(t,tableX+noW+nameW+scoreW*j+scoreW/2,ty+35)});x.fillText('BAŞARI',tableX+noW+nameW+scoreW*3+pctW/2,ty+35);x.textAlign='left';x.fillText('GERİ BİLDİRİM',tableX+noW+nameW+scoreW*3+pctW+14,ty+35);
     students.forEach((st,i)=>{const y=ty+tableHeadH+i*rh,r=resultObj(h,st.id),valid=resultValid(h,r),p=pctFor(h,r),f=feedbackInfo(p);x.fillStyle=i%2?'#fffdf8':'#eef3ef';x.fillRect(tableX,y,tableW,rh);x.fillStyle='#253b35';x.font='16px Arial';x.fillText(String(st.number||'—'),tableX+12,y+31);drawFullStudentName(x,st.name,tableX+noW+12,y+15,nameW-22,rh-4,{maxFont:16,minFont:11,maxLines:2,weight:'normal',align:'left'});const vals=valid?[r.correct,r.wrong,r.blank]:['—','—','—'];x.font='bold 15px Arial';vals.forEach((val,j)=>{x.textAlign='center';x.fillStyle=j===0?'#15803d':j===1?'#c62828':'#c56a00';x.fillText(String(val),tableX+noW+nameW+scoreW*j+scoreW/2,y+31)});x.fillStyle=valid?'#075f52':'#64748b';x.fillText(valid?`%${p}`:'—',tableX+noW+nameW+scoreW*3+pctW/2,y+31);x.textAlign='left';x.fillStyle=f.color;x.font='bold 14px Arial';x.fillText(f.label,tableX+noW+nameW+scoreW*3+pctW+14,y+31);x.strokeStyle='#dde5e0';x.beginPath();x.moveTo(tableX,y+rh);x.lineTo(tableX+tableW,y+rh);x.stroke()});
-    const fy=ty+tableHeadH+students.length*rh+43;x.fillStyle='#435a52';x.font='bold 17px Arial';x.fillText(`Toplam ${students.length} öğrenci  •  Sonuç girilen ${s.entered}  •  Sonuç bekleyen ${s.pending}  •  Ort. başarı %${Math.round(s.avgPct)}`,margin,fy);x.textAlign='right';x.fillStyle='#274f43';x.fillText('MualliMate+  •  Öğrenci Takip Sistemi',w-margin,fy);x.textAlign='left';downloadCanvas(cv,`${safe(c.name)}_${safe(h.name)}_Test_Odevi_Raporu.jpg`)
+    const fy=ty+tableHeadH+students.length*rh+43;x.fillStyle='#435a52';x.font='bold 17px Arial';x.fillText(`Toplam ${students.length} öğrenci  •  Sonuç girilen ${s.entered}  •  Sonuç bekleyen ${s.pending}  •  Ort. başarı %${Math.round(s.avgPct)}`,margin,fy);x.textAlign='right';x.fillStyle='#274f43';x.fillText('MualliMate+  •  Öğretmen Yardımcı Asistanı',w-margin,fy);x.textAlign='left';downloadCanvas(cv,`${safe(c.name)}_${safe(h.name)}_Test_Odevi_Raporu.jpg`)
   }
 })();
 </script>
@@ -17938,7 +17938,7 @@ function exportTestReport150(c,h){
  const ty=headerH+summaryH-34,tableW=w-2*margin,tableX=margin,noW=60,nameW=255,scoreW=58,netW=78,pctW=82,feedbackW=tableW-noW-nameW-scoreW*3-netW-pctW;
  x.fillStyle='#ddd3b7';roundRectCanvas(x,tableX,ty,tableW,tableHeadH,10);x.fill();x.strokeStyle='#c7b98f';x.lineWidth=1.2;x.stroke();x.fillStyle='#173d33';x.font='bold 14px Arial';x.fillText('NO',tableX+10,ty+36);x.fillText('ÖĞRENCİ ADI SOYADI',tableX+noW+10,ty+36);let sx=tableX+noW+nameW;['D','Y','B'].forEach((t,j)=>{x.textAlign='center';x.fillText(t,sx+scoreW*j+scoreW/2,ty+36)});sx+=scoreW*3;x.fillText('NET',sx+netW/2,ty+36);sx+=netW;x.fillText('BAŞARI',sx+pctW/2,ty+36);sx+=pctW;x.textAlign='left';x.fillText('DEĞERLENDİRME',sx+12,ty+36);
  students.forEach((st,i)=>{const y=ty+tableHeadH+i*rh,a=row150(h,st.id),fb=a?feedback150(a.pct,String(st.id)+String(h.id)):{text:'Sonuç girilmedi.',color:'#64748b'};x.fillStyle=i%2?'#fffdf8':'#eef3ef';x.fillRect(tableX,y,tableW,rh);x.fillStyle='#253b35';x.font='15px Arial';x.fillText(String(st.number||'—'),tableX+10,y+39);drawFullStudentName(x,st.name,tableX+noW+10,y+14,nameW-20,rh-4,{maxFont:15,minFont:10,maxLines:2,weight:'normal',align:'left'});let xx=tableX+noW+nameW;x.font='bold 14px Arial';const vals=a?[a.d,a.w,a.b]:['—','—','—'];vals.forEach((val,j)=>{x.textAlign='center';x.fillStyle=j===0?'#15803d':j===1?'#c62828':'#64748b';x.fillText(String(val),xx+scoreW*j+scoreW/2,y+39)});xx+=scoreW*3;x.fillStyle=a?'#075f52':'#64748b';x.fillText(a?fmt150(a.net,2):'—',xx+netW/2,y+39);xx+=netW;x.fillText(a?`%${a.pct}`:'—',xx+pctW/2,y+39);xx+=pctW;x.textAlign='left';x.fillStyle=fb.color;x.font='bold 12px Arial';const lines=wrap150(x,fb.text,feedbackW-20,2);const base=y+(rh-(lines.length-1)*16)/2+4;lines.forEach((line,k)=>x.fillText(line,xx+10,base+k*16));x.strokeStyle='#dde5e0';x.beginPath();x.moveTo(tableX,y+rh);x.lineTo(tableX+tableW,y+rh);x.stroke()});
- const fy=ty+tableHeadH+students.length*rh+38;x.fillStyle='#435a52';x.font='bold 16px Arial';x.fillText(`Toplam ${students.length} öğrenci  •  Sonuç girilen ${m.entered}  •  Sonuç bekleyen ${m.pending}  •  Ort. Net ${fmt150(m.avgNet)}  •  Net başarı %${m.netPct}`,margin,fy);x.fillStyle='#64748b';x.font='13px Arial';x.fillText('Net hesabı: Doğru − Yanlış / 4',margin,fy+28);x.textAlign='right';x.fillStyle='#274f43';x.font='bold 15px Arial';x.fillText('MualliMate+  •  Öğrenci Takip Sistemi',w-margin,fy+28);x.textAlign='left';downloadCanvas(cv,`${safe(c.name)}_${safe(h.name)}_Test_Odevi_Raporu.jpg`)
+ const fy=ty+tableHeadH+students.length*rh+38;x.fillStyle='#435a52';x.font='bold 16px Arial';x.fillText(`Toplam ${students.length} öğrenci  •  Sonuç girilen ${m.entered}  •  Sonuç bekleyen ${m.pending}  •  Ort. Net ${fmt150(m.avgNet)}  •  Net başarı %${m.netPct}`,margin,fy);x.fillStyle='#64748b';x.font='13px Arial';x.fillText('Net hesabı: Doğru − Yanlış / 4',margin,fy+28);x.textAlign='right';x.fillStyle='#274f43';x.font='bold 15px Arial';x.fillText('MualliMate+  •  Öğretmen Yardımcı Asistanı',w-margin,fy+28);x.textAlign='left';downloadCanvas(cv,`${safe(c.name)}_${safe(h.name)}_Test_Odevi_Raporu.jpg`)
 }
 const oldExport150=window.exportHomeworkJPEG;
 window.exportHomeworkJPEG=function(hid){const c=typeof cls==='function'?cls():null,h=c?.homeworks?.find(x=>String(x.id)===String(hid));if(!c||!h||q150(h)<=0)return typeof oldExport150==='function'?oldExport150.apply(this,arguments):undefined;return exportTestReport150(c,h)};
@@ -18948,7 +18948,7 @@ body.mm-optic-diag-active198.modal-page-locked{touch-action:auto!important}
      x.fillStyle='#f4f1e7';x.fillRect(0,0,W,H);x.fillStyle='#064e3b';x.fillRect(0,0,W,156);x.fillStyle='#d6b45b';x.fillRect(0,156,W,5);
      text('TEST ÖDEVİ SIRALAMA RAPORU',M,49,31,'#fff',true,'left',760);
      text(h.name||'Test',M,89,27,'#fff',true,'left',760);
-     text(teacher?'Ders Öğretmeni: '+teacher:'MualliMate+ · Öğrenci Takip Sistemi',M,128,21,'#eef4f1',false,'left',740);
+     text(teacher?'Ders Öğretmeni: '+teacher:'MualliMate+ · Öğretmen Yardımcı Asistanı',M,128,21,'#eef4f1',false,'left',740);
      const date=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))?String(v).split('-').reverse().join('.'):String(v||'');
      if(h.given)text('Verilme: '+date(h.given),W-M,49,18,'#dbe7e2',false,'right',330);
      if(h.due)text('Son teslim: '+date(h.due),W-M,88,18,'#dbe7e2',false,'right',330);
@@ -19352,7 +19352,7 @@ body.mm229-fresh-home #mobileHomeDashboard>.mm-home-card{height:auto!important;m
 <script type="application/x-mm300" id="mm-ios-return279" data-src300="ios-return279.js?v=7.8.326"></script>
 <script type="application/x-mm300" id="mm-keyboard285" data-src300="keyboard285.js?v=7.8.326"></script>
 
-<script type="application/x-mm300" id="mm-reports288" data-src300="reports288.js?v=7.8.326"></script>
+<script type="application/x-mm300" id="mm-reports288" data-src300="reports288.js?v=7.8.365"></script>
 
 <script type="application/x-mm300" id="mm-safe-area289" data-src300="safe-area289.js?v=7.8.326"></script>
 
@@ -19379,6 +19379,6 @@ body.mm229-fresh-home #mobileHomeDashboard>.mm-home-card{height:auto!important;m
 <script type="application/x-mm300" data-src300="sok346.js?v=7.8.347"></script>
 <script type="application/x-mm300" data-src300="sok347.js?v=7.8.349"></script>
 <script type="application/x-mm300" data-src300="sok348.js?v=7.8.349"></script>
-<link rel="stylesheet" href="update363.css?v=7.8.364">
-<script type="application/x-mm300" data-src300="update363.js?v=7.8.364"></script>
+<link rel="stylesheet" href="update363.css?v=7.8.365">
+<script type="application/x-mm300" data-src300="update363.js?v=7.8.365"></script>
 <script src="storage300.js?v=7.8.326"></script>

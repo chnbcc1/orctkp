@@ -92,3 +92,49 @@ html.mm-native363 #modal.open{padding-bottom:max(14px,var(--mm-bottom364))!impor
 html.mm-native363 #projects363{bottom:var(--mm-bottom364);max-height:calc(100dvh - var(--mm-bottom364));margin:auto}
 html.mm-native363 #mmMobileDrawer.open{padding-bottom:max(10px,var(--mm-bottom364))!important}
 #projects363 #saveSelected364{position:sticky;top:0;z-index:2}
+
+/* 7.8.365: only the portrait home is a fixed, fitted viewport.
+   All class screens, drawers and dialogs retain their own scrolling. */
+@media(max-width:700px) and (orientation:portrait){
+ html:has(body.mm-home-fit365),html body.mm-home-fit365{
+  height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+  overflow:hidden!important;overscroll-behavior:none!important;margin:0!important;padding-bottom:0!important
+ }
+ html body.mm-home-fit365{position:fixed!important;inset:0!important;width:100%!important;box-sizing:border-box!important}
+ html body.mm-home-fit365 .layout,html body.mm-home-fit365 main{
+  height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+  margin-bottom:0!important
+ }
+ html body.mm-home-fit365 main,
+ html.mm-native363 body.mm-home-fit365.mm-home-viewport:not(.mm-class-open):not(.mm-all-classes-open) main{
+  padding-bottom:0!important;scroll-padding-bottom:0!important
+ }
+ html body.mm-home-fit365 #mobileHomeDashboard{
+  --mm-safe365:var(--mm-bottom364,env(safe-area-inset-bottom,0px));
+  display:flex!important;flex-flow:column nowrap!important;align-items:stretch!important;justify-content:flex-start!important;
+  height:auto!important;min-height:0!important;max-height:none!important;grid-template-rows:none!important;
+  gap:6px!important;overflow:visible!important;margin-bottom:0!important;padding-bottom:0!important;
+  zoom:var(--mm-home-zoom365,1)
+ }
+ html body.mm-home-fit365 #mobileHomeDashboard>.mm-home-card{
+  flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;
+  gap:4px!important;padding:8px 10px!important;box-sizing:border-box!important
+ }
+ html body.mm-home-fit365 #mobileHomeDashboard .mm-section-head{
+  flex:0 0 auto!important;min-height:24px!important;margin:0 0 4px!important
+ }
+ html body.mm-home-fit365 #mobileHomeDashboard .mm217-week-scroll{
+  flex:none!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important
+ }
+ html body.mm-home-fit365 #mobileHomeDashboard .mm217-week-table th,
+ html body.mm-home-fit365 #mobileHomeDashboard .mm217-week-table td{
+  height:16px!important;padding:1px!important;line-height:1.12!important
+ }
+ html body.mm-home-fit365 #mobileHomeDashboard .mm-quick-grid,
+ html body.mm-home-fit365 #mobileHomeDashboard .mm-class-strip{
+  flex:0 0 auto!important;height:auto!important;min-height:0!important;max-height:none!important
+ }
+ html body.mm-home-fit365 #mobileHomeDashboard .mm-class-strip{overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x}
+ html body.mm-home-fit365 #mobileHomeDashboard .mm-quick-grid button{height:auto!important;min-height:48px!important;padding:5px 3px!important}
+ html body.mm-home-fit365 #mobileHomeDashboard .mm-class-chip{height:auto!important;min-height:52px!important;padding:5px!important}
+}

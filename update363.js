@@ -1,4 +1,4 @@
-/* MualliMate+ 7.8.363 — dönem ve öğrenci bazlı proje değerlendirmesi */
+/* MualliMate+ 7.8.365 — dönem ve öğrenci bazlı proje değerlendirmesi */
 (()=>{
 'use strict';
 const lock=document.getElementById('lockScreen');
@@ -20,7 +20,6 @@ const rubric=[
  ['Özgünlük, süreç günlüğü ve sözlü doğrulama',10],
  ['Biçim, dil, kaynakça ve zamanında teslim',5]
 ];
-const topics=['Doğrusal fonksiyonlar ve günlük yaşam','Algoritma ve akış şeması','Şifreleme ve şifre çözme algoritmaları','Üçgenlerde eşlik ve benzerlik','Tales ve Öklid teoremleri','Deneysel ve teorik olasılık','Günlük yaşamda olasılık'];
 function summary(r){
  let sum=0,count=0;
  rubric.forEach(([,max],i)=>{
@@ -73,7 +72,7 @@ window.openProjects363=function(){
    for(const a of data){
     const {c,s,r,sum,count,done}=a,b=document.createElement('button');
     b.className='pRow363';
-    b.innerHTML='<span><b>'+esc(s.name)+'</b><small>'+esc(c.name)+' · '+esc(s.number||'—')+'</small><small>'+esc(r.topic||'Konu seçilmedi')+'</small></span><strong>'+(done?sum+' / 100':count+' / 10 ölçüt')+'</strong>';
+    b.innerHTML='<span><b>'+esc(s.name)+'</b><small>'+esc(c.name)+' · '+esc(s.number||'—')+'</small><small>'+esc(r.topic||'Konu yazılmadı')+'</small></span><strong>'+(done?sum+' / 100':count+' / 10 ölçüt')+'</strong>';
     b.onclick=()=>edit(c,s);box.append(b);
    }
   }
@@ -132,7 +131,6 @@ window.openProjects363=function(){
   const g=getGradeRecord(c,s.id,period),r=g.projectReview363;
   body.innerHTML='<h3>'+esc(label(c,s))+'</h3><div id="score363" role="status"></div>'+
    '<label>Proje konusu<input id="topicText364" maxlength="250" placeholder="Proje konusunu yazın" value="'+esc(r.topic||'')+'"></label>'+
-   '<label>Kılavuzdan konu seç (isteğe bağlı)<select id="topic363">'+option('','Konu seçin')+topics.map((t,i)=>option(t,(i+1)+'. '+t)).join('')+'</select></label>'+
    rubric.map(([title,max],i)=>'<fieldset><label><span>'+(i+1)+'. '+esc(title)+'</span><select data-point="'+i+'">'+option('','—',r.points[i]==null)+Array.from({length:max+1},(_,v)=>option(v,v+' / '+max,r.points[i]===v)).join('')+'</select></label><input maxlength="500" aria-label="'+(i+1)+'. ölçüt notu" placeholder="Not (isteğe bağlı)" data-note="'+i+'" value="'+esc(r.notes[i]||'')+'"></fieldset>').join('')+
    '<button id="remove363">Takipten çıkar</button>';
   function status(){
@@ -148,9 +146,8 @@ window.openProjects363=function(){
    if(save()===false){g.projectReview363=JSON.parse(before);g.project=grade;edit(c,s);return}
    status();
   }
-  const topicText=$('#topicText364'),topic=$('#topic363');
+  const topicText=$('#topicText364');
   topicText.onchange=()=>change(()=>r.topic=topicText.value.trim());
-  topic.onchange=()=>{if(topic.value){topicText.value=topic.value;change(()=>r.topic=topic.value)}};
   body.querySelectorAll('[data-point]').forEach(b=>b.onchange=()=>change(()=>r.points[+b.dataset.point]=b.value===''?null:Number(b.value),true));
   body.querySelectorAll('[data-note]').forEach(b=>b.onchange=()=>change(()=>r.notes[+b.dataset.note]=b.value));
   $('#remove363').onclick=()=>{
@@ -229,4 +226,55 @@ window.shoot363=async function(){
   done.disabled=false;done.textContent='Görsel seç';done.onclick=()=>{d.close();document.getElementById('omrPicker795')?.click()};
  }
 };
+})();
+
+/* One fixed home screen; measure the natural content after every schedule/profile change.
+   Existing native 1.5.1 clients may still inject the obsolete scroll override. */
+(()=>{
+ 'use strict';
+ if(!document.querySelector||!window.matchMedia)return;
+ const media=matchMedia('(max-width:700px) and (orientation:portrait)');
+ let frame=0;
+ const home=document.getElementById('mobileHomeDashboard');
+ if(!home)return;
+ function schedule(){if(!frame)frame=requestAnimationFrame(fit)}
+ function fit(){
+  frame=0;
+  document.getElementById('mmNativeHomeScroll140')?.remove();
+  const body=document.body;
+  const on=media.matches&&!home.hidden&&getComputedStyle(home).display!=='none'&&
+   !['mm-class-open','mm-all-classes-open','mm-modal-open','modal-page-locked','mm-optic-diag-active198'].some(c=>body.classList.contains(c))&&
+   !document.querySelector('#modal.open,#classModuleOverlay.open,#projects363[open],#camera363[open]');
+  if(body.classList.contains('mm-home-fit365')!==on)body.classList.toggle('mm-home-fit365',on);
+  if(!on){home.style.removeProperty('--mm-home-zoom365');return}
+  const viewport=window.visualViewport?.height||window.innerHeight;
+  const safe=Math.max(0,parseFloat(getComputedStyle(home).getPropertyValue('--mm-safe365'))||0);
+  // Compact cards preserve natural height. Only reduce the dashboard scale when
+  // all cards together exceed the safe visible height, rather than crop a card.
+  let scale=1;
+  home.style.setProperty('--mm-home-zoom365','1');
+  for(let i=0;i<5;i++){
+   const rect=home.getBoundingClientRect();
+   const available=Math.max(1,viewport-rect.top-safe-6);
+   const required=Math.max(rect.height,home.scrollHeight*scale);
+   if(required<=available||!required)break;
+   scale=Math.min(scale,scale*available/required*.997);
+   home.style.setProperty('--mm-home-zoom365',String(scale));
+  }
+  if(window.scrollY)window.scrollTo(0,0);
+ }
+ new MutationObserver(schedule).observe(home,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden']});
+ new MutationObserver(schedule).observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});
+ new MutationObserver(schedule).observe(document.documentElement,{attributes:true,attributeFilter:['style']});
+ for(const id of ['modal','classModuleOverlay','lockScreen']){
+  const node=document.getElementById(id);
+  if(node)new MutationObserver(schedule).observe(node,{attributes:true,attributeFilter:['class','open','hidden']});
+ }
+ if(window.ResizeObserver){
+  const h=document.querySelector('body>header');if(h)new ResizeObserver(schedule).observe(h);
+ }
+ window.addEventListener('resize',schedule,{passive:true});
+ window.addEventListener('orientationchange',schedule,{passive:true});
+ window.visualViewport?.addEventListener('resize',schedule,{passive:true});
+ schedule();
 })();
