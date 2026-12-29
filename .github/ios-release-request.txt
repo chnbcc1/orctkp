@@ -1,1 +1,1 @@
-MualliMate+ 1.5.2: non-scrolling fitted home and teacher assistant identity
+MualliMate+ 1.6.0: project center, guidance class assignments, PDF/XLSX and second-term grades only
