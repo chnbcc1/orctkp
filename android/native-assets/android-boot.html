@@ -1,0 +1,20 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MualliMate+</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'">
+<body style="background:#063a35;color:#fff;font:18px system-ui;text-align:center;padding-top:35vh">MualliMate+ hazırlanıyor…
+<script>
+(async () => {
+  // Only retire cached application shells. Never clear IndexedDB, localStorage or user data.
+  try {
+    if ('serviceWorker' in navigator) {
+      for (const r of await navigator.serviceWorker.getRegistrations()) {
+        if (new URL(r.scope).pathname.startsWith('/assets/www/')) await r.unregister();
+      }
+    }
+    if ('caches' in window) {
+      for (const key of await caches.keys()) if (key.startsWith('ots-')) await caches.delete(key);
+    }
+  } catch (e) { console.warn('Uygulama önbelleği:',e); }
+  location.replace('./www/index.html?android=366');
+})();
+</script>
+</body></html>

@@ -1,0 +1,55 @@
+name: MualliMate Android APK
+on:
+  push:
+    branches: ['android/v7.8.366']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+      - name: Verify web and prepare offline assets
+        run: |
+          python3 android/prepare_assets.py
+          for t in tests/omr-*.test.cjs; do node "$t"; done
+          node android/test_android.cjs
+      - name: Build Android APK
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          gradle -p android --no-daemon --console=plain :app:assembleDebug
+      - name: Verify APK and package Windows source
+        run: |
+          set -euo pipefail
+          mkdir -p delivery
+          P=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$P"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$P"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$P" | tee delivery/apk-info.txt
+          grep -F "name='tr.muallimate.androidtest' versionCode='114' versionName='7.8.366'" delivery/apk-info.txt
+          if grep -F "android.permission.INTERNET" delivery/apk-info.txt; then exit 1; fi
+          unzip -t "$P" >/dev/null
+          unzip -p "$P" assets/www/index.html | grep -F 'update363.js?v=7.8.366' >/dev/null
+          cp "$P" delivery/MualliMate-v7.8.366-TEST.apk
+          (cd delivery && sha256sum MualliMate-v7.8.366-TEST.apk > SHA256.txt)
+          mkdir -p win/MualliMate-Android-7.8.366
+          cp android/{build.gradle,settings.gradle,gradle.properties,build-apk.ps1,APK_OLUSTUR.cmd,OKU.txt} win/MualliMate-Android-7.8.366/
+          mkdir -p win/MualliMate-Android-7.8.366/app
+          cp android/app/build.gradle win/MualliMate-Android-7.8.366/app/
+          cp -r android/app/src win/MualliMate-Android-7.8.366/app/
+          (cd win && zip -qr ../delivery/MualliMate-v7.8.366-Windows-Ayni-Imza.zip MualliMate-Android-7.8.366)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MualliMate-Android-7.8.366
+          path: delivery/
+          retention-days: 90
+          compression-level: 0

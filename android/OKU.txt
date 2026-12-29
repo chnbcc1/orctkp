@@ -1,0 +1,16 @@
+MualliMate+ 7.8.366 - Android (versionCode 114)
+Uygulama kimligi: tr.muallimate.androidtest.
+Web kaynagi 7.8.366 ve yerel Android kamera, dosya secimi, PDF ve kaydetme altyapisi birlikte paketlenmistir.
+Android uygulamasi INTERNET izni istemez. Apple Watch/WidgetKit yalnizca Apple platformundadir.
+
+ESKI KURULUMU GUNCELLEME:
+1. Telefonda uygulamadan TAM YEDEK AL; dosyayi uygulama disinda sakla.
+2. Bu kaynak ZIP'ini ayri bir klasore cikar. Eski C:\MualliMate klasorunu veya debug.keystore dosyasini silme.
+3. Eski APK'nin uretildigi Windows hesabi ve orijinal debug.keystore ile APK_OLUSTUR.cmd calistir.
+4. APK\MualliMate-v7.8.366.apk dosyasini uygulamayi kaldirmadan kur.
+5. Imza uyusmazligi durumunda KALDIRMA. Eski imza anahtariyla yeniden derleme gerekir.
+Android Studio SDK 35, Java 17+ ve Gradle 8.11.1 kullanilir.
+
+GitHub Actions ile uretilen TEST APK'si ayri bir debug imzasi tasir. Eski kurulumun uzerine yuklenemeyebilir;
+eski verileri korumak icin yukaridaki kaynak paketi ve orijinal imza anahtarini kullan.
+Yeni cihaza test icin yuklenebilir. Fiziksel kamera/cihaz testi ayrica yapilmalidir.
