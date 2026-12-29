@@ -2571,7 +2571,7 @@ html.mm-first-paint-lock,html.mm-first-paint-lock body{
 
 <header>
 <button id="mmMenuBtn" class="mm-menu-btn" onclick="openMobileDrawer()" aria-label="Menüyü aç" title="Menü">☰</button>
-<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.365</span><small>Öğretmen Yardımcı Asistanı · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
+<div class="brand premium-brand mm-home-brand" onclick="mmGoHome842()" role="button" tabindex="0" title="Ana Sayfa" aria-label="Ana Sayfaya Dön"><img src="./icons/icon-192.png" alt=""><div><strong>MualliMate+</strong> <span class="tiny" id="mmAppVersion">v7.8.366</span><small>Öğretmen Yardımcı Asistanı · çevrimdışı · güvenli yerel veri</small></div></div><button id="mmAlertBell" class="mm-alert-bell" onclick="openBellNotifications296()" title="Bildirimler" aria-label="Bildirimler"><span class="mm-bell-icon">🔔</span><span id="mmAlertBellBadge" class="mm-bell-badge" hidden>0</span></button>
 <div id="headerControls" class="header-controls">
 <div id="profileChip" class="profile-chip" onclick="openSettings()" title="Profil ve ayarlar">
   <div id="profileAvatarFallback" class="profile-avatar profile-avatar-fallback">Ö</div>
@@ -4298,6 +4298,7 @@ function normalize(s){
  if(!s||!Array.isArray(s.classes))s={classes:[]};
  s.classes.forEach(c=>{c.students||=[];c.students.forEach(st=>{st.gender=["female","male"].includes(st.gender)?st.gender:""});c.homeworks||=[];c.checks||={};c.notes||={};c.grades||={};c.parentMeetings=Array.isArray(c.parentMeetings)?c.parentMeetings:[];c.trials=Array.isArray(c.trials)?c.trials:[];c.seatingPlan=normalizeSeatingPlan(c.seatingPlan);c.classDuty=normalizeClassDuty(c.classDuty);c.trials.forEach(t=>{t.subjects=Array.isArray(t.subjects)&&t.subjects.length?t.subjects:["Türkçe","Matematik","Fen","Sosyal"];t.results=(t.results&&typeof t.results==="object")?t.results:{};t.wrongDivisor=Number(t.wrongDivisor||4)||4;t.wrongPenalty=(t.wrongPenalty!==false);});
    c.students.forEach(st=>{st.number=st.number||""});
+   migrateProjectGrades366(c);
    // v7.6.47 — Silinmiş öğrencilere bağlı eski/yetim veli görüşmelerini temizle.
    {const validStudentIds=new Set(c.students.map(st=>st.id));c.parentMeetings=c.parentMeetings.filter(m=>validStudentIds.has(m.studentId));}
    c.homeworks.forEach(h=>{h.given=h.given||"";h.due=h.due||"";h.period=String(h.period||"1");h.imageData=typeof h.imageData==="string"?h.imageData:"";h.imageKey=typeof h.imageKey==="string"?h.imageKey:"";delete h.category});
@@ -6461,6 +6462,7 @@ function deleteStudent(id){
     // Öğrenciye bağlı veli görüşmeleri de aynı işlemde silinir; Geri Al ile birlikte geri gelir.
     c.parentMeetings=(c.parentMeetings||[]).filter(m=>m.studentId!==id);
     if(c.grades){delete c.grades[id];Object.keys(c.grades).forEach(p=>{if(c.grades[p]&&typeof c.grades[p]==="object")delete c.grades[p][id]})}
+    if(c.projectAssignments366)delete c.projectAssignments366[id];
     (c.trials||[]).forEach(t=>{if(t.results)delete t.results[id]});
     save();render();
   }
@@ -6501,7 +6503,7 @@ function studentDetailPeriod(sid,period){
 function openStudentGrades(sid){
   const c=cls(),s=c?.students.find(x=>x.id===sid);if(!c||!s)return;
   const g=getGradeRecord(c,sid),avg=gradeAverage(g),miss=missingGradeLabels(g);
-  const fields=[["1. Sınav","exam1"],["2. Sınav","exam2"],["1. Performans","perf1"],["2. Performans","perf2"],["Proje","project"]];
+  const fields=[["1. Sınav","exam1"],["2. Sınav","exam2"],["1. Performans","perf1"],["2. Performans","perf2"],...(String(currentPeriod)==="2"?[["Proje","project"]]:[])];
   el("modalTitle").textContent="Öğrenci Notları";
   el("modalSubtitle").textContent=`${s.number?s.number+" - ":""}${s.name} · ${currentPeriod}. Dönem`;
   el("modalBody").innerHTML=`
@@ -6779,6 +6781,30 @@ function renderMatrix(){
   el("matrixWrap").innerHTML=desktop+mobile;
 }
 
+// Keep historic first-term values for recovery, but transfer once to term 2 without overwriting.
+function migrateProjectGrades366(c){
+  for(const s of c.students||[]){
+    const id=s.id,flat=c.grades?.[id],nested=c.grades?.["1"]?.[id];
+    // Flat records are from the original first-term schema.
+    if(flat&&typeof flat==="object"&&["exam1","exam2","perf1","perf2","project","projectReview363"].some(k=>k in flat)){
+      c.grades["1"]??={};
+      c.grades["1"][id]={...flat,...(nested||{})};
+      if(nested&&["project","projectReview363"].some(k=>k in flat&&k in nested&&JSON.stringify(flat[k])!==JSON.stringify(nested[k])))c.grades["1"][id].projectLegacyFlat366=JSON.parse(JSON.stringify(flat));
+      delete c.grades[id];
+    }
+    const first=c.grades?.["1"]?.[id];
+    if(!first||first.projectTransfer366)continue;
+    const hasReview=first.projectReview363&&typeof first.projectReview363==="object";
+    const raw=first.project;
+    const hasScore=raw!==null&&raw!==undefined&&String(raw).trim()!==""&&Number.isFinite(Number(raw))&&Number(raw)>=0&&Number(raw)<=100;
+    if(!hasReview&&!hasScore)continue;
+    const second=getGradeRecord(c,id,"2");
+    const separateReview=!!second.projectReview363;
+    if(hasReview&&!separateReview)second.projectReview363=JSON.parse(JSON.stringify(first.projectReview363));
+    if(hasScore&&!separateReview&&String(second.project??"").trim()==="")second.project=String(raw);
+    first.projectTransfer366=true;
+  }
+}
 function getGradeRecord(c,sid,period=currentPeriod){
   c.grades??={};
   if(c.grades[sid] && typeof c.grades[sid]==="object" &&
@@ -6790,6 +6816,7 @@ function getGradeRecord(c,sid,period=currentPeriod){
   c.grades[period]??={};
   c.grades[period][sid]??={};
   const g=c.grades[period][sid];
+  Object.defineProperty(g,"__mmGradePeriod366",{value:String(period),configurable:true,enumerable:false});
   for(const k of ["exam1","exam2","perf1","perf2","project"]) if(g[k]===undefined) g[k]="";
   return g;
 }
@@ -6797,9 +6824,9 @@ function parseGrade(v){
   if(v===null||v===undefined||String(v).trim()==="") return null;
   const n=Number(v); if(!Number.isFinite(n))return null; return Math.max(0,Math.min(100,n));
 }
-function gradeAverage(g){
+function gradeAverage(g,period=g?.__mmGradePeriod366??currentPeriod){
   const vals=[parseGrade(g.exam1),parseGrade(g.exam2),parseGrade(g.perf1),parseGrade(g.perf2)];
-  const project=parseGrade(g.project);
+  const project=String(period)==="2"?parseGrade(g.project):null;
   const used=vals.filter(v=>v!==null);
   if(project!==null)used.push(project);
   return used.length?Math.round((used.reduce((a,b)=>a+b,0)/used.length)*100)/100:null;
@@ -6813,6 +6840,7 @@ function gradeAverageHTML(g,avg){
   return `<span class="avg-pill ${cls}">${val}</span>${miss.length?`<span class="missing-grade-note" title="Eksik: ${esc(miss.join(", "))}">Eksik not</span>`:""}`;
 }
 function setGrade(sid,key,val){
+  if(key==="project"&&String(currentPeriod)!=="2")return;
   const c=cls(),g=getGradeRecord(c,sid);
   const clean=val===""?"":String(Math.max(0,Math.min(100,Number(val)||0)));
   if(String(g[key])===clean)return;
@@ -6827,13 +6855,13 @@ function classExamSummary321(c){return `<section class="mm321-averages" data-com
 function renderGrades(){
   const c=cls();if(!c||!el("gradesWrap"))return;
   if(!c.students.length){el("gradesWrap").innerHTML='<div class="empty">Bu sınıfta öğrenci yok.</div>';return;}
-  const table=`<div class="desktop-grade-table"><table class="grade-table"><thead><tr><th>No</th><th>Öğrenci</th><th>1. Sınav</th><th>2. Sınav</th><th>1. Performans</th><th>2. Performans</th><th>Proje</th><th>Ortalama</th></tr></thead><tbody>${c.students.map(s=>{const g=getGradeRecord(c,s.id),avg=gradeAverage(g);return `<tr><td>${esc(s.number||"-")}</td><td><b>${esc(s.name)}</b></td>${["exam1","exam2","perf1","perf2","project"].map(k=>`<td><input class="grade-input" type="number" min="0" max="100" step="1" value="${esc(g[k])}" onchange="setGrade('${s.id}','${k}',this.value)" placeholder="-"></td>`).join("")}<td><div class="grade-average-stack">${gradeAverageHTML(g,avg)}</div></td></tr>`}).join("")}</tbody></table></div>`;
-  const cards=`<div class="mobile-grade-cards">${c.students.map(s=>{const g=getGradeRecord(c,s.id),avg=gradeAverage(g),miss=missingGradeLabels(g),fields=[["exam1","1. Sınav"],["exam2","2. Sınav"],["perf1","1. Performans"],["perf2","2. Performans"],["project","Proje (isteğe bağlı)"]];return `<div class="mobile-grade-card"><div class="mobile-grade-head"><div class="mobile-grade-title">${esc(s.number?s.number+" - ":"")}${esc(s.name)}</div><div class="grade-average-stack">${gradeAverageHTML(g,avg)}</div></div><div class="grade-card-grid">${fields.map(([k,label])=>`<label class="${k!=="project"&&parseGrade(g[k])===null?"grade-missing-field":""}">${label}${k!=="project"&&parseGrade(g[k])===null?'<span class="field-missing-mark">Eksik</span>':""}<input type="number" min="0" max="100" step="1" value="${esc(g[k])}" onchange="setGrade('${s.id}','${k}',this.value)" placeholder="-"></label>`).join("")}</div><div class="grade-card-average"><b>Ortalama</b><div class="grade-average-stack">${gradeAverageHTML(g,avg)}</div></div>${miss.length?`<div class="grade-missing-summary">Eksik: ${esc(miss.join(" · "))}</div>`:""}</div>`}).join("")}</div>`;
+  const table=`<div class="desktop-grade-table"><table class="grade-table"><thead><tr><th>No</th><th>Öğrenci</th><th>1. Sınav</th><th>2. Sınav</th><th>1. Performans</th><th>2. Performans</th>${String(currentPeriod)==="2"?"<th>Proje</th>":""}<th>Ortalama</th></tr></thead><tbody>${c.students.map(s=>{const g=getGradeRecord(c,s.id),avg=gradeAverage(g);return `<tr><td>${esc(s.number||"-")}</td><td><b>${esc(s.name)}</b></td>${["exam1","exam2","perf1","perf2",...(String(currentPeriod)==="2"?["project"]:[])].map(k=>`<td><input class="grade-input" type="number" min="0" max="100" step="1" value="${esc(g[k])}" onchange="setGrade('${s.id}','${k}',this.value)" placeholder="-"></td>`).join("")}<td><div class="grade-average-stack">${gradeAverageHTML(g,avg)}</div></td></tr>`}).join("")}</tbody></table></div>`;
+  const cards=`<div class="mobile-grade-cards">${c.students.map(s=>{const g=getGradeRecord(c,s.id),avg=gradeAverage(g),miss=missingGradeLabels(g),fields=[["exam1","1. Sınav"],["exam2","2. Sınav"],["perf1","1. Performans"],["perf2","2. Performans"],...(String(currentPeriod)==="2"?[["project","Proje (isteğe bağlı)"]]:[])];return `<div class="mobile-grade-card"><div class="mobile-grade-head"><div class="mobile-grade-title">${esc(s.number?s.number+" - ":"")}${esc(s.name)}</div><div class="grade-average-stack">${gradeAverageHTML(g,avg)}</div></div><div class="grade-card-grid">${fields.map(([k,label])=>`<label class="${k!=="project"&&parseGrade(g[k])===null?"grade-missing-field":""}">${label}${k!=="project"&&parseGrade(g[k])===null?'<span class="field-missing-mark">Eksik</span>':""}<input type="number" min="0" max="100" step="1" value="${esc(g[k])}" onchange="setGrade('${s.id}','${k}',this.value)" placeholder="-"></label>`).join("")}</div><div class="grade-card-average"><b>Ortalama</b><div class="grade-average-stack">${gradeAverageHTML(g,avg)}</div></div>${miss.length?`<div class="grade-missing-summary">Eksik: ${esc(miss.join(" · "))}</div>`:""}</div>`}).join("")}</div>`;
   el("gradesWrap").innerHTML=classExamSummary321(c)+table+cards;
 }
 function exportGradesCSV(){
-  const c=cls(),rows=[["Sınıf","Dönem","No","Öğrenci","1. Sınav","2. Sınav","1. Performans","2. Performans","Proje","Ortalama"]];
-  c.students.forEach(s=>{const g=getGradeRecord(c,s.id),avg=gradeAverage(g);rows.push([c.name,currentPeriod,s.number,s.name,g.exam1,g.exam2,g.perf1,g.perf2,g.project,avg??""])});
+  const c=cls(),rows=[["Sınıf","Dönem","No","Öğrenci","1. Sınav","2. Sınav","1. Performans","2. Performans",...(String(currentPeriod)==="2"?["Proje"]:[]),"Ortalama"]];
+  c.students.forEach(s=>{const g=getGradeRecord(c,s.id),avg=gradeAverage(g);rows.push([c.name,currentPeriod,s.number,s.name,g.exam1,g.exam2,g.perf1,g.perf2,...(String(currentPeriod)==="2"?[g.project]:[]),avg??""])});
   downloadBlob("\uFEFF"+rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(";")).join("\n"),`${safe(c.name)}_${currentPeriod}_donem_notlar.csv`,"text/csv;charset=utf-8");
 }
 
@@ -9954,7 +9982,7 @@ const oldDaily=window.openDailyTeacherPanel;if(typeof oldDaily==='function')wind
 
   function gradeRecord887(c,sid,period){
     const a=c?.grades?.[String(period)]?.[sid];if(a&&typeof a==='object')return a;
-    const b=c?.grades?.[sid];return b&&typeof b==='object'?b:{};
+    const b=String(period)==='1'?c?.grades?.[sid]:null;return b&&typeof b==='object'?b:{};
   }
   function hwForPeriod887(c,period){return (c?.homeworks||[]).filter(h=>String(h.period||'1')===String(period))}
   function guidanceCount887(c,sid=null){
@@ -9982,7 +10010,7 @@ const oldDaily=window.openDailyTeacherPanel;if(typeof oldDaily==='function')wind
       const hw={done:0,partial:0,excused:0,missing:0,pending:0};
       for(const h of hs){const st=status(c,s.id,h.id);if(st===null)hw.pending++;else hw[st]=(hw[st]||0)+1}
       const total=hs.length,completion=total?Math.round((hw.done+hw.partial*.5)*100/total):0;
-      const g=gradeRecord887(c,s.id,period),avg=gradeAverage(g),miss=missingGradeLabels(g);
+      const g=gradeRecord887(c,s.id,period),avg=gradeAverage(g,period),miss=missingGradeLabels(g);
       const tr=trialReportStudentStats(c,s.id),meet=(c.parentMeetings||[]).filter(x=>String(x.studentId)===String(s.id));
       return `${v.school}\n\nÖĞRENCİ DURUM RAPORU\n\nTarih: ${docDateTR(v.date)}\nEğitim Öğretim Yılı: ${v.year}\nDönem: ${period}. Dönem\nSınıf / Şube: ${c.name}\nÖğrenci: ${s.number?s.number+' - ':''}${s.name}\n\nAKADEMİK DURUM\nNot Ortalaması: ${avg===null?'-':avg.toLocaleString('tr-TR',{maximumFractionDigits:2})}\nEksik Zorunlu Not: ${miss.length?miss.join(', '):'Yok'}\nDeneme Sayısı: ${tr.trials.length}\nSon Deneme Neti: ${tr.last===null?'-':tr.last.toLocaleString('tr-TR',{maximumFractionDigits:2})}\nDeneme Ortalaması: ${tr.avg===null?'-':tr.avg.toLocaleString('tr-TR',{maximumFractionDigits:2})}\n\nÖDEV / ÇALIŞMA TAKİBİ\nToplam Ödev: ${total}\nYaptı: ${hw.done} · Kısmen: ${hw.partial} · Mazeretli: ${hw.excused} · Yapmadı: ${hw.missing} · Kontrol Edilmedi: ${hw.pending}\nTamamlama Oranı: %${completion}\n\nİLETİŞİM VE REHBERLİK\nVeli Görüşmesi: ${meet.length}\nRehberlik Kaydı: ${guidanceCount887(c,s.id)}\n\nGENEL DEĞERLENDİRME\n${avg!==null&&avg<50?'Akademik başarı açısından desteklenmesi önerilir. ':''}${hw.missing?'Ödev eksiklerinin düzenli takip edilmesi önerilir. ':''}${!hw.missing&&avg!==null&&avg>=50?'Mevcut çalışma ve başarı düzeyinin sürdürülmesi önerilir. ':''}${v.prompt||''}\n\nRaporlayan\n${v.teacher||''}`;
     }
@@ -9990,7 +10018,7 @@ const oldDaily=window.openDailyTeacherPanel;if(typeof oldDaily==='function')wind
     let hw={done:0,partial:0,excused:0,missing:0,pending:0};
     for(const s of (c.students||[]))for(const h of hs){const st=status(c,s.id,h.id);if(st===null)hw.pending++;else hw[st]=(hw[st]||0)+1}
     const denom=(c.students||[]).length*hs.length,completion=denom?Math.round((hw.done+hw.partial*.5)*100/denom):0;
-    const avgs=(c.students||[]).map(s=>gradeAverage(gradeRecord887(c,s.id,period))).filter(x=>x!==null);
+    const avgs=(c.students||[]).map(s=>gradeAverage(gradeRecord887(c,s.id,period),period)).filter(x=>x!==null);
     const classAvg=avgs.length?avgs.reduce((a,b)=>a+b,0)/avgs.length:null;
     const missingStudents=(c.students||[]).filter(s=>missingGradeLabels(gradeRecord887(c,s.id,period)).length).length;
     const trials=(c.trials||[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
@@ -19334,7 +19362,7 @@ body.mm229-fresh-home #mobileHomeDashboard>.mm-home-card{height:auto!important;m
 
 <script type="application/x-mm300" id="mm-trial-report262" data-src300="trial-report262.js?v=7.8.363"></script>
 
-<script type="application/x-mm300" id="mm-excel264" data-src300="excel264.js?v=7.8.264"></script>
+<script type="application/x-mm300" id="mm-excel264" data-src300="excel264.js?v=7.8.366"></script>
 
 <script type="application/x-mm300" id="mm-schedule265" data-src300="schedule265.js?v=7.8.265"></script>
 
@@ -19379,6 +19407,6 @@ body.mm229-fresh-home #mobileHomeDashboard>.mm-home-card{height:auto!important;m
 <script type="application/x-mm300" data-src300="sok346.js?v=7.8.347"></script>
 <script type="application/x-mm300" data-src300="sok347.js?v=7.8.349"></script>
 <script type="application/x-mm300" data-src300="sok348.js?v=7.8.349"></script>
-<link rel="stylesheet" href="update363.css?v=7.8.365">
-<script type="application/x-mm300" data-src300="update363.js?v=7.8.365"></script>
+<link rel="stylesheet" href="update363.css?v=7.8.366">
+<script type="application/x-mm300" data-src300="update363.js?v=7.8.366"></script>
 <script src="storage300.js?v=7.8.326"></script>
